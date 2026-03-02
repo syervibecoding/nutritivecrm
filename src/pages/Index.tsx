@@ -1,12 +1,162 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Users, AlertTriangle, Cake, ClipboardList } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { usePatients, useTodayTasks } from "@/hooks/usePatients";
+import { useNavigate } from "react-router-dom";
+import { format, isAfter, addDays, isSameMonth } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { FOLLOW_UP_STEPS } from "@/lib/follow-up";
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { data: patients = [] } = usePatients();
+  const { data: todayTasks = [] } = useTodayTasks();
+
+  const activePatients = patients.filter((p) => p.status === "ativo");
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+
+  const birthdays = patients.filter((p) => {
+    if (!p.birth_date) return false;
+    const bd = new Date(p.birth_date);
+    return bd.getMonth() === currentMonth;
+  });
+
+  const endOfCyclePatients = activePatients.filter((p) => {
+    const endDate = addDays(new Date(p.first_consultation_date), 60);
+    const daysUntilEnd = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    return daysUntilEnd >= 0 && daysUntilEnd <= 10;
+  });
+
+  const stepLabel = (name: string) =>
+    FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <p className="mt-1 text-muted-foreground">Visão geral dos seus pacientes</p>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Pacientes Ativos</CardTitle>
+            <Users className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold font-serif">{activePatients.length}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Fim do Ciclo</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-accent" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold font-serif">{endOfCyclePatients.length}</div>
+            <p className="text-xs text-muted-foreground">próximos 10 dias</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Aniversariantes</CardTitle>
+            <Cake className="h-4 w-4 text-accent" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold font-serif">{birthdays.length}</div>
+            <p className="text-xs text-muted-foreground">neste mês</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Tarefas de Hoje</CardTitle>
+            <ClipboardList className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold font-serif">{todayTasks.length}</div>
+            <p className="text-xs text-muted-foreground">mensagens pendentes</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Today's Tasks */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Tarefas Pendentes</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {todayTasks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma mensagem pendente. Tudo em dia! 🎉</p>
+          ) : (
+            <div className="space-y-3">
+              {todayTasks.slice(0, 10).map((task: any) => (
+                <div
+                  key={task.id}
+                  className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50 cursor-pointer"
+                  onClick={() => navigate(`/pacientes/${task.patient_id}`)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+                      <ClipboardList className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{task.patients?.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {stepLabel(task.step_name)} · {format(new Date(task.due_date), "dd/MM")}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant={task.due_date < new Date().toISOString().split("T")[0] ? "destructive" : "secondary"}>
+                    {task.due_date < new Date().toISOString().split("T")[0] ? "Atrasado" : "Pendente"}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* End of cycle patients */}
+      {endOfCyclePatients.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Pacientes Próximos do Fim do Ciclo</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {endOfCyclePatients.map((p) => {
+                const endDate = addDays(new Date(p.first_consultation_date), 60);
+                const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                return (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between rounded-lg border p-3 cursor-pointer hover:bg-muted/50"
+                    onClick={() => navigate(`/pacientes/${p.id}`)}
+                  >
+                    <div>
+                      <p className="text-sm font-medium">{p.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {p.package_type === "pacote" ? "Pacote" : "Avulsa"} · Termina em {daysLeft} dias
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="border-accent text-accent">Recompra</Badge>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Button onClick={() => navigate("/novo-paciente")} size="lg" className="w-full sm:w-auto">
+        + Cadastrar Novo Paciente
+      </Button>
     </div>
   );
 };
