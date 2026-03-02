@@ -97,6 +97,20 @@ export function useMarkStepSent() {
   });
 }
 
+export function useFollowUpAll() {
+  return useQuery({
+    queryKey: ["follow-up-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("follow_up_steps")
+        .select("*, patients(*)")
+        .order("due_date");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useTodayTasks() {
   return useQuery({
     queryKey: ["today-tasks"],

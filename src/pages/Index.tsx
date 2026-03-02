@@ -1,17 +1,21 @@
-import { Users, AlertTriangle, Cake, ClipboardList } from "lucide-react";
+import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { usePatients, useTodayTasks } from "@/hooks/usePatients";
+import { usePatients, useTodayTasks, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
 import { useNavigate } from "react-router-dom";
 import { format, isAfter, addDays, isSameMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { FOLLOW_UP_STEPS } from "@/lib/follow-up";
+import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
+import { toast } from "sonner";
+
 
 const Index = () => {
   const navigate = useNavigate();
   const { data: patients = [] } = usePatients();
   const { data: todayTasks = [] } = useTodayTasks();
+  const { data: templates = [] } = useMessageTemplates();
+  const markSent = useMarkStepSent();
 
   const activePatients = patients.filter((p) => p.status === "ativo");
   const now = new Date();
@@ -32,6 +36,30 @@ const Index = () => {
 
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+
+  const handleWhatsApp = (task: any) => {
+    const patient = task.patients;
+    if (!patient) return;
+    const template = templates.find((t) => t.step_name === task.step_name);
+    if (!template) {
+      toast.error("Template não encontrado para esta etapa");
+      return;
+    }
+    const message = fillTemplate(template.template_text, {
+      nome: patient.name,
+      data_consulta: format(new Date(patient.first_consultation_date), "dd/MM/yyyy"),
+    });
+    window.open(buildWhatsAppUrl(patient.phone, message), "_blank");
+  };
+
+  const handleMarkSent = async (stepId: string) => {
+    try {
+      await markSent.mutateAsync(stepId);
+      toast.success("Etapa marcada como enviada!");
+    } catch {
+      toast.error("Erro ao atualizar etapa");
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -98,10 +126,12 @@ const Index = () => {
               {todayTasks.slice(0, 10).map((task: any) => (
                 <div
                   key={task.id}
-                  className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50 cursor-pointer"
-                  onClick={() => navigate(`/pacientes/${task.patient_id}`)}
+                  className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
                 >
-                  <div className="flex items-center gap-3">
+                  <div
+                    className="flex flex-1 items-center gap-3 cursor-pointer"
+                    onClick={() => navigate(`/pacientes/${task.patient_id}`)}
+                  >
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
                       <ClipboardList className="h-4 w-4 text-primary" />
                     </div>
@@ -112,9 +142,17 @@ const Index = () => {
                       </p>
                     </div>
                   </div>
-                  <Badge variant={task.due_date < new Date().toISOString().split("T")[0] ? "destructive" : "secondary"}>
-                    {task.due_date < new Date().toISOString().split("T")[0] ? "Atrasado" : "Pendente"}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={task.due_date < new Date().toISOString().split("T")[0] ? "destructive" : "secondary"}>
+                      {task.due_date < new Date().toISOString().split("T")[0] ? "Atrasado" : "Pendente"}
+                    </Badge>
+                    <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); handleWhatsApp(task); }}>
+                      <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
+                    </Button>
+                    <Button size="sm" onClick={(e) => { e.stopPropagation(); handleMarkSent(task.id); }}>
+                      <Check className="mr-1 h-3 w-3" /> Enviado
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
