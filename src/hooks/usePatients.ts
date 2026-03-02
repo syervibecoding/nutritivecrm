@@ -63,6 +63,27 @@ export function useCreatePatient() {
   });
 }
 
+export function useUpdatePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: { id: string } & Partial<TablesInsert<"patients">>) => {
+      const { data, error } = await supabase
+        .from("patients")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["patients", data.id] });
+    },
+  });
+}
+
 export function useFollowUpSteps(patientId: string | undefined) {
   return useQuery({
     queryKey: ["follow-up-steps", patientId],

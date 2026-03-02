@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, MessageCircle, Check, ExternalLink } from "lucide-react";
+import { ArrowLeft, MessageCircle, Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates } from "@/hooks/usePatients";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient } from "@/hooks/usePatients";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -15,6 +20,16 @@ export default function PatientDetail() {
   const { data: steps = [], isLoading: loadingSteps } = useFollowUpSteps(id);
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
+  const updatePatient = useUpdatePatient();
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    birth_date: "",
+    package_type: "avulsa" as "avulsa" | "pacote",
+    status: "ativo" as "ativo" | "finalizado" | "reagendado",
+  });
 
   if (loadingPatient || loadingSteps) {
     return <p className="text-muted-foreground">Carregando...</p>;
@@ -84,6 +99,97 @@ export default function PatientDetail() {
           <Badge variant={patient.status === "ativo" ? "default" : "secondary"}>
             {patient.status}
           </Badge>
+          <Dialog open={editOpen} onOpenChange={(open) => {
+            setEditOpen(open);
+            if (open) {
+              setEditForm({
+                name: patient.name,
+                phone: patient.phone,
+                email: patient.email || "",
+                birth_date: patient.birth_date || "",
+                package_type: patient.package_type,
+                status: patient.status,
+              });
+            }
+          }}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Pencil className="mr-1 h-3 w-3" /> Editar
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Editar Paciente</DialogTitle>
+              </DialogHeader>
+              <form
+                className="space-y-4"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  try {
+                    await updatePatient.mutateAsync({
+                      id: patient.id,
+                      name: editForm.name,
+                      phone: editForm.phone,
+                      email: editForm.email || null,
+                      birth_date: editForm.birth_date || null,
+                      package_type: editForm.package_type,
+                      status: editForm.status,
+                    });
+                    toast.success("Paciente atualizado!");
+                    setEditOpen(false);
+                  } catch {
+                    toast.error("Erro ao atualizar paciente");
+                  }
+                }}
+              >
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label>Nome</Label>
+                    <Input value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Telefone</Label>
+                    <Input value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Email</Label>
+                    <Input type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Data de Nascimento</Label>
+                    <Input type="date" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Tipo de Pacote</Label>
+                    <Select value={editForm.package_type} onValueChange={(v) => setEditForm((f) => ({ ...f, package_type: v as "avulsa" | "pacote" }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="avulsa">Consulta Avulsa</SelectItem>
+                        <SelectItem value="pacote">Pacote</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Status</Label>
+                    <Select value={editForm.status} onValueChange={(v) => setEditForm((f) => ({ ...f, status: v as "ativo" | "finalizado" | "reagendado" }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ativo">Ativo</SelectItem>
+                        <SelectItem value="finalizado">Finalizado</SelectItem>
+                        <SelectItem value="reagendado">Reagendado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <Button type="submit" disabled={updatePatient.isPending}>
+                    {updatePatient.isPending ? "Salvando..." : "Salvar"}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
