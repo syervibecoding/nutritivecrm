@@ -8,11 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePatients } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
 import { format, addDays, isSameMonth } from "date-fns";
 
 export default function Patients() {
   const navigate = useNavigate();
   const { data: patients = [], isLoading } = usePatients();
+  const { data: packages = [] } = usePackages();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [typeFilter, setTypeFilter] = useState<string>("todos");
@@ -23,7 +25,7 @@ export default function Patients() {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.phone.includes(search);
     const matchStatus = statusFilter === "todos" || p.status === statusFilter;
-    const matchType = typeFilter === "todos" || p.package_type === typeFilter;
+    const matchType = typeFilter === "todos" || p.package_id === typeFilter;
     return matchSearch && matchStatus && matchType;
   });
 
@@ -71,11 +73,12 @@ export default function Patients() {
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Todos Tipos</SelectItem>
-                <SelectItem value="avulsa">Avulsa</SelectItem>
-                <SelectItem value="pacote">Pacote</SelectItem>
+                <SelectItem value="todos">Todos Pacotes</SelectItem>
+                {packages.map((pkg) => (
+                  <SelectItem key={pkg.id} value={pkg.id}>{pkg.name}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -118,8 +121,8 @@ export default function Patients() {
                       </TableCell>
                       <TableCell>{p.phone}</TableCell>
                       <TableCell>
-                        <Badge variant={p.package_type === "pacote" ? "default" : "secondary"}>
-                          {p.package_type === "pacote" ? "Pacote" : "Avulsa"}
+                        <Badge variant="default">
+                          {packages.find((pkg) => pkg.id === p.package_id)?.name ?? "—"}
                         </Badge>
                       </TableCell>
                       <TableCell>{format(new Date(p.first_consultation_date), "dd/MM/yyyy")}</TableCell>

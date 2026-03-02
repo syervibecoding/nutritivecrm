@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCreatePatient } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
 
 const schema = z.object({
   name: z.string().min(2, "Nome é obrigatório"),
@@ -16,7 +17,7 @@ const schema = z.object({
   email: z.string().email("Email inválido").or(z.literal("")),
   birth_date: z.string().optional(),
   first_consultation_date: z.string().min(1, "Data da consulta é obrigatória"),
-  package_type: z.enum(["avulsa", "pacote"]),
+  package_id: z.string().min(1, "Selecione um pacote"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -24,6 +25,7 @@ type FormData = z.infer<typeof schema>;
 export default function NewPatient() {
   const navigate = useNavigate();
   const createPatient = useCreatePatient();
+  const { data: packages = [] } = usePackages();
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -33,7 +35,7 @@ export default function NewPatient() {
       email: "",
       birth_date: "",
       first_consultation_date: new Date().toISOString().split("T")[0],
-      package_type: "avulsa",
+      package_id: "",
     },
   });
 
@@ -45,7 +47,7 @@ export default function NewPatient() {
         email: values.email || null,
         birth_date: values.birth_date || null,
         first_consultation_date: values.first_consultation_date,
-        package_type: values.package_type,
+        package_id: values.package_id,
       });
       toast.success("Paciente cadastrado com sucesso!");
       navigate("/pacientes");
@@ -126,17 +128,18 @@ export default function NewPatient() {
                 />
                 <FormField
                   control={form.control}
-                  name="package_type"
+                  name="package_id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Tipo de Pacote</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormLabel>Pacote</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger><SelectValue placeholder="Selecione um pacote" /></SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="avulsa">Consulta Avulsa</SelectItem>
-                          <SelectItem value="pacote">Pacote</SelectItem>
+                          {packages.map((pkg) => (
+                            <SelectItem key={pkg.id} value={pkg.id}>{pkg.name}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
