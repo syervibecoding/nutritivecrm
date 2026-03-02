@@ -1,0 +1,146 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { generateFollowUpSteps } from "@/lib/follow-up";
+import type { TablesInsert } from "@/integrations/supabase/types";
+
+export function usePatients() {
+  return useQuery({
+    queryKey: ["patients"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patients")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function usePatient(id: string | undefined) {
+  return useQuery({
+    queryKey: ["patients", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patients")
+        .select("*")
+        .eq("id", id!)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useCreatePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (patient: TablesInsert<"patients">) => {
+      const { data, error } = await supabase
+        .from("patients")
+        .insert(patient)
+        .select()
+        .single();
+      if (error) throw error;
+
+      // Generate follow-up steps
+      const steps = generateFollowUpSteps(new Date(patient.first_consultation_date));
+      const stepsWithPatient = steps.map((s) => ({ ...s, patient_id: data.id }));
+      const { error: stepsError } = await supabase
+        .from("follow_up_steps")
+        .insert(stepsWithPatient);
+      if (stepsError) throw stepsError;
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+    },
+  });
+}
+
+export function useFollowUpSteps(patientId: string | undefined) {
+  return useQuery({
+    queryKey: ["follow-up-steps", patientId],
+    enabled: !!patientId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("follow_up_steps")
+        .select("*")
+        .eq("patient_id", patientId!)
+        .order("step_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useMarkStepSent() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (stepId: string) => {
+      const { error } = await supabase
+        .from("follow_up_steps")
+        .update({ status: "enviado", sent_at: new Date().toISOString() })
+        .eq("id", stepId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+    },
+  });
+}
+
+export function useTodayTasks() {
+  return useQuery({
+    queryKey: ["today-tasks"],
+    queryFn: async () => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data, error } = await supabase
+        .from("follow_up_steps")
+        .select("*, patients(*)")
+        .lte("due_date", today)
+        .eq("status", "pendente")
+        .order("due_date");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useMessageTemplates() {
+  return useQuery({
+    queryKey: ["message-templates"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("message_templates")
+        .select("*")
+        .order("step_name");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useUpdateTemplate() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, template_text }: { id: string; template_text: string }) => {
+      const { error } = await supabase
+        .from("message_templates")
+        .update({ template_text })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["message-templates"] });
+    },
+  });
+}
