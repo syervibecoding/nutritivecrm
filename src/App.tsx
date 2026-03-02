@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Patients from "./pages/Patients";
 import PatientDetail from "./pages/PatientDetail";
 import NewPatient from "./pages/NewPatient";
+import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
 import NotFound from "./pages/NotFound";
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/pacientes" element={<Patients />} />
             <Route path="/pacientes/:id" element={<PatientDetail />} />
             <Route path="/novo-paciente" element={<NewPatient />} />
+            <Route path="/pacotes" element={<Packages />} />
             <Route path="/mensagens" element={<Messages />} />
           </Route>
           <Route path="*" element={<NotFound />} />

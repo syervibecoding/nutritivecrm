@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,7 @@ const links = [
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
+  { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
 ];
 

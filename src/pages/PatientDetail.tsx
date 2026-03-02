@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -21,13 +22,14 @@ export default function PatientDetail() {
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
   const updatePatient = useUpdatePatient();
+  const { data: packages = [] } = usePackages();
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
     name: "",
     phone: "",
     email: "",
     birth_date: "",
-    package_type: "avulsa" as "avulsa" | "pacote",
+    package_id: "" as string,
     status: "ativo" as "ativo" | "finalizado" | "reagendado",
   });
 
@@ -93,8 +95,8 @@ export default function PatientDetail() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Badge variant={patient.package_type === "pacote" ? "default" : "secondary"}>
-            {patient.package_type === "pacote" ? "Pacote" : "Avulsa"}
+          <Badge variant="default">
+            {packages.find((p) => p.id === patient.package_id)?.name ?? patient.package_type ?? "—"}
           </Badge>
           <Badge variant={patient.status === "ativo" ? "default" : "secondary"}>
             {patient.status}
@@ -107,7 +109,7 @@ export default function PatientDetail() {
                 phone: patient.phone,
                 email: patient.email || "",
                 birth_date: patient.birth_date || "",
-                package_type: patient.package_type,
+                package_id: patient.package_id || "",
                 status: patient.status,
               });
             }
@@ -126,13 +128,13 @@ export default function PatientDetail() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   try {
-                    await updatePatient.mutateAsync({
+                     await updatePatient.mutateAsync({
                       id: patient.id,
                       name: editForm.name,
                       phone: editForm.phone,
                       email: editForm.email || null,
                       birth_date: editForm.birth_date || null,
-                      package_type: editForm.package_type,
+                      package_id: editForm.package_id || null,
                       status: editForm.status,
                     });
                     toast.success("Paciente atualizado!");
@@ -160,12 +162,13 @@ export default function PatientDetail() {
                     <Input type="date" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} />
                   </div>
                   <div className="space-y-1">
-                    <Label>Tipo de Pacote</Label>
-                    <Select value={editForm.package_type} onValueChange={(v) => setEditForm((f) => ({ ...f, package_type: v as "avulsa" | "pacote" }))}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                    <Label>Pacote</Label>
+                    <Select value={editForm.package_id} onValueChange={(v) => setEditForm((f) => ({ ...f, package_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="avulsa">Consulta Avulsa</SelectItem>
-                        <SelectItem value="pacote">Pacote</SelectItem>
+                        {packages.map((pkg) => (
+                          <SelectItem key={pkg.id} value={pkg.id}>{pkg.name}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>

@@ -82,6 +82,30 @@ export type Database = {
         }
         Relationships: []
       }
+      packages: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          num_consultations: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          num_consultations?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          num_consultations?: number
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           birth_date: string | null
@@ -90,6 +114,7 @@ export type Database = {
           first_consultation_date: string
           id: string
           name: string
+          package_id: string | null
           package_type: Database["public"]["Enums"]["package_type"]
           phone: string
           status: Database["public"]["Enums"]["patient_status"]
@@ -102,6 +127,7 @@ export type Database = {
           first_consultation_date: string
           id?: string
           name: string
+          package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
           phone: string
           status?: Database["public"]["Enums"]["patient_status"]
@@ -114,12 +140,21 @@ export type Database = {
           first_consultation_date?: string
           id?: string
           name?: string
+          package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
           phone?: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "patients_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
