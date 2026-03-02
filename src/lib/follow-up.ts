@@ -20,8 +20,10 @@ export function generateFollowUpSteps(consultationDate: Date) {
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
   const cleaned = phone.replace(/\D/g, "");
-  const encoded = encodeURIComponent(message);
-  return `https://wa.me/${cleaned}?text=${encoded}`;
+  const url = new URL("https://api.whatsapp.com/send");
+  url.searchParams.set("phone", cleaned);
+  url.searchParams.set("text", message);
+  return url.toString();
 }
 
 export function fillTemplate(template: string, vars: Record<string, string>): string {
