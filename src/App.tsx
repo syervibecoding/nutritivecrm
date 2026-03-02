@@ -9,6 +9,7 @@ import Patients from "./pages/Patients";
 import PatientDetail from "./pages/PatientDetail";
 import NewPatient from "./pages/NewPatient";
 import Messages from "./pages/Messages";
+import Agenda from "./pages/Agenda";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<Index />} />
+            <Route path="/agenda" element={<Agenda />} />
             <Route path="/pacientes" element={<Patients />} />
             <Route path="/pacientes/:id" element={<PatientDetail />} />
             <Route path="/novo-paciente" element={<NewPatient />} />

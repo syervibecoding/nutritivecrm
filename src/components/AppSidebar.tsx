@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
