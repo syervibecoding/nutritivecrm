@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, MessageCircle, Check, Pencil } from "lucide-react";
+import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient } from "@/hooks/usePatients";
+import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format } from "date-fns";
@@ -22,6 +23,7 @@ export default function PatientDetail() {
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
   const updatePatient = useUpdatePatient();
+  const deletePatient = useDeletePatient();
   const { data: packages = [] } = usePackages();
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -122,6 +124,7 @@ export default function PatientDetail() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Editar Paciente</DialogTitle>
+                <DialogDescription>Atualize os dados do paciente abaixo.</DialogDescription>
               </DialogHeader>
               <form
                 className="space-y-4"
@@ -193,6 +196,37 @@ export default function PatientDetail() {
               </form>
             </DialogContent>
           </Dialog>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="destructive">
+                <Trash2 className="mr-1 h-3 w-3" /> Excluir
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Excluir paciente?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Essa ação não pode ser desfeita. Todos os dados e etapas de acompanhamento de {patient.name} serão removidos permanentemente.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={async () => {
+                    try {
+                      await deletePatient.mutateAsync(patient.id);
+                      toast.success("Paciente excluído!");
+                      navigate("/pacientes");
+                    } catch {
+                      toast.error("Erro ao excluir paciente");
+                    }
+                  }}
+                >
+                  Excluir
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
 

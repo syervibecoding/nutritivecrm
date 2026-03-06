@@ -84,6 +84,31 @@ export function useUpdatePatient() {
   });
 }
 
+export function useDeletePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error: stepsError } = await supabase
+        .from("follow_up_steps")
+        .delete()
+        .eq("patient_id", id);
+      if (stepsError) throw stepsError;
+
+      const { error } = await supabase
+        .from("patients")
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+    },
+  });
+}
+
 export function useFollowUpSteps(patientId: string | undefined) {
   return useQuery({
     queryKey: ["follow-up-steps", patientId],
