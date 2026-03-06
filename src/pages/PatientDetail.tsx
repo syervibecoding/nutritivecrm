@@ -126,11 +126,6 @@ export default function PatientDetail() {
                 <DialogTitle>Editar Paciente</DialogTitle>
                 <DialogDescription>Atualize os dados do paciente abaixo.</DialogDescription>
               </DialogHeader>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Editar Paciente</DialogTitle>
-              </DialogHeader>
               <form
                 className="space-y-4"
                 onSubmit={async (e) => {
