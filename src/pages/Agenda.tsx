@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -18,22 +18,17 @@ export default function Agenda() {
   const markSent = useMarkStepSent();
   const navigate = useNavigate();
 
-  const stepLabel = (name: string) =>
-    FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+  const stepLabel = (name: string) => FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
 
-  // Days that have tasks
   const daysWithTasks = useMemo(() => {
     const days: Date[] = [];
     allSteps.forEach((step: any) => {
       const d = new Date(step.due_date + "T12:00:00");
-      if (!days.some((existing) => isSameDay(existing, d))) {
-        days.push(d);
-      }
+      if (!days.some((existing) => isSameDay(existing, d))) days.push(d);
     });
     return days;
   }, [allSteps]);
 
-  // Tasks for selected date
   const tasksForDay = useMemo(() => {
     if (!selectedDate) return [];
     const dateStr = format(selectedDate, "yyyy-MM-dd");
@@ -47,7 +42,6 @@ export default function Agenda() {
     if (step.due_date < today) return "destructive" as const;
     return "secondary" as const;
   };
-
   const getStatusLabel = (step: any) => {
     if (step.status === "enviado") return "Enviado";
     if (step.due_date < today) return "Atrasado";
@@ -58,10 +52,7 @@ export default function Agenda() {
     const patient = step.patients;
     if (!patient) return;
     const template = templates.find((t) => t.step_name === step.step_name);
-    if (!template) {
-      toast.error("Template não encontrado para esta etapa");
-      return;
-    }
+    if (!template) { toast.error("Template não encontrado"); return; }
     const message = fillTemplate(template.template_text, {
       nome: patient.name,
       data_consulta: format(new Date(patient.first_consultation_date), "dd/MM/yyyy"),
@@ -70,94 +61,59 @@ export default function Agenda() {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try {
-      await markSent.mutateAsync(stepId);
-      toast.success("Etapa marcada como enviada!");
-    } catch {
-      toast.error("Erro ao atualizar etapa");
-    }
+    try { await markSent.mutateAsync(stepId); toast.success("Enviado!"); } catch { toast.error("Erro"); }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Agenda</h1>
-        <p className="mt-1 text-muted-foreground">
-          Visualize todos os acompanhamentos por dia
-        </p>
+        <h1 className="text-3xl font-bold tracking-tight">Agenda</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Visualize todos os acompanhamentos por dia</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-        {/* Calendar */}
-        <Card className="h-fit">
-          <CardContent className="p-3">
+        <Card className="card-soft h-fit">
+          <CardContent className="p-4">
             <Calendar
               mode="single"
               selected={selectedDate}
               onSelect={(date) => date && setSelectedDate(date)}
               locale={ptBR}
               modifiers={{ hasTasks: daysWithTasks }}
-              modifiersClassNames={{
-                hasTasks: "bg-primary/20 font-bold text-primary",
-              }}
+              modifiersClassNames={{ hasTasks: "bg-primary/20 font-bold text-primary" }}
             />
           </CardContent>
         </Card>
 
-        {/* Tasks for selected day */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              {selectedDate
-                ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-                : "Selecione um dia"}
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {tasksForDay.length} acompanhamento{tasksForDay.length !== 1 ? "s" : ""}
-            </p>
-          </CardHeader>
-          <CardContent>
+        <Card className="card-soft">
+          <CardContent className="p-6">
+            <div className="mb-4">
+              <h2 className="font-serif text-lg font-semibold">
+                {selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Selecione um dia"}
+              </h2>
+              <p className="text-xs text-muted-foreground">{tasksForDay.length} acompanhamento{tasksForDay.length !== 1 ? "s" : ""}</p>
+            </div>
             {tasksForDay.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nenhum acompanhamento neste dia.
-              </p>
+              <p className="text-sm text-muted-foreground">Nenhum acompanhamento neste dia.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {tasksForDay.map((step: any) => (
-                  <div
-                    key={step.id}
-                    className="flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div
-                      className="flex-1 cursor-pointer"
-                      onClick={() => navigate(`/pacientes/${step.patient_id}`)}
-                    >
-                      <p className="text-sm font-medium">
-                        {step.patients?.name ?? "Paciente"}
-                      </p>
+                  <div key={step.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3">
+                    <div className="flex-1 cursor-pointer" onClick={() => navigate(`/pacientes/${step.patient_id}`)}>
+                      <p className="text-sm font-medium">{step.patients?.name ?? "Paciente"}</p>
                       <p className="text-xs text-muted-foreground">
                         {stepLabel(step.step_name)}
-                        {step.sent_at &&
-                          ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
+                        {step.sent_at && ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant={getStatusVariant(step)}>
-                        {getStatusLabel(step)}
-                      </Badge>
+                      <Badge variant={getStatusVariant(step)} className="rounded-full text-[11px]">{getStatusLabel(step)}</Badge>
                       {step.status !== "enviado" && (
                         <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleWhatsApp(step)}
-                          >
+                          <Button size="sm" variant="outline" className="rounded-xl" onClick={() => handleWhatsApp(step)}>
                             <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
                           </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => handleMarkSent(step.id)}
-                          >
+                          <Button size="sm" className="rounded-xl" onClick={() => handleMarkSent(step.id)}>
                             <Check className="mr-1 h-3 w-3" /> Enviado
                           </Button>
                         </>
