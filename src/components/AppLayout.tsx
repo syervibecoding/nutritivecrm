@@ -3,10 +3,10 @@ import { AppSidebar } from "./AppSidebar";
 
 export function AppLayout() {
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-background">
       <AppSidebar />
       <main className="ml-64 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl p-6 lg:p-8">
+        <div className="mx-auto max-w-5xl px-8 py-8">
           <Outlet />
         </div>
       </main>

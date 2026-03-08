@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useMessageTemplates, useUpdateTemplate } from "@/hooks/usePatients";
 import { toast } from "sonner";
-import { FOLLOW_UP_STEPS } from "@/lib/follow-up";
 
 const STEP_LABELS: Record<string, string> = {
   pos_consulta: "Pós-Consulta",
@@ -29,47 +28,38 @@ export default function Messages() {
     if (!text) return;
     try {
       await updateTemplate.mutateAsync({ id, template_text: text });
-      setEdits((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-      toast.success("Template salvo!");
-    } catch {
-      toast.error("Erro ao salvar template");
-    }
+      setEdits((prev) => { const next = { ...prev }; delete next[id]; return next; });
+      toast.success("Salvo!");
+    } catch { toast.error("Erro"); }
   };
 
-  if (isLoading) {
-    return <p className="text-muted-foreground">Carregando...</p>;
-  }
+  if (isLoading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Mensagens</h1>
-        <p className="mt-1 text-muted-foreground">
-          Edite os templates de mensagem para cada etapa. Use <Badge variant="secondary" className="mx-1 text-xs">{"{nome}"}</Badge> e <Badge variant="secondary" className="mx-1 text-xs">{"{data_consulta}"}</Badge> como variáveis.
+        <h1 className="text-3xl font-bold tracking-tight">Mensagens</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Edite os templates. Use <Badge variant="secondary" className="mx-1 rounded-full text-[11px]">{"{nome}"}</Badge> e <Badge variant="secondary" className="mx-1 rounded-full text-[11px]">{"{data_consulta}"}</Badge> como variáveis.
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {templates.map((t) => {
           const isEdited = edits[t.id] !== undefined;
           return (
-            <Card key={t.id}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium">{STEP_LABELS[t.step_name] || t.step_name}</CardTitle>
+            <Card key={t.id} className="card-soft">
+              <CardContent className="p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">{STEP_LABELS[t.step_name] || t.step_name}</h3>
                   {isEdited && (
-                    <Button size="sm" onClick={() => handleSave(t.id)} disabled={updateTemplate.isPending}>
+                    <Button size="sm" className="rounded-xl" onClick={() => handleSave(t.id)} disabled={updateTemplate.isPending}>
                       <Save className="mr-1 h-3 w-3" /> Salvar
                     </Button>
                   )}
                 </div>
-              </CardHeader>
-              <CardContent>
                 <Textarea
+                  className="rounded-xl"
                   value={edits[t.id] ?? t.template_text}
                   onChange={(e) => setEdits((prev) => ({ ...prev, [t.id]: e.target.value }))}
                   rows={3}
