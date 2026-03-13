@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { generateFollowUpSteps } from "@/lib/follow-up";
 import type { TablesInsert } from "@/integrations/supabase/types";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function usePatients() {
   return useQuery({
@@ -35,17 +36,17 @@ export function usePatient(id: string | undefined) {
 
 export function useCreatePatient() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (patient: TablesInsert<"patients">) => {
+    mutationFn: async (patient: Omit<TablesInsert<"patients">, "user_id">) => {
       const { data, error } = await supabase
         .from("patients")
-        .insert(patient)
+        .insert({ ...patient, user_id: user?.id } as any)
         .select()
         .single();
       if (error) throw error;
 
-      // Generate follow-up steps
       const steps = generateFollowUpSteps(new Date(patient.first_consultation_date));
       const stepsWithPatient = steps.map((s) => ({ ...s, patient_id: data.id }));
       const { error: stepsError } = await supabase
