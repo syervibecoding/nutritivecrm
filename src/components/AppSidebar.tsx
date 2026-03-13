@@ -1,6 +1,8 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -13,6 +15,13 @@ const links = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/login");
+  };
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-sidebar text-sidebar-foreground">
@@ -41,8 +50,19 @@ export function AppSidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-sidebar-border p-5">
-        <p className="text-xs text-sidebar-foreground/40">Nutritive CRM v1.0</p>
+      <div className="border-t border-sidebar-border p-4 space-y-3">
+        <div className="px-1">
+          <p className="text-xs font-medium text-sidebar-foreground/70 truncate">{user?.email}</p>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start gap-2 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-xl"
+          onClick={handleLogout}
+        >
+          <LogOut className="h-4 w-4" />
+          Sair
+        </Button>
       </div>
     </aside>
   );

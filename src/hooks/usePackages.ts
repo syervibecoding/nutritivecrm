@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function usePackages() {
   return useQuery({
@@ -17,9 +18,10 @@ export function usePackages() {
 
 export function useCreatePackage() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   return useMutation({
     mutationFn: async (pkg: { name: string; num_consultations: number; description?: string }) => {
-      const { data, error } = await supabase.from("packages").insert(pkg).select().single();
+      const { data, error } = await supabase.from("packages").insert({ ...pkg, user_id: user?.id } as any).select().single();
       if (error) throw error;
       return data;
     },

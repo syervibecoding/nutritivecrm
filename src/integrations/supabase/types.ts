@@ -65,6 +65,7 @@ export type Database = {
           step_name: string
           template_text: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -72,6 +73,7 @@ export type Database = {
           step_name: string
           template_text: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           step_name?: string
           template_text?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -89,6 +92,7 @@ export type Database = {
           id: string
           name: string
           num_consultations: number
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -96,6 +100,7 @@ export type Database = {
           id?: string
           name: string
           num_consultations?: number
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -103,6 +108,7 @@ export type Database = {
           id?: string
           name?: string
           num_consultations?: number
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -119,6 +125,7 @@ export type Database = {
           phone: string
           status: Database["public"]["Enums"]["patient_status"]
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           birth_date?: string | null
@@ -132,6 +139,7 @@ export type Database = {
           phone: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           birth_date?: string | null
@@ -145,6 +153,7 @@ export type Database = {
           phone?: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -155,6 +164,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {
