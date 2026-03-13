@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
@@ -20,7 +20,7 @@ export function AppSidebar() {
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sidebar-primary/20">
           <Leaf className="h-5 w-5 text-sidebar-primary" />
         </div>
-        <span className="font-serif text-xl font-bold text-sidebar-primary">NutriTrack</span>
+        <span className="font-serif text-xl font-bold text-sidebar-primary">Nutritive</span>
       </div>
 
       <nav className="mt-6 flex flex-1 flex-col gap-1 px-4">
@@ -42,7 +42,7 @@ export function AppSidebar() {
       </nav>
 
       <div className="border-t border-sidebar-border p-5">
-        <p className="text-xs text-sidebar-foreground/40">NutriTrack v1.0</p>
+        <p className="text-xs text-sidebar-foreground/40">Nutritive CRM v1.0</p>
       </div>
     </aside>
   );
