@@ -32,7 +32,7 @@ export function useCreatePackage() {
 export function useUpdatePackage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; name?: string; num_consultations?: number; description?: string }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; name?: string; num_consultations?: number; description?: string; price?: number }) => {
       const { data, error } = await supabase.from("packages").update(updates).eq("id", id).select().single();
       if (error) throw error;
       return data;

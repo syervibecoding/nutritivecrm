@@ -82,8 +82,8 @@ export default function Packages() {
                   </div>
                 </div>
                 <h3 className="mt-3 font-semibold">{pkg.name}</h3>
-                <p className="text-3xl font-bold font-serif text-primary">{pkg.num_consultations}</p>
-                <p className="text-xs text-muted-foreground">{pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
+                <p className="text-3xl font-bold font-serif text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
+                <p className="text-xs text-muted-foreground">{pkg.num_consultations} {pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
                 {pkg.description && <p className="mt-2 text-xs text-muted-foreground">{pkg.description}</p>}
               </CardContent>
             </Card>
