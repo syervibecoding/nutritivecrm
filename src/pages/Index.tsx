@@ -31,6 +31,11 @@ const Index = () => {
     return daysLeft >= 0 && daysLeft <= 10;
   });
 
+  const totalRevenue = activePatients.reduce((sum, p) => {
+    const pkg = packages.find((pk) => pk.id === p.package_id);
+    return sum + (pkg ? Number(pkg.price || 0) : 0);
+  }, 0);
+
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
 
