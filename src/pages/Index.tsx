@@ -67,7 +67,7 @@ const Index = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Pacientes Ativos", value: activePatients.length, icon: Users, color: "bg-primary/10 text-primary" },
-          { label: "Fim do Ciclo", value: endOfCyclePatients.length, icon: TrendingUp, color: "bg-accent/10 text-accent", sub: "próx. 10 dias" },
+          { label: "Receita Ativa", value: `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`, icon: DollarSign, color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" },
           { label: "Aniversariantes", value: birthdays.length, icon: Cake, color: "bg-accent/10 text-accent", sub: "este mês" },
           { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
         ].map((item) => (
