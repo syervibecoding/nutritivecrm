@@ -16,12 +16,12 @@ export default function Packages() {
 
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", num_consultations: 1, description: "" });
+  const [form, setForm] = useState({ name: "", num_consultations: 1, description: "", price: 0 });
 
-  const resetForm = () => { setForm({ name: "", num_consultations: 1, description: "" }); setEditingId(null); };
+  const resetForm = () => { setForm({ name: "", num_consultations: 1, description: "", price: 0 }); setEditingId(null); };
 
   const handleOpen = (pkg?: typeof packages[0]) => {
-    if (pkg) { setEditingId(pkg.id); setForm({ name: pkg.name, num_consultations: pkg.num_consultations, description: pkg.description || "" }); }
+    if (pkg) { setEditingId(pkg.id); setForm({ name: pkg.name, num_consultations: pkg.num_consultations, description: pkg.description || "", price: Number(pkg.price) || 0 }); }
     else resetForm();
     setOpen(true);
   };
