@@ -16,12 +16,12 @@ export default function Packages() {
 
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", num_consultations: 1, description: "" });
+  const [form, setForm] = useState({ name: "", num_consultations: 1, description: "", price: 0 });
 
-  const resetForm = () => { setForm({ name: "", num_consultations: 1, description: "" }); setEditingId(null); };
+  const resetForm = () => { setForm({ name: "", num_consultations: 1, description: "", price: 0 }); setEditingId(null); };
 
   const handleOpen = (pkg?: typeof packages[0]) => {
-    if (pkg) { setEditingId(pkg.id); setForm({ name: pkg.name, num_consultations: pkg.num_consultations, description: pkg.description || "" }); }
+    if (pkg) { setEditingId(pkg.id); setForm({ name: pkg.name, num_consultations: pkg.num_consultations, description: pkg.description || "", price: Number(pkg.price) || 0 }); }
     else resetForm();
     setOpen(true);
   };
@@ -56,6 +56,7 @@ export default function Packages() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1"><Label>Nome</Label><Input className="rounded-xl" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required /></div>
               <div className="space-y-1"><Label>Nº de Consultas</Label><Input className="rounded-xl" type="number" min={1} value={form.num_consultations} onChange={(e) => setForm((f) => ({ ...f, num_consultations: parseInt(e.target.value) || 1 }))} required /></div>
+              <div className="space-y-1"><Label>Valor (R$)</Label><Input className="rounded-xl" type="number" min={0} step={0.01} value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: parseFloat(e.target.value) || 0 }))} /></div>
               <div className="space-y-1"><Label>Descrição (opcional)</Label><Input className="rounded-xl" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} /></div>
               <div className="flex gap-3 pt-2">
                 <Button type="submit" className="rounded-xl" disabled={createPkg.isPending || updatePkg.isPending}>{editingId ? "Salvar" : "Criar"}</Button>
@@ -81,8 +82,8 @@ export default function Packages() {
                   </div>
                 </div>
                 <h3 className="mt-3 font-semibold">{pkg.name}</h3>
-                <p className="text-3xl font-bold font-serif text-primary">{pkg.num_consultations}</p>
-                <p className="text-xs text-muted-foreground">{pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
+                <p className="text-3xl font-bold font-serif text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
+                <p className="text-xs text-muted-foreground">{pkg.num_consultations} {pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
                 {pkg.description && <p className="mt-2 text-xs text-muted-foreground">{pkg.description}</p>}
               </CardContent>
             </Card>

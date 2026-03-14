@@ -1,0 +1,1 @@
+ALTER TABLE public.packages ADD COLUMN price numeric(10,2) DEFAULT 0;

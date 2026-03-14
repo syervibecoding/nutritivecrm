@@ -1,8 +1,9 @@
-import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check, TrendingUp, ArrowRight } from "lucide-react";
+import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check, TrendingUp, ArrowRight, DollarSign } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePatients, useTodayTasks, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
 import { useNavigate } from "react-router-dom";
 import { format, addDays } from "date-fns";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
@@ -11,6 +12,7 @@ import { toast } from "sonner";
 const Index = () => {
   const navigate = useNavigate();
   const { data: patients = [] } = usePatients();
+  const { data: packages = [] } = usePackages();
   const { data: todayTasks = [] } = useTodayTasks();
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
@@ -28,6 +30,11 @@ const Index = () => {
     const daysLeft = Math.ceil((addDays(new Date(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
     return daysLeft >= 0 && daysLeft <= 10;
   });
+
+  const totalRevenue = activePatients.reduce((sum, p) => {
+    const pkg = packages.find((pk) => pk.id === p.package_id);
+    return sum + (pkg ? Number(pkg.price || 0) : 0);
+  }, 0);
 
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
@@ -60,7 +67,7 @@ const Index = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Pacientes Ativos", value: activePatients.length, icon: Users, color: "bg-primary/10 text-primary" },
-          { label: "Fim do Ciclo", value: endOfCyclePatients.length, icon: TrendingUp, color: "bg-accent/10 text-accent", sub: "próx. 10 dias" },
+          { label: "Receita Ativa", value: `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`, icon: DollarSign, color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" },
           { label: "Aniversariantes", value: birthdays.length, icon: Cake, color: "bg-accent/10 text-accent", sub: "este mês" },
           { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
         ].map((item) => (
