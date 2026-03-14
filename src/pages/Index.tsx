@@ -1,8 +1,9 @@
-import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check, TrendingUp, ArrowRight } from "lucide-react";
+import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check, TrendingUp, ArrowRight, DollarSign } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePatients, useTodayTasks, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
 import { useNavigate } from "react-router-dom";
 import { format, addDays } from "date-fns";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
