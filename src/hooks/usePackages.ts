@@ -20,7 +20,7 @@ export function useCreatePackage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (pkg: { name: string; num_consultations: number; description?: string }) => {
+    mutationFn: async (pkg: { name: string; num_consultations: number; description?: string; price?: number }) => {
       const { data, error } = await supabase.from("packages").insert({ ...pkg, user_id: user?.id } as any).select().single();
       if (error) throw error;
       return data;
