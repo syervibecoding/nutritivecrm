@@ -56,6 +56,7 @@ export default function Packages() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1"><Label>Nome</Label><Input className="rounded-xl" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required /></div>
               <div className="space-y-1"><Label>Nº de Consultas</Label><Input className="rounded-xl" type="number" min={1} value={form.num_consultations} onChange={(e) => setForm((f) => ({ ...f, num_consultations: parseInt(e.target.value) || 1 }))} required /></div>
+              <div className="space-y-1"><Label>Valor (R$)</Label><Input className="rounded-xl" type="number" min={0} step={0.01} value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: parseFloat(e.target.value) || 0 }))} /></div>
               <div className="space-y-1"><Label>Descrição (opcional)</Label><Input className="rounded-xl" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} /></div>
               <div className="flex gap-3 pt-2">
                 <Button type="submit" className="rounded-xl" disabled={createPkg.isPending || updatePkg.isPending}>{editingId ? "Salvar" : "Criar"}</Button>
