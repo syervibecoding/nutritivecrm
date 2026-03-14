@@ -12,6 +12,7 @@ import { toast } from "sonner";
 const Index = () => {
   const navigate = useNavigate();
   const { data: patients = [] } = usePatients();
+  const { data: packages = [] } = usePackages();
   const { data: todayTasks = [] } = useTodayTasks();
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
