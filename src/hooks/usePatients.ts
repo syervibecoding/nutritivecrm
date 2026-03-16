@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateFollowUpSteps } from "@/lib/follow-up";
 import type { TablesInsert } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 
 export function usePatients() {
   return useQuery({
