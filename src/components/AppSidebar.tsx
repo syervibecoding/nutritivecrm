@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
