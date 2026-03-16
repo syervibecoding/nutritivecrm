@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useFollowUpAll, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
-import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MessageCircle, Check } from "lucide-react";
@@ -15,10 +16,11 @@ export default function Agenda() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const { data: allSteps = [] } = useFollowUpAll();
   const { data: templates = [] } = useMessageTemplates();
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const markSent = useMarkStepSent();
   const navigate = useNavigate();
 
-  const stepLabel = (name: string) => FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+  const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
 
   const daysWithTasks = useMemo(() => {
     const days: Date[] = [];

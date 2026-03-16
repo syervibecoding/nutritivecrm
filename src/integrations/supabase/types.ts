@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      custom_follow_up_configs: {
+        Row: {
+          created_at: string
+          days_after: number
+          id: string
+          label: string
+          step_name: string
+          step_order: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          days_after?: number
+          id?: string
+          label: string
+          step_name: string
+          step_order?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days_after?: number
+          id?: string
+          label?: string
+          step_name?: string
+          step_order?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       follow_up_steps: {
         Row: {
           created_at: string

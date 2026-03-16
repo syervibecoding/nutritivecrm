@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
-import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
@@ -35,7 +36,8 @@ export default function PatientDetail() {
   if (loadingPatient || loadingSteps) return <p className="text-muted-foreground">Carregando...</p>;
   if (!patient) return <p className="text-muted-foreground">Paciente não encontrado.</p>;
 
-  const stepLabel = (name: string) => FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
+  const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
   const today = new Date().toISOString().split("T")[0];
 
   const getStatusVariant = (step: typeof steps[0]) => {

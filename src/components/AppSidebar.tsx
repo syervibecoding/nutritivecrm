@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ const links = [
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
+  { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },
 ];
 
 export function AppSidebar() {

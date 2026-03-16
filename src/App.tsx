@@ -18,6 +18,7 @@ import NewPatient from "./pages/NewPatient";
 import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
+import CycleSettings from "./pages/CycleSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
               <Route path="/novo-paciente" element={<NewPatient />} />
               <Route path="/pacotes" element={<Packages />} />
               <Route path="/mensagens" element={<Messages />} />
+              <Route path="/configuracoes/ciclo" element={<CycleSettings />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
