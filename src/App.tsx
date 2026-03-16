@@ -18,6 +18,7 @@ import NewPatient from "./pages/NewPatient";
 import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
+import CycleSettings from "./pages/CycleSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
