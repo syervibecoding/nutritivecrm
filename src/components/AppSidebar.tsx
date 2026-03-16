@@ -11,6 +11,7 @@ const links = [
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
+  { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },
 ];
 
 export function AppSidebar() {

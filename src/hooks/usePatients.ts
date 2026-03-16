@@ -38,6 +38,7 @@ export function usePatient(id: string | undefined) {
 export function useCreatePatient() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
 
   return useMutation({
     mutationFn: async (patient: Omit<TablesInsert<"patients">, "user_id">) => {
@@ -48,7 +49,13 @@ export function useCreatePatient() {
         .single();
       if (error) throw error;
 
-      const steps = generateFollowUpSteps(new Date(patient.first_consultation_date));
+      const configs = followUpConfigs.map(c => ({
+        step_name: c.step_name,
+        label: c.label,
+        days_after: c.days_after,
+        step_order: c.step_order,
+      }));
+      const steps = generateFollowUpSteps(new Date(patient.first_consultation_date), configs);
       const stepsWithPatient = steps.map((s) => ({ ...s, patient_id: data.id }));
       const { error: stepsError } = await supabase
         .from("follow_up_steps")

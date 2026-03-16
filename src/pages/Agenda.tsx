@@ -16,10 +16,11 @@ export default function Agenda() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const { data: allSteps = [] } = useFollowUpAll();
   const { data: templates = [] } = useMessageTemplates();
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const markSent = useMarkStepSent();
   const navigate = useNavigate();
 
-  const stepLabel = (name: string) => FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+  const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
 
   const daysWithTasks = useMemo(() => {
     const days: Date[] = [];

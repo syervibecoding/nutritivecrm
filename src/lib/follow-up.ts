@@ -1,5 +1,13 @@
 import { addDays } from "date-fns";
 
+export interface FollowUpConfigItem {
+  step_name: string;
+  label: string;
+  days_after: number;
+  step_order: number;
+}
+
+// Legacy hardcoded steps (used as fallback only)
 export const FOLLOW_UP_STEPS = [
   { name: "pos_consulta", label: "Pós-Consulta", days: 0, order: 1 },
   { name: "7_dias", label: "7 Dias", days: 7, order: 2 },
@@ -9,13 +17,21 @@ export const FOLLOW_UP_STEPS = [
   { name: "60_dias", label: "60 Dias", days: 60, order: 6 },
 ] as const;
 
-export function generateFollowUpSteps(consultationDate: Date) {
-  return FOLLOW_UP_STEPS.map((step) => ({
-    step_name: step.name,
-    step_order: step.order,
-    due_date: addDays(consultationDate, step.days).toISOString().split("T")[0],
-    status: "pendente" as const,
-  }));
+export function generateFollowUpSteps(consultationDate: Date, configs?: FollowUpConfigItem[]) {
+  const steps = configs && configs.length > 0
+    ? configs.map((c) => ({
+        step_name: c.step_name,
+        step_order: c.step_order,
+        due_date: addDays(consultationDate, c.days_after).toISOString().split("T")[0],
+        status: "pendente" as const,
+      }))
+    : FOLLOW_UP_STEPS.map((step) => ({
+        step_name: step.name,
+        step_order: step.order,
+        due_date: addDays(consultationDate, step.days).toISOString().split("T")[0],
+        status: "pendente" as const,
+      }));
+  return steps;
 }
 
 export function buildWhatsAppUrl(phone: string, message: string): string {

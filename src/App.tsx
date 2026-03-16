@@ -44,6 +44,7 @@ const App = () => (
               <Route path="/novo-paciente" element={<NewPatient />} />
               <Route path="/pacotes" element={<Packages />} />
               <Route path="/mensagens" element={<Messages />} />
+              <Route path="/configuracoes/ciclo" element={<CycleSettings />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
