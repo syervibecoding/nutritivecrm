@@ -1,13 +1,23 @@
-import { Users, AlertTriangle, Cake, ClipboardList, MessageCircle, Check, TrendingUp, ArrowRight, DollarSign } from "lucide-react";
+import { useState } from "react";
+import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePatients, useTodayTasks, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
+import { useUserRole, useAllProfiles } from "@/hooks/useUserRole";
 import { useNavigate } from "react-router-dom";
 import { format, addDays } from "date-fns";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { toast } from "sonner";
+
+const PAYMENT_LABELS: Record<string, { label: string; icon: any; color: string }> = {
+  pix: { label: "PIX", icon: Wallet, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
+  cartao: { label: "Cartão", icon: CreditCard, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" },
+  dinheiro: { label: "Dinheiro", icon: Banknote, color: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" },
+  transferencia: { label: "Transferência", icon: Building, color: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400" },
+};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -16,12 +26,21 @@ const Index = () => {
   const { data: todayTasks = [] } = useTodayTasks();
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
+  const { data: roleData } = useUserRole();
+  const { data: allProfiles = [] } = useAllProfiles();
+  const [filterNutritionist, setFilterNutritionist] = useState<string>("all");
 
-  const activePatients = patients.filter((p) => p.status === "ativo");
+  const isMaster = roleData?.isMaster ?? false;
+
+  const filteredPatients = isMaster && filterNutritionist !== "all"
+    ? patients.filter((p) => p.user_id === filterNutritionist)
+    : patients;
+
+  const activePatients = filteredPatients.filter((p) => p.status === "ativo");
   const now = new Date();
   const currentMonth = now.getMonth();
 
-  const birthdays = patients.filter((p) => {
+  const birthdays = filteredPatients.filter((p) => {
     if (!p.birth_date) return false;
     return new Date(p.birth_date).getMonth() === currentMonth;
   });
@@ -35,6 +54,22 @@ const Index = () => {
     const pkg = packages.find((pk) => pk.id === p.package_id);
     return sum + (pkg ? Number(pkg.price || 0) : 0);
   }, 0);
+
+  // Payment method breakdown
+  const paymentBreakdown = activePatients.reduce((acc, p) => {
+    const method = (p as any).payment_method || "sem_info";
+    const pkg = packages.find((pk) => pk.id === p.package_id);
+    const value = pkg ? Number(pkg.price || 0) : 0;
+    acc[method] = (acc[method] || 0) + value;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const installmentRevenue = activePatients
+    .filter((p) => (p as any).payment_method === "cartao" && (p as any).installments > 1)
+    .reduce((sum, p) => {
+      const pkg = packages.find((pk) => pk.id === p.package_id);
+      return sum + (pkg ? Number(pkg.price || 0) : 0);
+    }, 0);
 
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
@@ -57,10 +92,27 @@ const Index = () => {
 
   return (
     <div className="space-y-8">
-      {/* Greeting */}
-      <div>
-        <p className="text-sm font-medium text-muted-foreground">Bom dia 👋</p>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Bom dia 👋</p>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        </div>
+        {isMaster && allProfiles.length > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground">Nutricionista:</span>
+            <Select value={filterNutritionist} onValueChange={setFilterNutritionist}>
+              <SelectTrigger className="w-[200px] rounded-xl">
+                <SelectValue placeholder="Todos" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                {allProfiles.map((p: any) => (
+                  <SelectItem key={p.id} value={p.id}>{p.full_name || p.email || p.id}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
       {/* Stat Cards */}
@@ -88,6 +140,48 @@ const Index = () => {
         ))}
       </div>
 
+      {/* Payment Breakdown */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Object.entries(PAYMENT_LABELS).map(([key, { label, icon: Icon, color }]) => (
+          <Card key={key} className="card-soft">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${color}`}>
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="text-lg font-bold font-serif">
+                    R$ {(paymentBreakdown[key] || 0).toFixed(2).replace('.', ',')}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {installmentRevenue > 0 && (
+        <Card className="card-soft">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                  <CreditCard className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Receita Parcelada (Cartão)</p>
+                  <p className="text-lg font-bold font-serif">R$ {installmentRevenue.toFixed(2).replace('.', ',')}</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {activePatients.filter((p) => (p as any).payment_method === "cartao" && (p as any).installments > 1).length} paciente(s)
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Today's Tasks */}
       <Card className="card-soft">
         <CardContent className="p-6">
@@ -100,14 +194,8 @@ const Index = () => {
           ) : (
             <div className="space-y-2">
               {todayTasks.slice(0, 10).map((task: any) => (
-                <div
-                  key={task.id}
-                  className="flex items-center justify-between rounded-xl bg-muted/50 p-3 transition-colors hover:bg-muted"
-                >
-                  <div
-                    className="flex flex-1 items-center gap-3 cursor-pointer"
-                    onClick={() => navigate(`/pacientes/${task.patient_id}`)}
-                  >
+                <div key={task.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 transition-colors hover:bg-muted">
+                  <div className="flex flex-1 items-center gap-3 cursor-pointer" onClick={() => navigate(`/pacientes/${task.patient_id}`)}>
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                       <ClipboardList className="h-4 w-4 text-primary" />
                     </div>
@@ -145,11 +233,7 @@ const Index = () => {
               {endOfCyclePatients.map((p) => {
                 const daysLeft = Math.ceil((addDays(new Date(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
                 return (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted"
-                    onClick={() => navigate(`/pacientes/${p.id}`)}
-                  >
+                  <div key={p.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted" onClick={() => navigate(`/pacientes/${p.id}`)}>
                     <div>
                       <p className="text-sm font-medium">{p.name}</p>
                       <p className="text-xs text-muted-foreground">Termina em {daysLeft} dias</p>
@@ -158,6 +242,33 @@ const Index = () => {
                       <Badge variant="outline" className="rounded-full border-accent text-accent">Recompra</Badge>
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Master: Nutritionist overview */}
+      {isMaster && allProfiles.length > 0 && filterNutritionist === "all" && (
+        <Card className="card-soft">
+          <CardContent className="p-6">
+            <h2 className="mb-4 font-serif text-lg font-semibold">Nutricionistas</h2>
+            <div className="space-y-2">
+              {allProfiles.map((profile: any) => {
+                const nutPatients = patients.filter((p) => p.user_id === profile.id && p.status === "ativo");
+                const nutRevenue = nutPatients.reduce((sum, p) => {
+                  const pkg = packages.find((pk) => pk.id === p.package_id);
+                  return sum + (pkg ? Number(pkg.price || 0) : 0);
+                }, 0);
+                return (
+                  <div key={profile.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted" onClick={() => setFilterNutritionist(profile.id)}>
+                    <div>
+                      <p className="text-sm font-medium">{profile.full_name || profile.email}</p>
+                      <p className="text-xs text-muted-foreground">{nutPatients.length} pacientes ativos</p>
+                    </div>
+                    <p className="text-sm font-bold font-serif">R$ {nutRevenue.toFixed(2).replace('.', ',')}</p>
                   </div>
                 );
               })}

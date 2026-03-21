@@ -18,6 +18,8 @@ const schema = z.object({
   birth_date: z.string().optional(),
   first_consultation_date: z.string().min(1, "Data da consulta é obrigatória"),
   package_id: z.string().min(1, "Selecione um pacote"),
+  payment_method: z.string().optional(),
+  installments: z.coerce.number().min(1).max(12).optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -29,12 +31,23 @@ export default function NewPatient() {
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "" },
+    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "", payment_method: "", installments: 1 },
   });
+
+  const paymentMethod = form.watch("payment_method");
 
   async function onSubmit(values: FormData) {
     try {
-      await createPatient.mutateAsync({ name: values.name, phone: values.phone, email: values.email || null, birth_date: values.birth_date || null, first_consultation_date: values.first_consultation_date, package_id: values.package_id });
+      await createPatient.mutateAsync({
+        name: values.name,
+        phone: values.phone,
+        email: values.email || null,
+        birth_date: values.birth_date || null,
+        first_consultation_date: values.first_consultation_date,
+        package_id: values.package_id,
+        payment_method: values.payment_method || null,
+        installments: values.payment_method === "cartao" ? (values.installments || 1) : 1,
+      } as any);
       toast.success("Paciente cadastrado!");
       navigate("/pacientes");
     } catch { toast.error("Erro ao cadastrar"); }
@@ -76,6 +89,33 @@ export default function NewPatient() {
                     </Select><FormMessage />
                   </FormItem>
                 )} />
+                <FormField control={form.control} name="payment_method" render={({ field }) => (
+                  <FormItem><FormLabel>Forma de Pagamento</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="pix">PIX</SelectItem>
+                        <SelectItem value="cartao">Cartão</SelectItem>
+                        <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                        <SelectItem value="transferencia">Transferência</SelectItem>
+                      </SelectContent>
+                    </Select><FormMessage />
+                  </FormItem>
+                )} />
+                {paymentMethod === "cartao" && (
+                  <FormField control={form.control} name="installments" render={({ field }) => (
+                    <FormItem><FormLabel>Parcelas</FormLabel>
+                      <Select onValueChange={(v) => field.onChange(Number(v))} value={String(field.value || 1)}>
+                        <FormControl><SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger></FormControl>
+                        <SelectContent>
+                          {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                            <SelectItem key={n} value={String(n)}>{n}x</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select><FormMessage />
+                    </FormItem>
+                  )} />
+                )}
               </div>
               <div className="flex gap-3 pt-4">
                 <Button type="submit" className="rounded-xl" disabled={createPatient.isPending}>{createPatient.isPending ? "Salvando..." : "Cadastrar Paciente"}</Button>
