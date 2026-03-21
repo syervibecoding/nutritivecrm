@@ -16,6 +16,13 @@ import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
+const PAYMENT_LABELS: Record<string, string> = {
+  pix: "PIX",
+  cartao: "Cartão",
+  dinheiro: "Dinheiro",
+  transferencia: "Transferência",
+};
+
 export default function PatientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -31,6 +38,8 @@ export default function PatientDetail() {
     name: "", phone: "", email: "", birth_date: "",
     package_id: "" as string,
     status: "ativo" as "ativo" | "finalizado" | "reagendado",
+    payment_method: "",
+    installments: 1,
   });
 
   if (loadingPatient || loadingSteps) return <p className="text-muted-foreground">Carregando...</p>;
@@ -71,7 +80,6 @@ export default function PatientDetail() {
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Button>
 
-      {/* Patient Header */}
       <Card className="card-soft">
         <CardContent className="p-6">
           <div className="flex items-start justify-between">
@@ -84,6 +92,12 @@ export default function PatientDetail() {
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {patient.phone} · {patient.email || "Sem email"} · Consulta em {format(new Date(patient.first_consultation_date), "dd/MM/yyyy")}
                 </p>
+                {(patient as any).payment_method && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Pagamento: {PAYMENT_LABELS[(patient as any).payment_method] || (patient as any).payment_method}
+                    {(patient as any).payment_method === "cartao" && (patient as any).installments > 1 && ` em ${(patient as any).installments}x`}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -95,7 +109,12 @@ export default function PatientDetail() {
               </Badge>
               <Dialog open={editOpen} onOpenChange={(open) => {
                 setEditOpen(open);
-                if (open) setEditForm({ name: patient.name, phone: patient.phone, email: patient.email || "", birth_date: patient.birth_date || "", package_id: patient.package_id || "", status: patient.status });
+                if (open) setEditForm({
+                  name: patient.name, phone: patient.phone, email: patient.email || "", birth_date: patient.birth_date || "",
+                  package_id: patient.package_id || "", status: patient.status,
+                  payment_method: (patient as any).payment_method || "",
+                  installments: (patient as any).installments || 1,
+                });
               }}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline" className="rounded-xl"><Pencil className="mr-1 h-3 w-3" /> Editar</Button>
@@ -108,7 +127,13 @@ export default function PatientDetail() {
                   <form className="space-y-4" onSubmit={async (e) => {
                     e.preventDefault();
                     try {
-                      await updatePatient.mutateAsync({ id: patient.id, ...editForm, email: editForm.email || null, birth_date: editForm.birth_date || null, package_id: editForm.package_id || null });
+                      await updatePatient.mutateAsync({
+                        id: patient.id, ...editForm,
+                        email: editForm.email || null, birth_date: editForm.birth_date || null,
+                        package_id: editForm.package_id || null,
+                        payment_method: editForm.payment_method || null,
+                        installments: editForm.payment_method === "cartao" ? editForm.installments : 1,
+                      } as any);
                       toast.success("Atualizado!"); setEditOpen(false);
                     } catch { toast.error("Erro"); }
                   }}>
@@ -133,6 +158,29 @@ export default function PatientDetail() {
                           </SelectContent>
                         </Select>
                       </div>
+                      <div className="space-y-1"><Label>Forma de Pagamento</Label>
+                        <Select value={editForm.payment_method} onValueChange={(v) => setEditForm((f) => ({ ...f, payment_method: v }))}>
+                          <SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pix">PIX</SelectItem>
+                            <SelectItem value="cartao">Cartão</SelectItem>
+                            <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                            <SelectItem value="transferencia">Transferência</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {editForm.payment_method === "cartao" && (
+                        <div className="space-y-1"><Label>Parcelas</Label>
+                          <Select value={String(editForm.installments)} onValueChange={(v) => setEditForm((f) => ({ ...f, installments: Number(v) }))}>
+                            <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                                <SelectItem key={n} value={String(n)}>{n}x</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-3 pt-2">
                       <Button type="submit" className="rounded-xl" disabled={updatePatient.isPending}>{updatePatient.isPending ? "Salvando..." : "Salvar"}</Button>
@@ -163,7 +211,6 @@ export default function PatientDetail() {
         </CardContent>
       </Card>
 
-      {/* Timeline */}
       <Card className="card-soft">
         <CardContent className="p-6">
           <h2 className="mb-5 font-serif text-lg font-semibold">Timeline de Acompanhamento</h2>

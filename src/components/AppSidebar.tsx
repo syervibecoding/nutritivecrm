@@ -1,7 +1,8 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
 
 const links = [
@@ -18,6 +19,7 @@ export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { data: roleData } = useUserRole();
 
   const handleLogout = async () => {
     await signOut();
@@ -54,6 +56,9 @@ export function AppSidebar() {
       <div className="border-t border-sidebar-border p-4 space-y-3">
         <div className="px-1">
           <p className="text-xs font-medium text-sidebar-foreground/70 truncate">{user?.email}</p>
+          {roleData?.isMaster && (
+            <Badge className="mt-1" />
+          )}
         </div>
         <Button
           variant="ghost"
@@ -66,5 +71,13 @@ export function AppSidebar() {
         </Button>
       </div>
     </aside>
+  );
+}
+
+function Badge({ className }: { className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full bg-sidebar-primary/15 px-2 py-0.5 text-[10px] font-semibold text-sidebar-primary", className)}>
+      <Shield className="h-3 w-3" /> Master
+    </span>
   );
 }
