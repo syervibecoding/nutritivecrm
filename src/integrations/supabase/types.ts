@@ -152,9 +152,11 @@ export type Database = {
           email: string | null
           first_consultation_date: string
           id: string
+          installments: number | null
           name: string
           package_id: string | null
           package_type: Database["public"]["Enums"]["package_type"]
+          payment_method: string | null
           phone: string
           status: Database["public"]["Enums"]["patient_status"]
           updated_at: string
@@ -166,9 +168,11 @@ export type Database = {
           email?: string | null
           first_consultation_date: string
           id?: string
+          installments?: number | null
           name: string
           package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
+          payment_method?: string | null
           phone: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
@@ -180,9 +184,11 @@ export type Database = {
           email?: string | null
           first_consultation_date?: string
           id?: string
+          installments?: number | null
           name?: string
           package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
+          payment_method?: string | null
           phone?: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
@@ -225,14 +231,56 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_all_profiles: {
+        Args: never
+        Returns: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "user"
       package_type: "avulsa" | "pacote"
       patient_status: "ativo" | "finalizado" | "reagendado"
       step_status: "pendente" | "enviado" | "atrasado"
@@ -363,6 +411,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "user"],
       package_type: ["avulsa", "pacote"],
       patient_status: ["ativo", "finalizado", "reagendado"],
       step_status: ["pendente", "enviado", "atrasado"],
