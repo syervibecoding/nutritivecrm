@@ -1,38 +1,65 @@
 
 
-## NutriTrack — Plataforma de Acompanhamento de Pacientes
+# Plano: Forma de Pagamento, Dashboard Financeiro e Usuário Master
 
-### 1. Dashboard Principal
-- **Resumo visual** com cards: total de pacientes ativos, pacientes perto do fim do ciclo, aniversariantes do mês
-- Lista de **tarefas do dia**: mensagens que precisam ser enviadas hoje (baseado no cálculo automático das etapas)
-- Acesso rápido para cadastrar novo paciente
+## 1. Forma de Pagamento nos Pacientes
 
-### 2. Cadastro de Pacientes
-- Formulário com: nome, telefone (WhatsApp), email, data de nascimento, data da primeira consulta, tipo de pacote (consulta avulsa ou pacote)
-- Ao salvar, o sistema **calcula automaticamente** todas as etapas de follow-up: pós-consulta, 7 dias, 15 dias, 30 dias (+ebook), 45 dias, 60 dias
-- Status do paciente: ativo, finalizado, reagendado
+**Banco de dados** — adicionar 2 colunas na tabela `patients`:
+- `payment_method` (text, nullable) — valores: `pix`, `cartao`, `dinheiro`, `transferencia`
+- `installments` (integer, nullable, default 1) — número de parcelas (relevante quando cartão)
 
-### 3. Timeline de Acompanhamento
-- Visualização clara de cada paciente com suas etapas de follow-up
-- Status de cada etapa: pendente, enviado, atrasado
-- Botão para **marcar como enviado** + botão para **abrir WhatsApp** com mensagem pré-preenchida
-- Ao final do ciclo de 60 dias, o sistema pergunta o cenário:
-  - **Pacote**: registrar próxima consulta e reiniciar ciclo
-  - **Avulsa**: enviar mensagem de encerramento ou reagendar
+**UI** — atualizar `NewPatient.tsx` e `PatientDetail.tsx` (edição) para incluir:
+- Select "Forma de Pagamento" (PIX, Cartão, Dinheiro, Transferência)
+- Campo "Parcelas" (1-12) que aparece condicionalmente quando Cartão é selecionado
 
-### 4. Lista de Pacientes (CRM)
-- Tabela com busca e filtros (ativos, inativos, tipo de pacote)
-- Indicador de aniversariantes próximos
-- Indicador de pacientes perto do fim do ciclo (oportunidade de recompra)
-- Clique para ver detalhes e histórico completo do paciente
+## 2. Dashboard Financeiro Melhorado
 
-### 5. Mensagens Pré-configuradas
-- Templates editáveis para cada etapa (pós-consulta, 7d, 15d, 30d, 45d, 60d, encerramento, reagendamento)
-- Variáveis automáticas: nome do paciente, data da próxima consulta
-- Botão que abre o WhatsApp Web com a mensagem pronta para enviar
+Reformular os cards do `Index.tsx` com métricas mais ricas:
+- **Pacientes Ativos** (mantém)
+- **Receita Total** — soma dos preços dos pacotes dos pacientes ativos
+- **Receita por Forma de Pagamento** — breakdown visual (PIX, Cartão, Dinheiro)
+- **Aniversariantes do Mês** (mantém)
+- **Tarefas Pendentes** (mantém)
 
-### 6. Backend (Supabase)
-- Banco de dados com tabelas: pacientes, etapas de follow-up, templates de mensagens
-- Autenticação simples (1 conta de nutricionista)
-- Cálculo automático das datas de cada etapa ao cadastrar consulta
+Adicionar uma seção com mini-cards ou tabela mostrando:
+- Distribuição por forma de pagamento
+- Receita parcelada vs à vista
+
+## 3. Usuário Master (syerbr@gmail.com)
+
+**Banco de dados:**
+- Criar tabela `user_roles` com enum `app_role` (`admin`, `user`) seguindo o padrão de segurança
+- Criar função `has_role(uuid, app_role)` como security definer
+- Inserir role `admin` para o usuário `syerbr@gmail.com`
+
+**Lógica:**
+- Criar hook `useUserRole` que verifica o papel do usuário
+- No `AuthContext`, expor `isMaster`
+- Se master: queries de pacientes, pacotes, templates buscam **todos** os registros (sem filtro de `user_id` via uma função security definer ou view)
+- Na sidebar, mostrar um seletor de nutricionista para o master filtrar por profissional
+- Página master: lista de todos os nutricionistas com totais
+
+**Impacto nos hooks:**
+- `usePatients`, `usePackages` etc. — quando master, usar função RPC ou remover filtro via role-based query
+- Dashboard do master mostra dados agregados de todos os nutricionistas
+
+## Arquivos Impactados
+
+| Ação | Arquivo |
+|------|---------|
+| Novo | Migration SQL (colunas + user_roles + has_role) |
+| Novo | `src/hooks/useUserRole.ts` |
+| Editar | `src/pages/NewPatient.tsx` — campos pagamento |
+| Editar | `src/pages/PatientDetail.tsx` — campos pagamento na edição |
+| Editar | `src/pages/Index.tsx` — dashboard financeiro |
+| Editar | `src/hooks/usePatients.ts` — lógica master |
+| Editar | `src/hooks/usePackages.ts` — lógica master |
+| Editar | `src/contexts/AuthContext.tsx` — expor isMaster |
+| Editar | `src/components/AppSidebar.tsx` — menu master |
+| Editar | `src/components/ProtectedRoute.tsx` — sem mudança estrutural |
+
+## Segurança
+- Roles armazenados em tabela separada `user_roles` (nunca no profiles)
+- Verificação server-side via `has_role()` security definer
+- RLS policies adaptadas para permitir admin ver todos os dados
 
