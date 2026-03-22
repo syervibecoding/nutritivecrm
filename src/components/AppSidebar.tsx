@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
+import { useMaster } from "@/contexts/MasterContext";
 import { Button } from "@/components/ui/button";
 
 const links = [
@@ -20,6 +21,9 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { data: roleData } = useUserRole();
+  const { impersonatedUserId } = useMaster();
+
+  const isMaster = roleData?.isMaster ?? false;
 
   const handleLogout = async () => {
     await signOut();
@@ -36,7 +40,21 @@ export function AppSidebar() {
       </div>
 
       <nav className="mt-6 flex flex-1 flex-col gap-1 px-4">
-        {links.map(({ to, label, icon: Icon }) => (
+        {isMaster && !impersonatedUserId && (
+          <NavLink
+            to="/master"
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200",
+              location.pathname === "/master"
+                ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[0_1px_8px_-2px_hsl(90_35%_55%/0.2)]"
+                : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            )}
+          >
+            <Shield className="h-[18px] w-[18px]" />
+            Painel Master
+          </NavLink>
+        )}
+        {(!isMaster || impersonatedUserId) && links.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -56,8 +74,8 @@ export function AppSidebar() {
       <div className="border-t border-sidebar-border p-4 space-y-3">
         <div className="px-1">
           <p className="text-xs font-medium text-sidebar-foreground/70 truncate">{user?.email}</p>
-          {roleData?.isMaster && (
-            <Badge className="mt-1" />
+          {isMaster && (
+            <MasterBadge className="mt-1" />
           )}
         </div>
         <Button
@@ -74,7 +92,7 @@ export function AppSidebar() {
   );
 }
 
-function Badge({ className }: { className?: string }) {
+function MasterBadge({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1 rounded-full bg-sidebar-primary/15 px-2 py-0.5 text-[10px] font-semibold text-sidebar-primary", className)}>
       <Shield className="h-3 w-3" /> Master

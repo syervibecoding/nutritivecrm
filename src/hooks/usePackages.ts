@@ -1,15 +1,29 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMaster } from "@/contexts/MasterContext";
+
+function useEffectiveUserId() {
+  const { user } = useAuth();
+  try {
+    const { impersonatedUserId } = useMaster();
+    return impersonatedUserId || user?.id || null;
+  } catch {
+    return user?.id || null;
+  }
+}
 
 export function usePackages() {
+  const effectiveUserId = useEffectiveUserId();
+
   return useQuery({
-    queryKey: ["packages"],
+    queryKey: ["packages", effectiveUserId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("packages")
-        .select("*")
-        .order("num_consultations");
+      let query = supabase.from("packages").select("*").order("num_consultations");
+      if (effectiveUserId) {
+        query = query.eq("user_id", effectiveUserId);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },

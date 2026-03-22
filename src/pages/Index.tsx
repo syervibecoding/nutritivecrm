@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePatients, useTodayTasks, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
-import { useUserRole, useAllProfiles } from "@/hooks/useUserRole";
-import { useNavigate } from "react-router-dom";
+import { useUserRole } from "@/hooks/useUserRole";
+import { useMaster } from "@/contexts/MasterContext";
+import { useNavigate, Navigate } from "react-router-dom";
 import { format, addDays } from "date-fns";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { toast } from "sonner";
@@ -27,20 +26,20 @@ const Index = () => {
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
   const { data: roleData } = useUserRole();
-  const { data: allProfiles = [] } = useAllProfiles();
-  const [filterNutritionist, setFilterNutritionist] = useState<string>("all");
+  const { impersonatedUserId } = useMaster();
 
   const isMaster = roleData?.isMaster ?? false;
 
-  const filteredPatients = isMaster && filterNutritionist !== "all"
-    ? patients.filter((p) => p.user_id === filterNutritionist)
-    : patients;
+  // If master and not impersonating, redirect to master dashboard
+  if (isMaster && !impersonatedUserId) {
+    return <Navigate to="/master" replace />;
+  }
 
-  const activePatients = filteredPatients.filter((p) => p.status === "ativo");
+  const activePatients = patients.filter((p) => p.status === "ativo");
   const now = new Date();
   const currentMonth = now.getMonth();
 
-  const birthdays = filteredPatients.filter((p) => {
+  const birthdays = patients.filter((p) => {
     if (!p.birth_date) return false;
     return new Date(p.birth_date).getMonth() === currentMonth;
   });
@@ -55,7 +54,6 @@ const Index = () => {
     return sum + (pkg ? Number(pkg.price || 0) : 0);
   }, 0);
 
-  // Payment method breakdown
   const paymentBreakdown = activePatients.reduce((acc, p) => {
     const method = (p as any).payment_method || "sem_info";
     const pkg = packages.find((pk) => pk.id === p.package_id);
@@ -92,27 +90,9 @@ const Index = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">Bom dia 👋</p>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        </div>
-        {isMaster && allProfiles.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Nutricionista:</span>
-            <Select value={filterNutritionist} onValueChange={setFilterNutritionist}>
-              <SelectTrigger className="w-[200px] rounded-xl">
-                <SelectValue placeholder="Todos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                {allProfiles.map((p: any) => (
-                  <SelectItem key={p.id} value={p.id}>{p.full_name || p.email || p.id}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+      <div>
+        <p className="text-sm font-medium text-muted-foreground">Bom dia 👋</p>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
       </div>
 
       {/* Stat Cards */}
@@ -242,33 +222,6 @@ const Index = () => {
                       <Badge variant="outline" className="rounded-full border-accent text-accent">Recompra</Badge>
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Master: Nutritionist overview */}
-      {isMaster && allProfiles.length > 0 && filterNutritionist === "all" && (
-        <Card className="card-soft">
-          <CardContent className="p-6">
-            <h2 className="mb-4 font-serif text-lg font-semibold">Nutricionistas</h2>
-            <div className="space-y-2">
-              {allProfiles.map((profile: any) => {
-                const nutPatients = patients.filter((p) => p.user_id === profile.id && p.status === "ativo");
-                const nutRevenue = nutPatients.reduce((sum, p) => {
-                  const pkg = packages.find((pk) => pk.id === p.package_id);
-                  return sum + (pkg ? Number(pkg.price || 0) : 0);
-                }, 0);
-                return (
-                  <div key={profile.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted" onClick={() => setFilterNutritionist(profile.id)}>
-                    <div>
-                      <p className="text-sm font-medium">{profile.full_name || profile.email}</p>
-                      <p className="text-xs text-muted-foreground">{nutPatients.length} pacientes ativos</p>
-                    </div>
-                    <p className="text-sm font-bold font-serif">R$ {nutRevenue.toFixed(2).replace('.', ',')}</p>
                   </div>
                 );
               })}

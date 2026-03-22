@@ -4,15 +4,29 @@ import { generateFollowUpSteps } from "@/lib/follow-up";
 import type { TablesInsert } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { useMaster } from "@/contexts/MasterContext";
+
+function useEffectiveUserId() {
+  const { user } = useAuth();
+  try {
+    const { impersonatedUserId } = useMaster();
+    return impersonatedUserId || user?.id || null;
+  } catch {
+    return user?.id || null;
+  }
+}
 
 export function usePatients() {
+  const effectiveUserId = useEffectiveUserId();
+
   return useQuery({
-    queryKey: ["patients"],
+    queryKey: ["patients", effectiveUserId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("patients")
-        .select("*")
-        .order("created_at", { ascending: false });
+      let query = supabase.from("patients").select("*").order("created_at", { ascending: false });
+      if (effectiveUserId) {
+        query = query.eq("user_id", effectiveUserId);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
@@ -167,8 +181,10 @@ export function useFollowUpAll() {
 }
 
 export function useTodayTasks() {
+  const effectiveUserId = useEffectiveUserId();
+
   return useQuery({
-    queryKey: ["today-tasks"],
+    queryKey: ["today-tasks", effectiveUserId],
     queryFn: async () => {
       const today = new Date().toISOString().split("T")[0];
       const { data, error } = await supabase
@@ -178,6 +194,10 @@ export function useTodayTasks() {
         .eq("status", "pendente")
         .order("due_date");
       if (error) throw error;
+      // Filter by effective user if impersonating
+      if (effectiveUserId) {
+        return data.filter((d: any) => d.patients?.user_id === effectiveUserId);
+      }
       return data;
     },
   });
