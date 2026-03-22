@@ -1,65 +1,39 @@
 
 
-# Plano: Forma de Pagamento, Dashboard Financeiro e Usuário Master
+# Plano: Dashboard Master com "Entrar" por Nutricionista + 100 Pacientes Demo
 
-## 1. Forma de Pagamento nos Pacientes
+## Mudança no Comportamento Master
 
-**Banco de dados** — adicionar 2 colunas na tabela `patients`:
-- `payment_method` (text, nullable) — valores: `pix`, `cartao`, `dinheiro`, `transferencia`
-- `installments` (integer, nullable, default 1) — número de parcelas (relevante quando cartão)
+Atualmente o master vê todos os pacientes misturados com um filtro de nutricionista. A nova abordagem:
 
-**UI** — atualizar `NewPatient.tsx` e `PatientDetail.tsx` (edição) para incluir:
-- Select "Forma de Pagamento" (PIX, Cartão, Dinheiro, Transferência)
-- Campo "Parcelas" (1-12) que aparece condicionalmente quando Cartão é selecionado
+1. **Dashboard do Master** — ao invés de mostrar pacientes, mostrar apenas a **lista de nutricionistas** com:
+   - Nome/email
+   - Quantidade de pacientes ativos
+   - Receita total
+   - Botão **"Entrar"** que redireciona para uma visão "impersonada" daquele nutricionista
 
-## 2. Dashboard Financeiro Melhorado
+2. **Impersonação** — quando o master clica "Entrar", navega para `/master/nutri/:userId` que renderiza o dashboard normal filtrado por aquele nutricionista. Um banner no topo indica "Visualizando como: [nome]" com botão "Voltar". As demais abas (Pacientes, Agenda, etc.) também filtram por esse nutricionista enquanto impersonado.
 
-Reformular os cards do `Index.tsx` com métricas mais ricas:
-- **Pacientes Ativos** (mantém)
-- **Receita Total** — soma dos preços dos pacotes dos pacientes ativos
-- **Receita por Forma de Pagamento** — breakdown visual (PIX, Cartão, Dinheiro)
-- **Aniversariantes do Mês** (mantém)
-- **Tarefas Pendentes** (mantém)
-
-Adicionar uma seção com mini-cards ou tabela mostrando:
-- Distribuição por forma de pagamento
-- Receita parcelada vs à vista
-
-## 3. Usuário Master (syerbr@gmail.com)
-
-**Banco de dados:**
-- Criar tabela `user_roles` com enum `app_role` (`admin`, `user`) seguindo o padrão de segurança
-- Criar função `has_role(uuid, app_role)` como security definer
-- Inserir role `admin` para o usuário `syerbr@gmail.com`
-
-**Lógica:**
-- Criar hook `useUserRole` que verifica o papel do usuário
-- No `AuthContext`, expor `isMaster`
-- Se master: queries de pacientes, pacotes, templates buscam **todos** os registros (sem filtro de `user_id` via uma função security definer ou view)
-- Na sidebar, mostrar um seletor de nutricionista para o master filtrar por profissional
-- Página master: lista de todos os nutricionistas com totais
-
-**Impacto nos hooks:**
-- `usePatients`, `usePackages` etc. — quando master, usar função RPC ou remover filtro via role-based query
-- Dashboard do master mostra dados agregados de todos os nutricionistas
+3. **Estado de impersonação** — usar um `MasterContext` (ou query param/state) que guarda o `impersonatedUserId`. Hooks como `usePatients`, `usePackages`, `useTodayTasks` verificam se há impersonação ativa e filtram pelo `user_id` correspondente.
 
 ## Arquivos Impactados
 
 | Ação | Arquivo |
 |------|---------|
-| Novo | Migration SQL (colunas + user_roles + has_role) |
-| Novo | `src/hooks/useUserRole.ts` |
-| Editar | `src/pages/NewPatient.tsx` — campos pagamento |
-| Editar | `src/pages/PatientDetail.tsx` — campos pagamento na edição |
-| Editar | `src/pages/Index.tsx` — dashboard financeiro |
-| Editar | `src/hooks/usePatients.ts` — lógica master |
-| Editar | `src/hooks/usePackages.ts` — lógica master |
-| Editar | `src/contexts/AuthContext.tsx` — expor isMaster |
-| Editar | `src/components/AppSidebar.tsx` — menu master |
-| Editar | `src/components/ProtectedRoute.tsx` — sem mudança estrutural |
+| Novo | `src/contexts/MasterContext.tsx` — estado de impersonação |
+| Novo | `src/pages/MasterDashboard.tsx` — lista de nutricionistas com botão "Entrar" |
+| Editar | `src/pages/Index.tsx` — redirecionar master para MasterDashboard; remover filtro antigo |
+| Editar | `src/hooks/usePatients.ts` — aceitar `impersonatedUserId` para filtrar queries |
+| Editar | `src/hooks/usePackages.ts` — idem |
+| Editar | `src/components/AppLayout.tsx` — wrapping com MasterContext; banner de impersonação |
+| Editar | `src/components/AppSidebar.tsx` — remover seletor de nutricionista antigo |
+| Editar | `src/App.tsx` — rota master |
+
+## 100 Pacientes Demo
+
+Usar o insert tool para inserir 100 pacientes demo vinculados ao `user_id` do master (`c3b6c137-1759-4dea-acd3-5e5cc00db6c4`) com dados variados (nomes, datas, pacotes, formas de pagamento). Também gerar os follow_up_steps correspondentes.
 
 ## Segurança
-- Roles armazenados em tabela separada `user_roles` (nunca no profiles)
-- Verificação server-side via `has_role()` security definer
-- RLS policies adaptadas para permitir admin ver todos os dados
+- A impersonação é apenas visual (client-side filter). O RLS já garante que o admin pode ver todos os dados via `has_role()`.
+- Nenhuma alteração de RLS necessária.
 
