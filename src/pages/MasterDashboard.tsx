@@ -1,0 +1,111 @@
+import { Users, DollarSign, LogIn } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useAllProfiles } from "@/hooks/useUserRole";
+import { usePatients } from "@/hooks/usePatients";
+import { usePackages } from "@/hooks/usePackages";
+import { useMaster } from "@/contexts/MasterContext";
+import { useNavigate } from "react-router-dom";
+
+const MasterDashboard = () => {
+  const navigate = useNavigate();
+  const { data: allProfiles = [] } = useAllProfiles();
+  const { data: patients = [] } = usePatients();
+  const { data: packages = [] } = usePackages();
+  const { setImpersonation } = useMaster();
+
+  const totalActive = patients.filter((p) => p.status === "ativo").length;
+  const totalRevenue = patients
+    .filter((p) => p.status === "ativo")
+    .reduce((sum, p) => {
+      const pkg = packages.find((pk) => pk.id === p.package_id);
+      return sum + (pkg ? Number(pkg.price || 0) : 0);
+    }, 0);
+
+  const handleEnter = (profile: any) => {
+    setImpersonation(profile.id, profile.full_name || profile.email);
+    navigate("/dashboard");
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <p className="text-sm font-medium text-muted-foreground">Painel Master 🛡️</p>
+        <h1 className="text-3xl font-bold tracking-tight font-serif">Nutricionistas</h1>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="card-soft">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
+                <Users className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Nutricionistas</p>
+                <p className="text-2xl font-bold font-serif">{allProfiles.length}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="card-soft">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Pacientes Ativos (Total)</p>
+                <p className="text-2xl font-bold font-serif">{totalActive}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="card-soft">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
+                <DollarSign className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Receita Total</p>
+                <p className="text-2xl font-bold font-serif">R$ {totalRevenue.toFixed(2).replace(".", ",")}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-3">
+        {allProfiles.map((profile: any) => {
+          const nutPatients = patients.filter((p) => p.user_id === profile.id);
+          const nutActive = nutPatients.filter((p) => p.status === "ativo");
+          const nutRevenue = nutActive.reduce((sum, p) => {
+            const pkg = packages.find((pk) => pk.id === p.package_id);
+            return sum + (pkg ? Number(pkg.price || 0) : 0);
+          }, 0);
+
+          return (
+            <Card key={profile.id} className="card-soft">
+              <CardContent className="flex items-center justify-between p-5">
+                <div>
+                  <p className="text-sm font-semibold">{profile.full_name || profile.email || "Sem nome"}</p>
+                  <p className="text-xs text-muted-foreground">{profile.email}</p>
+                  <div className="mt-1 flex gap-4 text-xs text-muted-foreground">
+                    <span>{nutActive.length} pacientes ativos</span>
+                    <span>R$ {nutRevenue.toFixed(2).replace(".", ",")}</span>
+                  </div>
+                </div>
+                <Button size="sm" className="rounded-xl gap-2" onClick={() => handleEnter(profile)}>
+                  <LogIn className="h-4 w-4" /> Entrar
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default MasterDashboard;
