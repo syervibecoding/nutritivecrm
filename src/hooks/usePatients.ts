@@ -167,15 +167,22 @@ export function useMarkStepSent() {
 }
 
 export function useFollowUpAll() {
+  const effectiveUserId = useEffectiveUserId();
+
   return useQuery({
-    queryKey: ["follow-up-all"],
+    queryKey: ["follow-up-all", effectiveUserId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("follow_up_steps")
         .select("*, patients(*)")
         .order("due_date");
+      if (effectiveUserId) {
+        query = query.eq("patients.user_id", effectiveUserId);
+      }
+      const { data, error } = await query;
       if (error) throw error;
-      return data;
+      // Filter out steps where patient didn't match the user filter
+      return (data || []).filter((step: any) => step.patients !== null);
     },
   });
 }
