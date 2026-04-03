@@ -70,6 +70,9 @@ const Index = () => {
       return sum + (pkg ? Number(pkg.price || 0) : 0);
     }, 0);
 
+  const overduePayments = activePatients.filter((p) => (p as any).payment_status === "atrasado");
+  const pendingPayments = activePatients.filter((p) => (p as any).payment_status === "pendente");
+
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
 
