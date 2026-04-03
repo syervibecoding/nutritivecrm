@@ -32,7 +32,7 @@ export default function NewPatient() {
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "", payment_method: "", installments: 1 },
+    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "", payment_method: "", installments: 1, payment_status: "pendente" },
   });
 
   const paymentMethod = form.watch("payment_method");
