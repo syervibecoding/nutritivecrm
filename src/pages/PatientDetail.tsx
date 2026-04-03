@@ -145,6 +145,7 @@ export default function PatientDetail() {
                         package_id: editForm.package_id || null,
                         payment_method: editForm.payment_method || null,
                         installments: editForm.payment_method === "cartao" ? editForm.installments : 1,
+                        payment_status: editForm.payment_status || "pendente",
                       } as any);
                       toast.success("Atualizado!"); setEditOpen(false);
                     } catch { toast.error("Erro"); }
