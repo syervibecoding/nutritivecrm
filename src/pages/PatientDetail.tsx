@@ -194,6 +194,16 @@ export default function PatientDetail() {
                           </Select>
                         </div>
                       )}
+                      <div className="space-y-1"><Label>Status do Pagamento</Label>
+                        <Select value={editForm.payment_status} onValueChange={(v) => setEditForm((f) => ({ ...f, payment_status: v }))}>
+                          <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pendente">Pendente</SelectItem>
+                            <SelectItem value="pago">Pago</SelectItem>
+                            <SelectItem value="atrasado">Atrasado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                     <div className="flex gap-3 pt-2">
                       <Button type="submit" className="rounded-xl" disabled={updatePatient.isPending}>{updatePatient.isPending ? "Salvando..." : "Salvar"}</Button>
