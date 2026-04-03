@@ -20,6 +20,7 @@ const schema = z.object({
   package_id: z.string().min(1, "Selecione um pacote"),
   payment_method: z.string().optional(),
   installments: z.coerce.number().min(1).max(12).optional(),
+  payment_status: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
