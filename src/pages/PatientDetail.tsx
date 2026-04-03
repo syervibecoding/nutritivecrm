@@ -23,6 +23,12 @@ const PAYMENT_LABELS: Record<string, string> = {
   transferencia: "Transferência",
 };
 
+const PAYMENT_STATUS_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" }> = {
+  pago: { label: "Pago", variant: "default" },
+  pendente: { label: "Pendente", variant: "secondary" },
+  atrasado: { label: "Atrasado", variant: "destructive" },
+};
+
 export default function PatientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
