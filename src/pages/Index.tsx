@@ -1,4 +1,5 @@
 import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building } from "lucide-react";
+import { DashboardCharts } from "@/components/DashboardCharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
