@@ -163,6 +163,9 @@ const Index = () => {
         </Card>
       )}
 
+      {/* Charts */}
+      <DashboardCharts patients={patients} packages={packages} />
+
       {/* Today's Tasks */}
       <Card className="card-soft">
         <CardContent className="p-6">
