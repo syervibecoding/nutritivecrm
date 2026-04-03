@@ -20,6 +20,7 @@ const schema = z.object({
   package_id: z.string().min(1, "Selecione um pacote"),
   payment_method: z.string().optional(),
   installments: z.coerce.number().min(1).max(12).optional(),
+  payment_status: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -31,7 +32,7 @@ export default function NewPatient() {
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "", payment_method: "", installments: 1 },
+    defaultValues: { name: "", phone: "", email: "", birth_date: "", first_consultation_date: new Date().toISOString().split("T")[0], package_id: "", payment_method: "", installments: 1, payment_status: "pendente" },
   });
 
   const paymentMethod = form.watch("payment_method");
@@ -47,6 +48,7 @@ export default function NewPatient() {
         package_id: values.package_id,
         payment_method: values.payment_method || null,
         installments: values.payment_method === "cartao" ? (values.installments || 1) : 1,
+        payment_status: values.payment_status || "pendente",
       } as any);
       toast.success("Paciente cadastrado!");
       navigate("/pacientes");
@@ -116,6 +118,18 @@ export default function NewPatient() {
                     </FormItem>
                   )} />
                 )}
+                <FormField control={form.control} name="payment_status" render={({ field }) => (
+                  <FormItem><FormLabel>Status do Pagamento</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="pendente">Pendente</SelectItem>
+                        <SelectItem value="pago">Pago</SelectItem>
+                        <SelectItem value="atrasado">Atrasado</SelectItem>
+                      </SelectContent>
+                    </Select><FormMessage />
+                  </FormItem>
+                )} />
               </div>
               <div className="flex gap-3 pt-4">
                 <Button type="submit" className="rounded-xl" disabled={createPatient.isPending}>{createPatient.isPending ? "Salvando..." : "Cadastrar Paciente"}</Button>

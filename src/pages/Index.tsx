@@ -1,4 +1,4 @@
-import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building } from "lucide-react";
+import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building, AlertTriangle } from "lucide-react";
 import { DashboardCharts } from "@/components/DashboardCharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +69,9 @@ const Index = () => {
       const pkg = packages.find((pk) => pk.id === p.package_id);
       return sum + (pkg ? Number(pkg.price || 0) : 0);
     }, 0);
+
+  const overduePayments = activePatients.filter((p) => (p as any).payment_status === "atrasado");
+  const pendingPayments = activePatients.filter((p) => (p as any).payment_status === "pendente");
 
   const stepLabel = (name: string) =>
     FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
@@ -158,6 +161,54 @@ const Index = () => {
               <p className="text-xs text-muted-foreground">
                 {activePatients.filter((p) => (p as any).payment_method === "cartao" && (p as any).installments > 1).length} paciente(s)
               </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Inadimplência Alert */}
+      {(overduePayments.length > 0 || pendingPayments.length > 0) && (
+        <Card className="card-soft border-destructive/30">
+          <CardContent className="p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <h2 className="font-serif text-lg font-semibold">Controle de Inadimplência</h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {overduePayments.length > 0 && (
+                <div className="rounded-xl bg-destructive/10 p-4">
+                  <p className="text-sm font-semibold text-destructive">{overduePayments.length} pagamento(s) atrasado(s)</p>
+                  <div className="mt-2 space-y-1">
+                    {overduePayments.slice(0, 5).map((p) => {
+                      const pkg = packages.find((pk) => pk.id === p.package_id);
+                      return (
+                        <div key={p.id} className="flex items-center justify-between cursor-pointer hover:bg-destructive/5 rounded-lg px-2 py-1" onClick={() => navigate(`/pacientes/${p.id}`)}>
+                          <span className="text-xs font-medium">{p.name}</span>
+                          <span className="text-xs text-muted-foreground">R$ {(pkg?.price || 0).toFixed(2).replace('.', ',')}</span>
+                        </div>
+                      );
+                    })}
+                    {overduePayments.length > 5 && <p className="text-xs text-muted-foreground mt-1">+{overduePayments.length - 5} mais...</p>}
+                  </div>
+                </div>
+              )}
+              {pendingPayments.length > 0 && (
+                <div className="rounded-xl bg-muted p-4">
+                  <p className="text-sm font-semibold text-foreground">{pendingPayments.length} pagamento(s) pendente(s)</p>
+                  <div className="mt-2 space-y-1">
+                    {pendingPayments.slice(0, 5).map((p) => {
+                      const pkg = packages.find((pk) => pk.id === p.package_id);
+                      return (
+                        <div key={p.id} className="flex items-center justify-between cursor-pointer hover:bg-muted/80 rounded-lg px-2 py-1" onClick={() => navigate(`/pacientes/${p.id}`)}>
+                          <span className="text-xs font-medium">{p.name}</span>
+                          <span className="text-xs text-muted-foreground">R$ {(pkg?.price || 0).toFixed(2).replace('.', ',')}</span>
+                        </div>
+                      );
+                    })}
+                    {pendingPayments.length > 5 && <p className="text-xs text-muted-foreground mt-1">+{pendingPayments.length - 5} mais...</p>}
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

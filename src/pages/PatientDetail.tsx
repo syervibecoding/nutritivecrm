@@ -23,6 +23,12 @@ const PAYMENT_LABELS: Record<string, string> = {
   transferencia: "Transferência",
 };
 
+const PAYMENT_STATUS_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" }> = {
+  pago: { label: "Pago", variant: "default" },
+  pendente: { label: "Pendente", variant: "secondary" },
+  atrasado: { label: "Atrasado", variant: "destructive" },
+};
+
 export default function PatientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -40,6 +46,7 @@ export default function PatientDetail() {
     status: "ativo" as "ativo" | "finalizado" | "reagendado",
     payment_method: "",
     installments: 1,
+    payment_status: "pendente" as string,
   });
 
   if (loadingPatient || loadingSteps) return <p className="text-muted-foreground">Carregando...</p>;
@@ -96,6 +103,10 @@ export default function PatientDetail() {
                   <p className="text-xs text-muted-foreground mt-1">
                     Pagamento: {PAYMENT_LABELS[(patient as any).payment_method] || (patient as any).payment_method}
                     {(patient as any).payment_method === "cartao" && (patient as any).installments > 1 && ` em ${(patient as any).installments}x`}
+                    {" · "}
+                    <Badge variant={PAYMENT_STATUS_LABELS[(patient as any).payment_status]?.variant || "secondary"} className="rounded-full text-[10px] ml-1">
+                      {PAYMENT_STATUS_LABELS[(patient as any).payment_status]?.label || "Pendente"}
+                    </Badge>
                   </p>
                 )}
               </div>
@@ -114,6 +125,7 @@ export default function PatientDetail() {
                   package_id: patient.package_id || "", status: patient.status,
                   payment_method: (patient as any).payment_method || "",
                   installments: (patient as any).installments || 1,
+                  payment_status: (patient as any).payment_status || "pendente",
                 });
               }}>
                 <DialogTrigger asChild>
@@ -133,6 +145,7 @@ export default function PatientDetail() {
                         package_id: editForm.package_id || null,
                         payment_method: editForm.payment_method || null,
                         installments: editForm.payment_method === "cartao" ? editForm.installments : 1,
+                        payment_status: editForm.payment_status || "pendente",
                       } as any);
                       toast.success("Atualizado!"); setEditOpen(false);
                     } catch { toast.error("Erro"); }
@@ -181,6 +194,16 @@ export default function PatientDetail() {
                           </Select>
                         </div>
                       )}
+                      <div className="space-y-1"><Label>Status do Pagamento</Label>
+                        <Select value={editForm.payment_status} onValueChange={(v) => setEditForm((f) => ({ ...f, payment_status: v }))}>
+                          <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pendente">Pendente</SelectItem>
+                            <SelectItem value="pago">Pago</SelectItem>
+                            <SelectItem value="atrasado">Atrasado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                     <div className="flex gap-3 pt-2">
                       <Button type="submit" className="rounded-xl" disabled={updatePatient.isPending}>{updatePatient.isPending ? "Salvando..." : "Salvar"}</Button>
