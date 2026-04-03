@@ -46,6 +46,7 @@ export default function PatientDetail() {
     status: "ativo" as "ativo" | "finalizado" | "reagendado",
     payment_method: "",
     installments: 1,
+    payment_status: "pendente" as string,
   });
 
   if (loadingPatient || loadingSteps) return <p className="text-muted-foreground">Carregando...</p>;
