@@ -103,6 +103,10 @@ export default function PatientDetail() {
                   <p className="text-xs text-muted-foreground mt-1">
                     Pagamento: {PAYMENT_LABELS[(patient as any).payment_method] || (patient as any).payment_method}
                     {(patient as any).payment_method === "cartao" && (patient as any).installments > 1 && ` em ${(patient as any).installments}x`}
+                    {" · "}
+                    <Badge variant={PAYMENT_STATUS_LABELS[(patient as any).payment_status]?.variant || "secondary"} className="rounded-full text-[10px] ml-1">
+                      {PAYMENT_STATUS_LABELS[(patient as any).payment_status]?.label || "Pendente"}
+                    </Badge>
                   </p>
                 )}
               </div>
