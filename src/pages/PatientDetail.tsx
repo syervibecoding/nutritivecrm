@@ -125,6 +125,7 @@ export default function PatientDetail() {
                   package_id: patient.package_id || "", status: patient.status,
                   payment_method: (patient as any).payment_method || "",
                   installments: (patient as any).installments || 1,
+                  payment_status: (patient as any).payment_status || "pendente",
                 });
               }}>
                 <DialogTrigger asChild>
