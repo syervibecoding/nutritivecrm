@@ -157,6 +157,7 @@ export type Database = {
           package_id: string | null
           package_type: Database["public"]["Enums"]["package_type"]
           payment_method: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
           phone: string
           status: Database["public"]["Enums"]["patient_status"]
           updated_at: string
@@ -173,6 +174,7 @@ export type Database = {
           package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
           payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
           phone: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
@@ -189,6 +191,7 @@ export type Database = {
           package_id?: string | null
           package_type?: Database["public"]["Enums"]["package_type"]
           payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
           phone?: string
           status?: Database["public"]["Enums"]["patient_status"]
           updated_at?: string
@@ -283,6 +286,7 @@ export type Database = {
       app_role: "admin" | "user"
       package_type: "avulsa" | "pacote"
       patient_status: "ativo" | "finalizado" | "reagendado"
+      payment_status: "pendente" | "pago" | "atrasado"
       step_status: "pendente" | "enviado" | "atrasado"
     }
     CompositeTypes: {
@@ -414,6 +418,7 @@ export const Constants = {
       app_role: ["admin", "user"],
       package_type: ["avulsa", "pacote"],
       patient_status: ["ativo", "finalizado", "reagendado"],
+      payment_status: ["pendente", "pago", "atrasado"],
       step_status: ["pendente", "enviado", "atrasado"],
     },
   },
