@@ -118,6 +118,18 @@ export default function NewPatient() {
                     </FormItem>
                   )} />
                 )}
+                <FormField control={form.control} name="payment_status" render={({ field }) => (
+                  <FormItem><FormLabel>Status do Pagamento</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="pendente">Pendente</SelectItem>
+                        <SelectItem value="pago">Pago</SelectItem>
+                        <SelectItem value="atrasado">Atrasado</SelectItem>
+                      </SelectContent>
+                    </Select><FormMessage />
+                  </FormItem>
+                )} />
               </div>
               <div className="flex gap-3 pt-4">
                 <Button type="submit" className="rounded-xl" disabled={createPatient.isPending}>{createPatient.isPending ? "Salvando..." : "Cadastrar Paciente"}</Button>
