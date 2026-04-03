@@ -48,6 +48,7 @@ export default function NewPatient() {
         package_id: values.package_id,
         payment_method: values.payment_method || null,
         installments: values.payment_method === "cartao" ? (values.installments || 1) : 1,
+        payment_status: values.payment_status || "pendente",
       } as any);
       toast.success("Paciente cadastrado!");
       navigate("/pacientes");
