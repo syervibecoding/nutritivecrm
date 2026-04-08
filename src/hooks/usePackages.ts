@@ -13,6 +13,18 @@ function useEffectiveUserId() {
   }
 }
 
+export function useAllPackages() {
+  return useQuery({
+    queryKey: ["packages-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("packages").select("*").order("num_consultations");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function usePackages() {
   const effectiveUserId = useEffectiveUserId();
 

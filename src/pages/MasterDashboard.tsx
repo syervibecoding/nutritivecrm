@@ -2,16 +2,16 @@ import { Users, DollarSign, LogIn } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAllProfiles } from "@/hooks/useUserRole";
-import { usePatients } from "@/hooks/usePatients";
-import { usePackages } from "@/hooks/usePackages";
+import { useAllPatients } from "@/hooks/usePatients";
+import { useAllPackages } from "@/hooks/usePackages";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate } from "react-router-dom";
 
 const MasterDashboard = () => {
   const navigate = useNavigate();
   const { data: allProfiles = [] } = useAllProfiles();
-  const { data: patients = [] } = usePatients();
-  const { data: packages = [] } = usePackages();
+  const { data: patients = [] } = useAllPatients();
+  const { data: packages = [] } = useAllPackages();
   const { setImpersonation } = useMaster();
 
   const totalActive = patients.filter((p) => p.status === "ativo").length;
