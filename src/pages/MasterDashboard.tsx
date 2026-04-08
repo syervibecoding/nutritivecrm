@@ -2,8 +2,8 @@ import { Users, DollarSign, LogIn } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAllProfiles } from "@/hooks/useUserRole";
-import { usePatients } from "@/hooks/usePatients";
-import { usePackages } from "@/hooks/usePackages";
+import { useAllPatients } from "@/hooks/usePatients";
+import { useAllPackages } from "@/hooks/usePackages";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate } from "react-router-dom";
 

@@ -16,6 +16,18 @@ function useEffectiveUserId() {
   }
 }
 
+export function useAllPatients() {
+  return useQuery({
+    queryKey: ["patients-all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patients").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function usePatients() {
   const effectiveUserId = useEffectiveUserId();
 
