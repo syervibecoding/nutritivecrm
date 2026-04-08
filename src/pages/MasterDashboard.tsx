@@ -10,8 +10,8 @@ import { useNavigate } from "react-router-dom";
 const MasterDashboard = () => {
   const navigate = useNavigate();
   const { data: allProfiles = [] } = useAllProfiles();
-  const { data: patients = [] } = usePatients();
-  const { data: packages = [] } = usePackages();
+  const { data: patients = [] } = useAllPatients();
+  const { data: packages = [] } = useAllPackages();
   const { setImpersonation } = useMaster();
 
   const totalActive = patients.filter((p) => p.status === "ativo").length;
