@@ -93,10 +93,12 @@ const Index = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="text-sm font-medium text-muted-foreground">Bom dia 👋</p>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <div className="space-y-10 animate-fade-up">
+      <div className="flex items-end justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary/70">Visão geral</p>
+          <h1 className="mt-2 font-serif text-4xl font-medium tracking-tight">Dashboard</h1>
+        </div>
       </div>
 
       {/* Stat Cards */}
