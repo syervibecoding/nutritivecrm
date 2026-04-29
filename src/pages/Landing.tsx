@@ -14,159 +14,164 @@ import {
   BarChart3,
   Shield,
   Star,
-  ChevronRight,
 } from "lucide-react";
 
 const features = [
-  {
-    icon: Users,
-    title: "Gestão de Pacientes",
-    desc: "Cadastro completo com dados, pacotes e histórico. Acompanhe cada paciente de perto.",
-  },
-  {
-    icon: Calendar,
-    title: "Agenda Inteligente",
-    desc: "Visualize todos os acompanhamentos no calendário. Nunca perca um follow-up.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Mensagens Automatizadas",
-    desc: "Templates personalizáveis para WhatsApp. Envie com um clique no momento certo.",
-  },
-  {
-    icon: Package,
-    title: "Pacotes Flexíveis",
-    desc: "Crie pacotes de consultas sob medida. Gerencie avulsas ou combos facilmente.",
-  },
-  {
-    icon: BarChart3,
-    title: "Dashboard Completo",
-    desc: "Métricas em tempo real: pacientes ativos, tarefas pendentes, ciclos finalizando.",
-  },
-  {
-    icon: Shield,
-    title: "Dados Seguros",
-    desc: "Seus dados protegidos na nuvem com criptografia e backups automáticos.",
-  },
+  { icon: Users, title: "Gestão de Pacientes", desc: "Cadastro completo com dados, pacotes e histórico clínico organizado." },
+  { icon: Calendar, title: "Agenda Inteligente", desc: "Visualize todos os acompanhamentos em um calendário unificado." },
+  { icon: MessageCircle, title: "WhatsApp Automatizado", desc: "Templates personalizáveis enviados no momento certo, com um clique." },
+  { icon: Package, title: "Pacotes Flexíveis", desc: "Crie combos sob medida — avulsas, mensais ou ciclos completos." },
+  { icon: BarChart3, title: "Métricas em Tempo Real", desc: "Receita ativa, inadimplência e ciclos finalizando em um só painel." },
+  { icon: Shield, title: "Dados Protegidos", desc: "Criptografia, isolamento por profissional e backups automáticos." },
 ];
 
 const steps = [
-  { num: "01", title: "Cadastre seu paciente", desc: "Adicione dados, selecione o pacote e a data da primeira consulta." },
-  { num: "02", title: "Acompanhamento automático", desc: "O sistema gera a timeline de follow-ups para cada etapa do tratamento." },
-  { num: "03", title: "Envie mensagens", desc: "Com um clique, envie a mensagem personalizada via WhatsApp." },
+  { num: "01", title: "Cadastre o paciente", desc: "Dados básicos, pacote contratado e data da primeira consulta." },
+  { num: "02", title: "Acompanhe o ciclo", desc: "A timeline de follow-ups é gerada automaticamente para você." },
+  { num: "03", title: "Envie no momento certo", desc: "Mensagens prontas via WhatsApp, com personalização automática." },
 ];
 
 const testimonials = [
-  { name: "Dra. Camila Rocha", role: "Nutricionista Clínica", text: "O Nutritive CRM transformou minha rotina. Economizo 2h por dia com o follow-up automático.", stars: 5 },
-  { name: "Dr. Lucas Mendes", role: "Nutricionista Esportivo", text: "Finalmente consigo acompanhar todos os meus atletas sem perder nenhum prazo.", stars: 5 },
-  { name: "Dra. Ana Paula", role: "Nutricionista Funcional", text: "A interface é linda e intuitiva. Meus pacientes percebem a diferença no atendimento.", stars: 5 },
+  { name: "Dra. Camila Rocha", role: "Nutricionista Clínica", text: "Economizo duas horas por dia desde que comecei a usar. O follow-up roda sozinho.", stars: 5 },
+  { name: "Dr. Lucas Mendes", role: "Nutricionista Esportivo", text: "Acompanho todos os atletas sem perder um único prazo. Mudou minha rotina.", stars: 5 },
+  { name: "Dra. Ana Paula", role: "Nutricionista Funcional", text: "A interface é elegante e direta. Meus pacientes notam o cuidado no atendimento.", stars: 5 },
+];
+
+const stats = [
+  { value: "+500", label: "Nutricionistas" },
+  { value: "12k", label: "Pacientes ativos" },
+  { value: "98%", label: "Retenção mensal" },
+  { value: "2h", label: "Economizadas/dia" },
 ];
 
 export default function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground antialiased">
       {/* Nav */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/40 bg-background/70 backdrop-blur-2xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-10">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15">
-              <Leaf className="h-4.5 w-4.5 text-primary" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
+              <Leaf className="h-4 w-4 text-primary" />
             </div>
-            <span className="font-serif text-lg font-bold text-primary">Nutritive</span>
-            <Badge variant="secondary" className="rounded-full text-[10px] font-medium">CRM</Badge>
+            <span className="font-serif text-lg font-semibold tracking-tight text-foreground">Nutritive</span>
+            <span className="ml-1 rounded-full border border-border/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">CRM</span>
           </div>
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="#features" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Recursos</a>
-            <a href="#how" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Como funciona</a>
-            <a href="#testimonials" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Depoimentos</a>
+          <nav className="hidden items-center gap-10 md:flex">
+            {[
+              { href: "#features", label: "Recursos" },
+              { href: "#how", label: "Como funciona" },
+              { href: "#testimonials", label: "Depoimentos" },
+            ].map((l) => (
+              <a key={l.href} href={l.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                {l.label}
+              </a>
+            ))}
           </nav>
-          <Button className="rounded-xl" onClick={() => navigate("/dashboard")}>
-            Acessar Plataforma <ArrowRight className="ml-1 h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" className="hidden rounded-xl text-sm sm:inline-flex" onClick={() => navigate("/login")}>
+              Entrar
+            </Button>
+            <Button className="rounded-xl shadow-sm" onClick={() => navigate("/signup")}>
+              Começar <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden pt-32 pb-20">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.08),transparent_60%)]" />
-        <div className="relative mx-auto max-w-6xl px-6 text-center">
-          <Badge variant="secondary" className="mb-6 rounded-full px-4 py-1.5 text-xs">
-            <Sparkles className="mr-1.5 h-3 w-3 text-accent" /> Plataforma #1 para nutricionistas
-          </Badge>
-          <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            Gerencie seus pacientes com{" "}
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              inteligência
-            </span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Nutritive CRM automatiza o acompanhamento nutricional, organiza sua agenda e envia mensagens
-            personalizadas via WhatsApp — tudo em um só lugar.
-          </p>
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Button size="lg" className="rounded-xl px-8 text-base" onClick={() => navigate("/dashboard")}>
-              Começar Agora <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <Button size="lg" variant="outline" className="rounded-xl px-8 text-base" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>
-              Ver Recursos
-            </Button>
+      <section className="relative overflow-hidden pt-36 pb-24 lg:pt-44 lg:pb-32">
+        <div className="absolute inset-0 gradient-mesh" />
+        <div className="absolute inset-0 grain opacity-50" />
+        <div className="relative mx-auto max-w-6xl px-6 lg:px-10">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur">
+              <Sparkles className="h-3 w-3 text-accent" />
+              <span>Plataforma feita para nutricionistas</span>
+              <span className="h-1 w-1 rounded-full bg-border" />
+              <span className="font-medium text-foreground">v2.0</span>
+            </div>
+            <h1 className="animate-fade-up delay-100 mt-8 text-balance font-serif text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-[80px]">
+              O cuidado nutricional,<br />
+              <span className="italic text-primary">organizado com elegância.</span>
+            </h1>
+            <p className="animate-fade-up delay-200 mx-auto mt-7 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Nutritive automatiza o follow-up, organiza a agenda e mantém o relacionamento com seus pacientes
+              vivo — sem você precisar pensar nisso.
+            </p>
+            <div className="animate-fade-up delay-300 mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button size="lg" className="rounded-xl px-7 text-base shadow-lg shadow-primary/20" onClick={() => navigate("/signup")}>
+                Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              <Button size="lg" variant="ghost" className="rounded-xl px-6 text-base text-muted-foreground hover:text-foreground" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>
+                Ver recursos →
+              </Button>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-muted-foreground">
+              {["Grátis para começar", "Sem cartão", "Setup em 2 minutos"].map((t) => (
+                <span key={t} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> {t}
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="mt-12 flex items-center justify-center gap-8 text-sm text-muted-foreground">
-            {["Grátis para começar", "Sem cartão de crédito", "Setup em 2 min"].map((t) => (
-              <span key={t} className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-primary" /> {t}
-              </span>
+
+          {/* Stats strip */}
+          <div className="mx-auto mt-24 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border/40 bg-border/40 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-card/80 px-6 py-7 text-center backdrop-blur">
+                <div className="font-serif text-3xl font-semibold tracking-tight text-foreground">{s.value}</div>
+                <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{s.label}</div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-[11px]">Recursos</Badge>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Tudo o que você precisa</h2>
-            <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-              Ferramentas pensadas especificamente para o dia a dia do nutricionista.
-            </p>
+      <section id="features" className="relative py-28">
+        <div className="mx-auto max-w-6xl px-6 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Recursos</span>
+            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+              Tudo o que você precisa.<br />
+              <span className="text-muted-foreground">Nada do que não precisa.</span>
+            </h2>
           </div>
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-16 grid gap-px overflow-hidden rounded-3xl border border-border/40 bg-border/40 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
-              <Card key={f.title} className="group card-soft transition-all duration-300 hover:shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.12)]">
-                <CardContent className="p-6">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 transition-colors group-hover:bg-primary/15">
-                    <f.icon className="h-5 w-5 text-primary" />
-                  </div>
-                  <h3 className="text-base font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
-                </CardContent>
-              </Card>
+              <div key={f.title} className="group relative bg-card/90 p-8 transition-colors hover:bg-card">
+                <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10 transition-all group-hover:scale-105 group-hover:bg-primary/15">
+                  <f.icon className="h-5 w-5" />
+                </div>
+                <h3 className="font-serif text-xl font-medium tracking-tight">{f.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="border-y border-border/50 bg-muted/30 py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-[11px]">Como funciona</Badge>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Simples como deve ser</h2>
+      {/* How */}
+      <section id="how" className="relative border-y border-border/40 bg-muted/30 py-28">
+        <div className="mx-auto max-w-6xl px-6 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Como funciona</span>
+            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+              Simples, do início ao fim.
+            </h2>
           </div>
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
+          <div className="mt-16 grid gap-10 md:grid-cols-3">
             {steps.map((s, i) => (
-              <div key={s.num} className="relative flex flex-col items-center text-center">
-                <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10">
-                  <span className="font-serif text-2xl font-bold text-primary">{s.num}</span>
+              <div key={s.num} className="relative">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-serif text-5xl font-light text-primary/40">{s.num}</span>
+                  <div className="h-px flex-1 bg-border" />
                 </div>
-                <h3 className="text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
-                {i < steps.length - 1 && (
-                  <ChevronRight className="absolute -right-4 top-8 hidden h-5 w-5 text-muted-foreground/40 md:block" />
-                )}
+                <h3 className="mt-6 font-serif text-2xl font-medium tracking-tight">{s.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -174,25 +179,34 @@ export default function Landing() {
       </section>
 
       {/* Testimonials */}
-      <section id="testimonials" className="py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center">
-            <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-[11px]">Depoimentos</Badge>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Amado por nutricionistas</h2>
+      <section id="testimonials" className="py-28">
+        <div className="mx-auto max-w-6xl px-6 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Depoimentos</span>
+            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+              Adorado por quem cuida.
+            </h2>
           </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <div className="mt-16 grid gap-6 md:grid-cols-3">
             {testimonials.map((t) => (
-              <Card key={t.name} className="card-soft">
-                <CardContent className="p-6">
-                  <div className="mb-3 flex gap-0.5">
+              <Card key={t.name} className="card-elevated">
+                <CardContent className="flex h-full flex-col p-7">
+                  <div className="flex gap-0.5">
                     {Array.from({ length: t.stars }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-accent text-accent" />
+                      <Star key={i} className="h-3.5 w-3.5 fill-accent text-accent" />
                     ))}
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">"{t.text}"</p>
-                  <div className="mt-4 border-t border-border pt-4">
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  <p className="mt-5 flex-1 font-serif text-lg font-light italic leading-relaxed text-foreground/90">
+                    "{t.text}"
+                  </p>
+                  <div className="mt-6 flex items-center gap-3 border-t border-border/60 pt-5">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-serif text-sm font-semibold text-primary">
+                      {t.name.split(" ").slice(-1)[0][0]}
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.role}</p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -202,29 +216,35 @@ export default function Landing() {
       </section>
 
       {/* CTA */}
-      <section className="border-t border-border/50 bg-muted/30 py-20">
-        <div className="mx-auto max-w-2xl px-6 text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Pronto para transformar seu consultório?
+      <section className="relative overflow-hidden border-t border-border/40 py-28">
+        <div className="absolute inset-0 gradient-mesh opacity-70" />
+        <div className="relative mx-auto max-w-3xl px-6 text-center">
+          <Badge variant="secondary" className="rounded-full border border-border/60 bg-background/60 px-3 py-1 text-[10px] font-medium uppercase tracking-wider backdrop-blur">
+            <Sparkles className="mr-1 h-3 w-3 text-accent" /> Comece hoje
+          </Badge>
+          <h2 className="mt-6 font-serif text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+            Seu consultório merece<br />
+            <span className="italic text-primary">um sistema à altura.</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
-            Junte-se a centenas de nutricionistas que já usam o Nutritive CRM para oferecer um atendimento
-            excepcional.
+          <p className="mx-auto mt-5 max-w-md text-balance text-muted-foreground">
+            Junte-se a centenas de nutricionistas que já entregam um atendimento mais cuidadoso.
           </p>
-          <Button size="lg" className="mt-8 rounded-xl px-10 text-base" onClick={() => navigate("/dashboard")}>
-            Começar Gratuitamente <ArrowRight className="ml-2 h-4 w-4" />
+          <Button size="lg" className="mt-9 rounded-xl px-9 text-base shadow-lg shadow-primary/20" onClick={() => navigate("/signup")}>
+            Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+      <footer className="border-t border-border/40 py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row lg:px-10">
           <div className="flex items-center gap-2">
-            <Leaf className="h-4 w-4 text-primary" />
-            <span className="font-serif text-sm font-semibold text-primary">Nutritive CRM</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10">
+              <Leaf className="h-3.5 w-3.5 text-primary" />
+            </div>
+            <span className="font-serif text-sm font-semibold">Nutritive CRM</span>
           </div>
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Nutritive CRM. Todos os direitos reservados.</p>
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Nutritive. Cuidado, organizado.</p>
         </div>
       </footer>
     </div>
