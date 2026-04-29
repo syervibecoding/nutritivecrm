@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
 
 @layer base {
   :root {
@@ -113,6 +113,44 @@
 
 @layer utilities {
   .card-soft {
-    @apply rounded-2xl border-0 bg-card shadow-[0_2px_16px_-4px_hsl(90_15%_15%/0.06)];
+    @apply rounded-2xl border border-border/40 bg-card shadow-[0_1px_2px_0_hsl(90_15%_15%/0.03),0_8px_24px_-12px_hsl(90_15%_15%/0.08)];
+  }
+
+  .card-elevated {
+    @apply rounded-3xl border border-border/30 bg-card shadow-[0_2px_4px_-1px_hsl(90_15%_15%/0.04),0_12px_40px_-16px_hsl(90_15%_15%/0.12)];
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.025) 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+
+  .gradient-mesh {
+    background:
+      radial-gradient(at 20% 10%, hsl(var(--primary) / 0.10) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsl(var(--accent) / 0.08) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsl(var(--primary) / 0.06) 0px, transparent 50%);
+  }
+
+  .hairline {
+    @apply border-border/60;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up { animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
