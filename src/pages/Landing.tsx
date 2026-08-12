@@ -227,11 +227,12 @@ export default function Landing() {
             <span className="italic text-primary">um sistema à altura.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-md text-balance text-muted-foreground">
-            Junte-se a centenas de nutricionistas que já entregam um atendimento mais cuidadoso.
+            Acesso completo à plataforma por <strong className="font-medium text-foreground">R$ 49,90/mês</strong>. Cancele quando quiser.
           </p>
           <Button size="lg" className="mt-9 rounded-xl px-9 text-base shadow-lg shadow-primary/20" onClick={() => navigate("/signup")}>
-            Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" />
+            Criar conta e assinar <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
+
         </div>
       </section>
 
