@@ -28,14 +28,14 @@ const MasterDashboard = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 page-enter">
       <div>
         <p className="text-sm font-medium text-muted-foreground">Painel Master 🛡️</p>
         <h1 className="type-page-title">Nutricionistas</h1>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="card-soft">
+      <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
@@ -48,7 +48,7 @@ const MasterDashboard = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
@@ -61,7 +61,7 @@ const MasterDashboard = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
@@ -86,7 +86,7 @@ const MasterDashboard = () => {
           }, 0);
 
           return (
-            <Card key={profile.id} className="card-soft">
+            <Card key={profile.id} className="card-soft interactive-card">
               <CardContent className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-sm font-semibold">{profile.full_name || profile.email || "Sem nome"}</p>

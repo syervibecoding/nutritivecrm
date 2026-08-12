@@ -76,7 +76,7 @@ export default function CycleSettings() {
   if (isLoading) return <p className="text-muted-foreground">Carregando...</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="type-page-title">Ciclo de Acompanhamento</h1>
@@ -87,7 +87,7 @@ export default function CycleSettings() {
         </Button>
       </div>
 
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           {configs.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhuma etapa configurada. Crie a primeira etapa do seu ciclo.</p>

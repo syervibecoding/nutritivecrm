@@ -41,7 +41,7 @@ export default function Packages() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="type-page-title">Pacotes</h1>
@@ -68,9 +68,9 @@ export default function Packages() {
       </div>
 
       {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((pkg) => (
-            <Card key={pkg.id} className="card-soft group">
+            <Card key={pkg.id} className="card-soft interactive-card group">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">

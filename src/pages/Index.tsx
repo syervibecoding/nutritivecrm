@@ -109,7 +109,7 @@ const Index = () => {
           { label: "Aniversariantes", value: birthdays.length, icon: Cake, color: "bg-accent/10 text-accent", sub: "este mês" },
           { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
         ].map((item) => (
-          <Card key={item.label} className="card-soft overflow-hidden">
+          <Card key={item.label} className="card-soft interactive-card overflow-hidden">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
@@ -129,7 +129,7 @@ const Index = () => {
       {/* Payment Breakdown */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(PAYMENT_LABELS).map(([key, { label, icon: Icon, color }]) => (
-          <Card key={key} className="card-soft">
+          <Card key={key} className="card-soft interactive-card">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${color}`}>
@@ -148,7 +148,7 @@ const Index = () => {
       </div>
 
       {installmentRevenue > 0 && (
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -170,7 +170,7 @@ const Index = () => {
 
       {/* Inadimplência Alert */}
       {(overduePayments.length > 0 || pendingPayments.length > 0) && (
-        <Card className="card-soft border-destructive/30">
+        <Card className="card-soft interactive-card border-destructive/30">
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
@@ -220,7 +220,7 @@ const Index = () => {
       <DashboardCharts patients={patients} packages={packages} />
 
       {/* Today's Tasks */}
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="type-section-title">Tarefas Pendentes</h2>
@@ -263,7 +263,7 @@ const Index = () => {
 
       {/* End of cycle */}
       {endOfCyclePatients.length > 0 && (
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-6">
             <h2 className="mb-4 type-section-title">Próximos do Fim do Ciclo</h2>
             <div className="space-y-2">

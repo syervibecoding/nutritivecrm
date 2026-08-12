@@ -67,14 +67,14 @@ export default function Agenda() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div>
         <h1 className="type-page-title">Agenda</h1>
         <p className="mt-1 text-sm text-muted-foreground">Visualize todos os acompanhamentos por dia</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-        <Card className="card-soft h-fit">
+        <Card className="card-soft interactive-card h-fit">
           <CardContent className="p-4">
             <Calendar
               mode="single"
@@ -87,7 +87,7 @@ export default function Agenda() {
           </CardContent>
         </Card>
 
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-6">
             <div className="mb-4">
               <h2 className="type-section-title">

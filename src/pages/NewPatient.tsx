@@ -56,13 +56,13 @@ export default function NewPatient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div>
         <h1 className="type-page-title">Novo Paciente</h1>
         <p className="mt-1 text-sm text-muted-foreground">Cadastre um paciente e o acompanhamento será calculado automaticamente</p>
       </div>
 
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <h2 className="mb-5 type-section-title">Dados do Paciente</h2>
           <Form {...form}>

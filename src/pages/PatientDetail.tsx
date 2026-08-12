@@ -82,12 +82,12 @@ export default function PatientDetail() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2 rounded-xl">
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Button>
 
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
@@ -234,7 +234,7 @@ export default function PatientDetail() {
         </CardContent>
       </Card>
 
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <h2 className="mb-5 type-section-title">Timeline de Acompanhamento</h2>
           <div className="space-y-3">

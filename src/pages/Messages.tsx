@@ -36,7 +36,7 @@ export default function Messages() {
   if (isLoading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div>
         <h1 className="type-page-title">Mensagens</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -48,7 +48,7 @@ export default function Messages() {
         {templates.map((t) => {
           const isEdited = edits[t.id] !== undefined;
           return (
-            <Card key={t.id} className="card-soft">
+            <Card key={t.id} className="card-soft interactive-card">
               <CardContent className="p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-sm font-semibold">{STEP_LABELS[t.step_name] || t.step_name}</h3>
