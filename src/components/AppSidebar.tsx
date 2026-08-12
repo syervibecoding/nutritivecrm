@@ -38,7 +38,7 @@ export function AppSidebar() {
           <Leaf className="h-[18px] w-[18px] text-sidebar-primary" />
         </div>
         <div className="flex flex-col leading-tight">
-          <span className="font-display text-lg font-semibold tracking-tight text-sidebar-primary">Nutritive</span>
+          <span className="type-section-title tracking-tight text-sidebar-primary">Nutritive</span>
           <span className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/40">CRM</span>
         </div>
       </div>

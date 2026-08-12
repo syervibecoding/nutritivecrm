@@ -44,7 +44,7 @@ export default function Packages() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pacotes</h1>
+          <h1 className="type-page-title">Pacotes</h1>
           <p className="mt-1 text-sm text-muted-foreground">Gerencie os tipos de pacotes de consulta</p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
@@ -82,7 +82,7 @@ export default function Packages() {
                   </div>
                 </div>
                 <h3 className="mt-3 font-semibold">{pkg.name}</h3>
-                <p className="text-3xl font-bold font-serif text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
+                <p className="text-3xl font-semibold font-display tabular-nums text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
                 <p className="text-xs text-muted-foreground">{pkg.num_consultations} {pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
                 {pkg.description && <p className="mt-2 text-xs text-muted-foreground">{pkg.description}</p>}
               </CardContent>

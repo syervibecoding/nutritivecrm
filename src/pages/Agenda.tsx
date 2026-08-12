@@ -69,7 +69,7 @@ export default function Agenda() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Agenda</h1>
+        <h1 className="type-page-title">Agenda</h1>
         <p className="mt-1 text-sm text-muted-foreground">Visualize todos os acompanhamentos por dia</p>
       </div>
 
@@ -90,7 +90,7 @@ export default function Agenda() {
         <Card className="card-soft">
           <CardContent className="p-6">
             <div className="mb-4">
-              <h2 className="font-serif text-lg font-semibold">
+              <h2 className="type-section-title">
                 {selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Selecione um dia"}
               </h2>
               <p className="text-xs text-muted-foreground">{tasksForDay.length} acompanhamento{tasksForDay.length !== 1 ? "s" : ""}</p>

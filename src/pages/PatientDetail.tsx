@@ -91,11 +91,11 @@ export default function PatientDetail() {
         <CardContent className="p-6">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 font-serif text-xl font-bold text-primary">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary">
                 {patient.name.charAt(0)}
               </div>
               <div>
-                <h1 className="text-2xl font-bold tracking-tight">{patient.name}</h1>
+                <h1 className="type-page-title">{patient.name}</h1>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {patient.phone} · {patient.email || "Sem email"} · Consulta em {format(new Date(patient.first_consultation_date), "dd/MM/yyyy")}
                 </p>
@@ -236,7 +236,7 @@ export default function PatientDetail() {
 
       <Card className="card-soft">
         <CardContent className="p-6">
-          <h2 className="mb-5 font-serif text-lg font-semibold">Timeline de Acompanhamento</h2>
+          <h2 className="mb-5 type-section-title">Timeline de Acompanhamento</h2>
           <div className="space-y-3">
             {steps.map((step, i) => (
               <div key={step.id} className="flex items-center gap-4">

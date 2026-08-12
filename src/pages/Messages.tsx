@@ -38,7 +38,7 @@ export default function Messages() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Mensagens</h1>
+        <h1 className="type-page-title">Mensagens</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Edite os templates. Use <Badge variant="secondary" className="mx-1 rounded-full text-[11px]">{"{nome}"}</Badge> e <Badge variant="secondary" className="mx-1 rounded-full text-[11px]">{"{data_consulta}"}</Badge> como variáveis.
         </p>

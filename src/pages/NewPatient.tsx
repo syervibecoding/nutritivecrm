@@ -58,13 +58,13 @@ export default function NewPatient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Novo Paciente</h1>
+        <h1 className="type-page-title">Novo Paciente</h1>
         <p className="mt-1 text-sm text-muted-foreground">Cadastre um paciente e o acompanhamento será calculado automaticamente</p>
       </div>
 
       <Card className="card-soft">
         <CardContent className="p-6">
-          <h2 className="mb-5 font-serif text-lg font-semibold">Dados do Paciente</h2>
+          <h2 className="mb-5 type-section-title">Dados do Paciente</h2>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">

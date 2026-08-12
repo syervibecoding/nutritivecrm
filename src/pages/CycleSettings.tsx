@@ -79,7 +79,7 @@ export default function CycleSettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Ciclo de Acompanhamento</h1>
+          <h1 className="type-page-title">Ciclo de Acompanhamento</h1>
           <p className="mt-1 text-sm text-muted-foreground">Configure as etapas do seu ciclo de follow-up</p>
         </div>
         <Button onClick={handleOpenNew} className="gap-2 rounded-xl">

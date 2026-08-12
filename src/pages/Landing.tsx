@@ -56,7 +56,7 @@ export default function Landing() {
             <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/15">
               <Leaf className="h-4 w-4 text-primary" />
             </div>
-            <span className="font-serif text-lg font-semibold tracking-tight text-foreground">Nutritive</span>
+            <span className="type-section-title tracking-tight text-foreground">Nutritive</span>
             <span className="ml-1 rounded-full border border-border/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">CRM</span>
           </div>
           <nav className="hidden items-center gap-10 md:flex">
@@ -93,7 +93,7 @@ export default function Landing() {
               <span className="h-1 w-1 rounded-full bg-border" />
               <span className="font-medium text-foreground">v2.0</span>
             </div>
-            <h1 className="animate-fade-up delay-100 mt-8 text-balance font-serif text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-[80px]">
+            <h1 className="animate-fade-up delay-100 mt-8 text-balance font-display text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-[80px]">
               O cuidado nutricional,<br />
               <span className="italic text-primary">organizado com elegância.</span>
             </h1>
@@ -122,7 +122,7 @@ export default function Landing() {
           <div className="mx-auto mt-24 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border/40 bg-border/40 sm:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="bg-card/80 px-6 py-7 text-center backdrop-blur">
-                <div className="font-serif text-3xl font-semibold tracking-tight text-foreground">{s.value}</div>
+                <div className="font-display text-3xl font-semibold tracking-tight text-foreground">{s.value}</div>
                 <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{s.label}</div>
               </div>
             ))}
@@ -135,7 +135,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Recursos</span>
-            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+            <h2 className="mt-4 font-display text-4xl font-medium tracking-tight sm:text-5xl">
               Tudo o que você precisa.<br />
               <span className="text-muted-foreground">Nada do que não precisa.</span>
             </h2>
@@ -146,7 +146,7 @@ export default function Landing() {
                 <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10 transition-all group-hover:scale-105 group-hover:bg-primary/15">
                   <f.icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-serif text-xl font-medium tracking-tight">{f.title}</h3>
+                <h3 className="font-display text-xl font-medium tracking-tight">{f.title}</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
               </div>
             ))}
@@ -159,7 +159,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Como funciona</span>
-            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+            <h2 className="mt-4 font-display text-4xl font-medium tracking-tight sm:text-5xl">
               Simples, do início ao fim.
             </h2>
           </div>
@@ -167,10 +167,10 @@ export default function Landing() {
             {steps.map((s, i) => (
               <div key={s.num} className="relative">
                 <div className="flex items-baseline gap-4">
-                  <span className="font-serif text-5xl font-light text-primary/40">{s.num}</span>
+                  <span className="font-display text-5xl font-light text-primary/40">{s.num}</span>
                   <div className="h-px flex-1 bg-border" />
                 </div>
-                <h3 className="mt-6 font-serif text-2xl font-medium tracking-tight">{s.title}</h3>
+                <h3 className="mt-6 font-display text-2xl font-medium tracking-tight">{s.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
               </div>
             ))}
@@ -183,7 +183,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">Depoimentos</span>
-            <h2 className="mt-4 font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+            <h2 className="mt-4 font-display text-4xl font-medium tracking-tight sm:text-5xl">
               Adorado por quem cuida.
             </h2>
           </div>
@@ -196,11 +196,11 @@ export default function Landing() {
                       <Star key={i} className="h-3.5 w-3.5 fill-accent text-accent" />
                     ))}
                   </div>
-                  <p className="mt-5 flex-1 font-serif text-lg font-light italic leading-relaxed text-foreground/90">
+                  <p className="mt-5 flex-1 font-display text-lg font-light italic leading-relaxed text-foreground/90">
                     "{t.text}"
                   </p>
                   <div className="mt-6 flex items-center gap-3 border-t border-border/60 pt-5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-serif text-sm font-semibold text-primary">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-display text-sm font-semibold text-primary">
                       {t.name.split(" ").slice(-1)[0][0]}
                     </div>
                     <div>
@@ -222,7 +222,7 @@ export default function Landing() {
           <Badge variant="secondary" className="rounded-full border border-border/60 bg-background/60 px-3 py-1 text-[10px] font-medium uppercase tracking-wider backdrop-blur">
             <Sparkles className="mr-1 h-3 w-3 text-accent" /> Comece hoje
           </Badge>
-          <h2 className="mt-6 font-serif text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+          <h2 className="mt-6 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
             Seu consultório merece<br />
             <span className="italic text-primary">um sistema à altura.</span>
           </h2>
@@ -243,7 +243,7 @@ export default function Landing() {
             <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10">
               <Leaf className="h-3.5 w-3.5 text-primary" />
             </div>
-            <span className="font-serif text-sm font-semibold">Nutritive CRM</span>
+            <span className="font-display text-sm font-semibold">Nutritive CRM</span>
           </div>
           <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Nutritive. Cuidado, organizado.</p>
         </div>

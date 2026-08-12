@@ -41,7 +41,7 @@ export default function Patients() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pacientes</h1>
+          <h1 className="type-page-title">Pacientes</h1>
           <p className="mt-1 text-sm text-muted-foreground">{patients.length} pacientes cadastrados</p>
         </div>
         <Button onClick={() => navigate("/novo-paciente")} className="rounded-xl">
@@ -92,7 +92,7 @@ export default function Patients() {
               >
                 <CardContent className="flex items-center justify-between p-4">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 font-serif text-sm font-bold text-primary">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 font-display text-sm font-bold text-primary">
                       {p.name.charAt(0)}
                     </div>
                     <div>

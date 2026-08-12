@@ -79,7 +79,7 @@ export function DashboardCharts({ patients, packages }: DashboardChartsProps) {
       {/* New patients chart */}
       <Card className="card-soft">
         <CardContent className="p-5">
-          <h3 className="mb-4 font-serif text-sm font-semibold text-muted-foreground">Novos Pacientes por Mês</h3>
+          <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground">Novos Pacientes por Mês</h3>
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
@@ -101,7 +101,7 @@ export function DashboardCharts({ patients, packages }: DashboardChartsProps) {
       {/* Revenue chart */}
       <Card className="card-soft">
         <CardContent className="p-5">
-          <h3 className="mb-4 font-serif text-sm font-semibold text-muted-foreground">Receita por Mês</h3>
+          <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground">Receita por Mês</h3>
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>

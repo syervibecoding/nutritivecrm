@@ -51,7 +51,7 @@ export default function Assinatura() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
               <Leaf className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-serif text-2xl font-semibold text-foreground">Nutritive CRM</span>
+            <span className="font-display text-2xl font-semibold text-foreground">Nutritive CRM</span>
           </Link>
         </div>
 
@@ -62,7 +62,7 @@ export default function Assinatura() {
         ) : isActive ? (
           <Card className="card-soft mt-12">
             <CardContent className="space-y-4 p-8 text-center">
-              <h1 className="font-serif text-3xl font-semibold">Assinatura ativa</h1>
+              <h1 className="font-display text-3xl font-semibold">Assinatura ativa</h1>
               <p className="text-muted-foreground">
                 {subscription?.cancel_at_period_end
                   ? `Seu acesso permanece até ${periodEnd?.toLocaleDateString("pt-BR")}.`
@@ -81,7 +81,7 @@ export default function Assinatura() {
         ) : (
           <>
             <div className="mt-12 text-center">
-              <h1 className="font-serif text-4xl font-semibold tracking-tight">
+              <h1 className="font-display text-4xl font-semibold tracking-tight">
                 Acesso completo por <em className="italic">R$ 49,90</em>/mês
               </h1>
               <p className="mt-3 text-muted-foreground">
