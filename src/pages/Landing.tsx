@@ -103,14 +103,14 @@ export default function Landing() {
             </p>
             <div className="animate-fade-up delay-300 mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button size="lg" className="rounded-xl px-7 text-base shadow-lg shadow-primary/20" onClick={() => navigate("/signup")}>
-                Começar gratuitamente <ArrowRight className="ml-2 h-4 w-4" />
+                Assinar por R$ 49,90/mês <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
               <Button size="lg" variant="ghost" className="rounded-xl px-6 text-base text-muted-foreground hover:text-foreground" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>
                 Ver recursos →
               </Button>
             </div>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-muted-foreground">
-              {["Grátis para começar", "Sem cartão", "Setup em 2 minutos"].map((t) => (
+              {["Acesso imediato", "Cancele quando quiser", "Setup em 2 minutos"].map((t) => (
                 <span key={t} className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> {t}
                 </span>
