@@ -93,16 +93,16 @@ const Index = () => {
   };
 
   return (
-    <div className="space-y-10 animate-fade-up">
+    <div className="space-y-10 page-enter">
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary/70">Visão geral</p>
-          <h1 className="mt-2 font-display text-4xl font-medium tracking-tight">Dashboard</h1>
+          <p className="type-label !text-primary/70">Visão geral</p>
+          <h1 className="type-page-title mt-2 !text-[2.25rem]">Dashboard</h1>
         </div>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Pacientes Ativos", value: activePatients.length, icon: Users, color: "bg-primary/10 text-primary" },
           { label: "Receita Ativa", value: `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`, icon: DollarSign, color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" },
@@ -113,8 +113,8 @@ const Index = () => {
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
-                  <p className="mt-1 text-3xl font-semibold font-display tabular-nums">{item.value}</p>
+                  <p className="type-label !text-[10px]">{item.label}</p>
+                  <p className="type-metric mt-1.5">{item.value}</p>
                   {item.sub && <p className="text-[11px] text-muted-foreground">{item.sub}</p>}
                 </div>
                 <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${item.color}`}>
@@ -127,7 +127,7 @@ const Index = () => {
       </div>
 
       {/* Payment Breakdown */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(PAYMENT_LABELS).map(([key, { label, icon: Icon, color }]) => (
           <Card key={key} className="card-soft interactive-card">
             <CardContent className="p-4">
