@@ -59,7 +59,9 @@ export function AppSidebar() {
             Painel Master
           </NavLink>
         )}
-        {(!isMaster || impersonatedUserId) && links.map(({ to, label, icon: Icon }) => (
+        {links
+          .filter(({ to }) => !isMaster || impersonatedUserId || to === "/aparencia")
+          .map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
