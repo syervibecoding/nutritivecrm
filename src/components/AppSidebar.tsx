@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +14,7 @@ const links = [
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
   { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },
+  { to: "/aparencia", label: "Aparência", icon: Palette },
 ];
 
 export function AppSidebar() {
@@ -37,7 +38,7 @@ export function AppSidebar() {
           <Leaf className="h-[18px] w-[18px] text-sidebar-primary" />
         </div>
         <div className="flex flex-col leading-tight">
-          <span className="font-serif text-lg font-semibold tracking-tight text-sidebar-primary">Nutritive</span>
+          <span className="font-display text-lg font-semibold tracking-tight text-sidebar-primary">Nutritive</span>
           <span className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/40">CRM</span>
         </div>
       </div>
@@ -50,7 +51,7 @@ export function AppSidebar() {
             className={cn(
               "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
               location.pathname === "/master"
-                ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_0_1px_0_0_hsl(90_35%_55%/0.15)]"
+                ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_0_1px_0_0_hsl(var(--sidebar-primary)/0.2)]"
                 : "text-sidebar-foreground/55 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
             )}
           >
@@ -65,7 +66,7 @@ export function AppSidebar() {
             className={cn(
               "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
               location.pathname === to
-                ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_0_1px_0_0_hsl(90_35%_55%/0.15)]"
+                ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_0_1px_0_0_hsl(var(--sidebar-primary)/0.2)]"
                 : "text-sidebar-foreground/55 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
             )}
           >
@@ -77,7 +78,7 @@ export function AppSidebar() {
 
       <div className="border-t border-sidebar-border/40 p-4">
         <div className="mb-3 flex items-center gap-3 rounded-xl bg-sidebar-accent/40 px-3 py-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-primary/20 font-serif text-xs font-semibold text-sidebar-primary">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sidebar-primary/20 font-display text-xs font-semibold text-sidebar-primary">
             {(user?.email?.[0] || "?").toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

@@ -24,6 +24,7 @@ import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
 import CycleSettings from "./pages/CycleSettings";
 import Assinatura from "./pages/Assinatura";
+import Appearance from "./pages/Appearance";
 import NotFound from "./pages/NotFound";
 
 
@@ -32,6 +33,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
+      <ThemeProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -54,11 +56,13 @@ const App = () => (
               <Route path="/pacotes" element={<Packages />} />
               <Route path="/mensagens" element={<Messages />} />
               <Route path="/configuracoes/ciclo" element={<CycleSettings />} />
+              <Route path="/aparencia" element={<Appearance />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </ThemeProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
