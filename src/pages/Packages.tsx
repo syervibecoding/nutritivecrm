@@ -41,10 +41,10 @@ export default function Packages() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pacotes</h1>
+          <h1 className="type-page-title">Pacotes</h1>
           <p className="mt-1 text-sm text-muted-foreground">Gerencie os tipos de pacotes de consulta</p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
@@ -68,9 +68,9 @@ export default function Packages() {
       </div>
 
       {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((pkg) => (
-            <Card key={pkg.id} className="card-soft group">
+            <Card key={pkg.id} className="card-soft interactive-card group">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
@@ -81,9 +81,9 @@ export default function Packages() {
                     <Button size="icon" variant="ghost" className="h-8 w-8 rounded-xl" onClick={() => handleDelete(pkg.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                   </div>
                 </div>
-                <h3 className="mt-3 font-semibold">{pkg.name}</h3>
-                <p className="text-3xl font-bold font-serif text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
-                <p className="text-xs text-muted-foreground">{pkg.num_consultations} {pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
+                <h3 className="type-card-title mt-4">{pkg.name}</h3>
+                <p className="type-money mt-1 text-[1.6rem] text-primary">R$ {Number(pkg.price || 0).toFixed(2).replace('.', ',')}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{pkg.num_consultations} {pkg.num_consultations === 1 ? "consulta" : "consultas"}</p>
                 {pkg.description && <p className="mt-2 text-xs text-muted-foreground">{pkg.description}</p>}
               </CardContent>
             </Card>

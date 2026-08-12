@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["DM Sans", "sans-serif"],
-        serif: ["Fraunces", "serif"],
+        sans: ["Manrope", "system-ui", "sans-serif"],
+        display: ["Sora", "system-ui", "sans-serif"],
+        serif: ["Sora", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

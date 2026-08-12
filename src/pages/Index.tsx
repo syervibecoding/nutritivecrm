@@ -93,28 +93,28 @@ const Index = () => {
   };
 
   return (
-    <div className="space-y-10 animate-fade-up">
+    <div className="space-y-10 page-enter">
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary/70">Visão geral</p>
-          <h1 className="mt-2 font-serif text-4xl font-medium tracking-tight">Dashboard</h1>
+          <p className="type-label !text-primary/70">Visão geral</p>
+          <h1 className="type-page-title mt-2 !text-[2.25rem]">Dashboard</h1>
         </div>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Pacientes Ativos", value: activePatients.length, icon: Users, color: "bg-primary/10 text-primary" },
           { label: "Receita Ativa", value: `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`, icon: DollarSign, color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" },
           { label: "Aniversariantes", value: birthdays.length, icon: Cake, color: "bg-accent/10 text-accent", sub: "este mês" },
           { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
         ].map((item) => (
-          <Card key={item.label} className="card-soft overflow-hidden">
+          <Card key={item.label} className="card-soft interactive-card overflow-hidden">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
-                  <p className="mt-1 text-3xl font-bold font-serif">{item.value}</p>
+                  <p className="type-label !text-[10px]">{item.label}</p>
+                  <p className="type-metric mt-1.5">{item.value}</p>
                   {item.sub && <p className="text-[11px] text-muted-foreground">{item.sub}</p>}
                 </div>
                 <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${item.color}`}>
@@ -127,9 +127,9 @@ const Index = () => {
       </div>
 
       {/* Payment Breakdown */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(PAYMENT_LABELS).map(([key, { label, icon: Icon, color }]) => (
-          <Card key={key} className="card-soft">
+          <Card key={key} className="card-soft interactive-card">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${color}`}>
@@ -137,7 +137,7 @@ const Index = () => {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className="text-lg font-bold font-serif">
+                  <p className="text-lg font-semibold font-display tabular-nums">
                     R$ {(paymentBreakdown[key] || 0).toFixed(2).replace('.', ',')}
                   </p>
                 </div>
@@ -148,7 +148,7 @@ const Index = () => {
       </div>
 
       {installmentRevenue > 0 && (
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -157,7 +157,7 @@ const Index = () => {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Receita Parcelada (Cartão)</p>
-                  <p className="text-lg font-bold font-serif">R$ {installmentRevenue.toFixed(2).replace('.', ',')}</p>
+                  <p className="text-lg font-semibold font-display tabular-nums">R$ {installmentRevenue.toFixed(2).replace('.', ',')}</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -170,11 +170,11 @@ const Index = () => {
 
       {/* Inadimplência Alert */}
       {(overduePayments.length > 0 || pendingPayments.length > 0) && (
-        <Card className="card-soft border-destructive/30">
+        <Card className="card-soft interactive-card border-destructive/30">
           <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              <h2 className="font-serif text-lg font-semibold">Controle de Inadimplência</h2>
+              <h2 className="type-section-title">Controle de Inadimplência</h2>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {overduePayments.length > 0 && (
@@ -220,10 +220,10 @@ const Index = () => {
       <DashboardCharts patients={patients} packages={packages} />
 
       {/* Today's Tasks */}
-      <Card className="card-soft">
+      <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-lg font-semibold">Tarefas Pendentes</h2>
+            <h2 className="type-section-title">Tarefas Pendentes</h2>
             <Badge variant="secondary" className="rounded-full">{todayTasks.length}</Badge>
           </div>
           {todayTasks.length === 0 ? (
@@ -263,9 +263,9 @@ const Index = () => {
 
       {/* End of cycle */}
       {endOfCyclePatients.length > 0 && (
-        <Card className="card-soft">
+        <Card className="card-soft interactive-card">
           <CardContent className="p-6">
-            <h2 className="mb-4 font-serif text-lg font-semibold">Próximos do Fim do Ciclo</h2>
+            <h2 className="mb-4 type-section-title">Próximos do Fim do Ciclo</h2>
             <div className="space-y-2">
               {endOfCyclePatients.map((p) => {
                 const daysLeft = Math.ceil((addDays(new Date(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);

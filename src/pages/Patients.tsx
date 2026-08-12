@@ -38,10 +38,10 @@ export default function Patients() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 page-enter">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pacientes</h1>
+          <h1 className="type-page-title">Pacientes</h1>
           <p className="mt-1 text-sm text-muted-foreground">{patients.length} pacientes cadastrados</p>
         </div>
         <Button onClick={() => navigate("/novo-paciente")} className="rounded-xl">
@@ -87,12 +87,12 @@ export default function Patients() {
             return (
               <Card
                 key={p.id}
-                className="card-soft cursor-pointer transition-all hover:shadow-[0_4px_24px_-6px_hsl(90_15%_15%/0.1)]"
+                className="card-soft interactive-card cursor-pointer transition-all hover:shadow-[0_4px_24px_-6px_hsl(90_15%_15%/0.1)]"
                 onClick={() => navigate(`/pacientes/${p.id}`)}
               >
                 <CardContent className="flex items-center justify-between p-4">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 font-serif text-sm font-bold text-primary">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 font-display text-sm font-bold text-primary">
                       {p.name.charAt(0)}
                     </div>
                     <div>

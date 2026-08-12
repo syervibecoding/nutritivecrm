@@ -34,7 +34,7 @@ export default function Login() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
               <Leaf className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-serif text-2xl font-bold text-foreground">Nutritive CRM</span>
+            <span className="font-display text-2xl font-bold text-foreground">Nutritive CRM</span>
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">Entre na sua conta para continuar</p>
         </div>
