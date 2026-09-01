@@ -212,6 +212,7 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           email: string | null
+          free_access_until: string | null
           full_name: string | null
           id: string
           theme: string
@@ -221,6 +222,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           email?: string | null
+          free_access_until?: string | null
           full_name?: string | null
           id: string
           theme?: string
@@ -230,6 +232,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           email?: string | null
+          free_access_until?: string | null
           full_name?: string | null
           id?: string
           theme?: string
@@ -314,6 +317,7 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           email: string | null
+          free_access_until: string | null
           full_name: string | null
           id: string
           theme: string
@@ -327,6 +331,10 @@ export type Database = {
         }
       }
       has_active_subscription: {
+        Args: { check_env?: string; user_uuid: string }
+        Returns: boolean
+      }
+      has_platform_access: {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
       }
