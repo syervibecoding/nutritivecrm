@@ -16,6 +16,23 @@ const MasterDashboard = () => {
   const { data: patients = [] } = useAllPatients();
   const { data: packages = [] } = useAllPackages();
   const { setImpersonation } = useMaster();
+  const grantAccess = useGrantFreeAccess();
+
+  const handleGrant = (profile: any, days: number) => {
+    grantAccess.mutate(
+      { userId: profile.id, days },
+      {
+        onSuccess: () =>
+          toast.success(
+            days > 0
+              ? `${days} dias de acesso liberados para ${profile.full_name || profile.email}`
+              : "Acesso gratuito removido",
+          ),
+        onError: (e) => toast.error((e as Error).message),
+      },
+    );
+  };
+
 
   const totalActive = patients.filter((p) => p.status === "ativo").length;
   const totalRevenue = patients
