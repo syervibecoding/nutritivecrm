@@ -1,11 +1,14 @@
-import { Users, DollarSign, LogIn } from "lucide-react";
+import { Users, DollarSign, LogIn, Gift } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAllProfiles } from "@/hooks/useUserRole";
 import { useAllPatients } from "@/hooks/usePatients";
 import { useAllPackages } from "@/hooks/usePackages";
+import { useGrantFreeAccess } from "@/hooks/useFreeAccess";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate } from "react-router-dom";
+
 
 const MasterDashboard = () => {
   const navigate = useNavigate();
