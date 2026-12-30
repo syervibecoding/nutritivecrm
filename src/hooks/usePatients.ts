@@ -119,29 +119,37 @@ export function useUpdatePatient() {
   });
 }
 
-export function useDeletePatient() {
+/** Apaga pacientes. Os registros clínicos saem em cascata no banco; as fotos do diário ficam no storage e são removidas aqui. */
+async function deletePatients(ids: string[]) {
+  if (ids.length === 0) return;
+  const { error: stepsError } = await supabase.from("follow_up_steps").delete().in("patient_id", ids);
+  if (stepsError) throw stepsError;
+  for (const id of ids) {
+    const { data: files } = await supabase.storage.from("food-diary").list(id, { limit: 1000 });
+    if (files?.length) await supabase.storage.from("food-diary").remove(files.map((f) => `${id}/${f.name}`));
+  }
+  const { error } = await supabase.from("patients").delete().in("id", ids);
+  if (error) throw error;
+}
+
+function useInvalidateAfterDelete() {
   const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ["patients"] });
+    queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+    queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+    queryClient.invalidateQueries({ queryKey: ["follow-up-all"] });
+  };
+}
 
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error: stepsError } = await supabase
-        .from("follow_up_steps")
-        .delete()
-        .eq("patient_id", id);
-      if (stepsError) throw stepsError;
+export function useDeletePatient() {
+  const onSuccess = useInvalidateAfterDelete();
+  return useMutation({ mutationFn: (id: string) => deletePatients([id]), onSuccess });
+}
 
-      const { error } = await supabase
-        .from("patients")
-        .delete()
-        .eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
-      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
-    },
-  });
+export function useDeletePatients() {
+  const onSuccess = useInvalidateAfterDelete();
+  return useMutation({ mutationFn: (ids: string[]) => deletePatients(ids), onSuccess });
 }
 
 export function useFollowUpSteps(patientId: string | undefined) {
