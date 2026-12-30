@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 
-type ClinicalTable = "consultations" | "anthropometric_assessments" | "energy_calculations" | "meal_plans" | "clinical_documents" | "patient_goals" | "lab_results";
+type ClinicalTable = "consultations" | "anthropometric_assessments" | "energy_calculations" | "meal_plans" | "clinical_documents" | "patient_goals" | "lab_results" | "questionnaire_responses" | "pregnancies";
 
 // O cliente tipado não aceita nome de tabela genérico; a tipagem fica nos retornos.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,6 +17,8 @@ const ORDER: Record<ClinicalTable, string> = {
   clinical_documents: "document_date",
   patient_goals: "start_date",
   lab_results: "collected_at",
+  questionnaire_responses: "applied_at",
+  pregnancies: "lmp",
 };
 
 export type Consultation = Tables<"consultations">;
@@ -26,6 +28,8 @@ export type MealPlanRecord = Tables<"meal_plans">;
 export type ClinicalDocument = Tables<"clinical_documents">;
 export type PatientGoal = Tables<"patient_goals">;
 export type LabResult = Tables<"lab_results">;
+export type QuestionnaireResponse = Tables<"questionnaire_responses">;
+export type Pregnancy = Tables<"pregnancies">;
 
 export function useClinicalList<T extends ClinicalTable>(table: T, patientId: string | undefined) {
   return useQuery({

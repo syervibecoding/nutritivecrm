@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { NumberField } from "@/components/patient/NumberField";
 import { usePatient } from "@/hooks/usePatients";
 import { useClinicalList, useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
-import { ageInYears, type AdultMeasures, type AdultResults, type Sex } from "@/lib/nutrition/anthropometry";
+import { ageInYears, bmi, type AdultMeasures, type AdultResults, type Sex } from "@/lib/nutrition/anthropometry";
+import { gestationalAge, preBmiClass } from "@/lib/nutrition/pregnancy";
 import {
   COMMON_ACTIVITIES, FORMULAS, INJURY_FACTORS, computeEnergy, getFormula, pregnancyExtraByTrimester,
   type EnergyContext, type EnergyInputs, type MetActivity,
@@ -29,6 +30,8 @@ export default function EnergyEditor() {
   const { data: patient } = usePatient(patientId);
   const { data: record, isLoading } = useClinicalRecord("energy_calculations", calculationId);
   const { data: assessments = [] } = useClinicalList("anthropometric_assessments", patientId);
+  const { data: pregnancies = [] } = useClinicalList("pregnancies", patientId);
+  const activePregnancy = pregnancies.find((g) => !g.finished_at);
   const update = useUpdateClinical("energy_calculations");
 
   const [name, setName] = useState("");
@@ -268,6 +271,19 @@ export default function EnergyEditor() {
                   Usar valor do trimestre (IOM)
                 </Button>
               </div>
+              {activePregnancy && (
+                <Button size="sm" variant="secondary" className="rounded-xl" onClick={() => {
+                  const ga = gestationalAge(activePregnancy.lmp, date || new Date());
+                  const weeks = ga ? Math.min(42, ga.weeks) : undefined;
+                  const cls = preBmiClass(bmi(Number(activePregnancy.pre_weight_kg), Number(activePregnancy.height_cm)));
+                  setS((p) => ({
+                    ...p, gestationalWeeks: weeks, prePregnancyBmiClass: cls,
+                    pregnancyExtraKcal: activePregnancy.energy_addition_kcal ? Number(activePregnancy.energy_addition_kcal) : pregnancyExtraByTrimester(weeks ?? 0),
+                  }));
+                }}>
+                  Importar do acompanhamento gestacional{activePregnancy.energy_addition_kcal ? ` (aporte de ${Math.round(Number(activePregnancy.energy_addition_kcal))} kcal)` : ""}
+                </Button>
+              )}
               <p className="text-xs text-muted-foreground">1º trimestre: 0 kcal · 2º: +340 kcal · 3º: +452 kcal (IOM 2005).</p>
             </CardContent></Card>
           )}

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor, type RichTextEditorHandle } from "@/components/documents/RichTextEditor";
+import { QuestionnaireBuilder } from "@/components/questionnaires/QuestionnaireBuilder";
 import { useDeleteDocumentTemplate, useDocumentTemplates, useProfessionalProfile, useSaveDocumentTemplate, useUpdateProfessionalProfile } from "@/hooks/useDocuments";
 import { DOCUMENT_KINDS, TAGS, type DocumentKind } from "@/lib/documents/templates";
 import { htmlToText, sanitizeHtml } from "@/lib/documents/sanitize";
@@ -86,6 +87,8 @@ export default function Consultorio() {
           </div>
         )}
       </CardContent></Card>
+
+      <QuestionnaireBuilder />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">

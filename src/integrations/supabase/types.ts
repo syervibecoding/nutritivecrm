@@ -224,6 +224,199 @@ export type Database = {
           },
         ]
       }
+      pregnancies: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          pre_weight_kg: number
+          height_cm: number
+          lmp: string
+          pregnancy_type: string
+          energy_addition_kcal: number | null
+          notes: string | null
+          finished_at: string | null
+          released_to_patient: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          pre_weight_kg: number
+          height_cm: number
+          lmp: string
+          pregnancy_type?: string
+          energy_addition_kcal?: number | null
+          notes?: string | null
+          finished_at?: string | null
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          pre_weight_kg?: number
+          height_cm?: number
+          lmp?: string
+          pregnancy_type?: string
+          energy_addition_kcal?: number | null
+          notes?: string | null
+          finished_at?: string | null
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pregnancies_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pregnancy_weeks: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          pregnancy_id: string
+          week: number
+          measured_at: string
+          weight_kg: number | null
+          triceps_mm: number | null
+          arm_cm: number | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          pregnancy_id: string
+          week: number
+          measured_at?: string
+          weight_kg?: number | null
+          triceps_mm?: number | null
+          arm_cm?: number | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          pregnancy_id?: string
+          week?: number
+          measured_at?: string
+          weight_kg?: number | null
+          triceps_mm?: number | null
+          arm_cm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pregnancy_weeks_pregnancy_id_fkey"
+            columns: ["pregnancy_id"]
+            isOneToOne: false
+            referencedRelation: "pregnancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questionnaire_responses: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          questionnaire_key: string
+          name: string
+          answers: Json
+          definition: Json | null
+          score: number | null
+          result_label: string | null
+          result_level: string | null
+          notes: string | null
+          applied_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          questionnaire_key: string
+          name: string
+          answers?: Json
+          definition?: Json | null
+          score?: number | null
+          result_label?: string | null
+          result_level?: string | null
+          notes?: string | null
+          applied_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          questionnaire_key?: string
+          name?: string
+          answers?: Json
+          definition?: Json | null
+          score?: number | null
+          result_label?: string | null
+          result_level?: string | null
+          notes?: string | null
+          applied_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questionnaire_responses_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questionnaire_templates: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          name: string
+          description: string | null
+          questions: Json
+          bands: Json
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          name: string
+          description?: string | null
+          questions?: Json
+          bands?: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          name?: string
+          description?: string | null
+          questions?: Json
+          bands?: Json
+          updated_at?: string
+        }
+        Relationships: [
+        ]
+      }
       custom_foods: {
         Row: {
           id: string

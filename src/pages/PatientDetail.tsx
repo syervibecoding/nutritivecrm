@@ -9,6 +9,8 @@ import { MealPlanTab } from "@/components/patient/MealPlanTab";
 import { GoalsTab } from "@/components/patient/GoalsTab";
 import { LabResultsTab } from "@/components/patient/LabResultsTab";
 import { DocumentsSection } from "@/components/documents/DocumentsSection";
+import { QuestionnairesTab } from "@/components/patient/QuestionnairesTab";
+import { PregnancyTab } from "@/components/patient/PregnancyTab";
 import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -257,6 +259,8 @@ export default function PatientDetail() {
           <TabsTrigger value="anamnese" className="rounded-lg">Anamnese</TabsTrigger>
           <TabsTrigger value="prontuario" className="rounded-lg">Prontuário</TabsTrigger>
           <TabsTrigger value="exames" className="rounded-lg">Exames</TabsTrigger>
+          <TabsTrigger value="questionarios" className="rounded-lg">Questionários</TabsTrigger>
+          {patient.sex !== "masculino" && <TabsTrigger value="gestacao" className="rounded-lg">Gestação</TabsTrigger>}
           <TabsTrigger value="metas" className="rounded-lg">Metas</TabsTrigger>
           <TabsTrigger value="prescricoes" className="rounded-lg">Orientações e fórmulas</TabsTrigger>
           <TabsTrigger value="documentos" className="rounded-lg">Atestados e recibos</TabsTrigger>
@@ -273,6 +277,8 @@ export default function PatientDetail() {
           <LabResultsTab patientId={patient.id} sex={(patient.sex as "feminino" | "masculino" | null) ?? null} />
           <DocumentsSection patientId={patient.id} kinds={["pedido_exame"]} title="Pedidos de exames" />
         </TabsContent>
+        <TabsContent value="questionarios"><QuestionnairesTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="gestacao"><PregnancyTab patientId={patient.id} heightCm={patient.height_cm} /></TabsContent>
         <TabsContent value="metas"><GoalsTab patientId={patient.id} /></TabsContent>
         <TabsContent value="prescricoes" className="space-y-6">
           <DocumentsSection patientId={patient.id} kinds={["orientacao"]} title="Orientações nutricionais" />
