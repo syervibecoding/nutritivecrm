@@ -9,10 +9,10 @@ import { useMyFreeAccess } from "@/hooks/useFreeAccess";
 import { Button } from "@/components/ui/button";
 
 const links = [
-  { to: "/reservas", label: "Reservas", icon: ClipboardList },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
+  { to: "/reservas", label: "Reservas", icon: ClipboardList },
   { to: "/alimentos", label: "Alimentos", icon: Apple },
   { to: "/diario", label: "Diário alimentar", icon: Camera },
   { to: "/receitas", label: "Receitas", icon: ChefHat },
