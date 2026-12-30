@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { NumberField } from "@/components/patient/NumberField";
 import { CustomFoodDialog } from "@/components/foods/CustomFoodDialog";
 import { useAllFoods, useCreateFoodMeasure, useCustomFoods, useDeleteCustomFood, useDeleteFoodMeasure, useFoodMeasures } from "@/hooks/useFoods";
-import { NUTRIENTS, TACO_CITATION, normalizeText, type Food } from "@/lib/nutrition/foods";
+import { IBGE_CITATION, NUTRIENTS, TACO_CITATION, USDA_CITATION, normalizeText, type Food } from "@/lib/nutrition/foods";
+import { SourceBadge } from "@/components/foods/SourceBadge";
 import { toast } from "sonner";
 
 const fmt = (v: number | undefined) => (v === undefined ? "—" : v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
@@ -23,17 +24,18 @@ export default function Foods() {
   const deleteFood = useDeleteCustomFood();
   const [term, setTerm] = useState("");
   const [category, setCategory] = useState("todas");
+  const [source, setSource] = useState<string>("todas");
   const [selected, setSelected] = useState<Food | null>(null);
   const [editing, setEditing] = useState<(Food & { id: string }) | null>(null);
   const [creating, setCreating] = useState(false);
   const [newMeasure, setNewMeasure] = useState<{ name: string; grams?: number }>({ name: "" });
 
-  const categories = useMemo(() => [...new Set(foods.map((f) => f.category))].sort((a, b) => a.localeCompare(b, "pt-BR")), [foods]);
+  const categories = useMemo(() => [...new Set(foods.filter((f) => source === "todas" || f.source === source).map((f) => f.category))].sort((a, b) => a.localeCompare(b, "pt-BR")), [foods, source]);
   const list = useMemo(() => {
     const q = normalizeText(term);
     const words = q ? q.split(" ") : [];
-    return foods.filter((f) => (category === "todas" || f.category === category) && words.every((w) => normalizeText(f.name).includes(w)));
-  }, [foods, term, category]);
+    return foods.filter((f) => (source === "todas" || f.source === source) && (category === "todas" || f.category === category) && words.every((w) => normalizeText(f.name).includes(w)));
+  }, [foods, term, category, source]);
 
   const selectedMeasures = selected ? measures.filter((m) => m.food_key === selected.key) : [];
 
@@ -42,7 +44,7 @@ export default function Foods() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="type-page-title">Alimentos</h1>
-          <p className="text-sm text-muted-foreground">Tabela TACO (597 alimentos) e os alimentos que você cadastrar. Valores por 100 g ou 100 ml.</p>
+          <p className="text-sm text-muted-foreground">Tabelas TACO, IBGE e USDA, mais os alimentos e receitas que você cadastrar. Valores por 100 g ou 100 ml.</p>
         </div>
         <Button className="rounded-xl" onClick={() => setCreating(true)}><Plus className="mr-1 h-4 w-4" /> Novo alimento</Button>
       </div>
@@ -51,6 +53,17 @@ export default function Foods() {
         <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap gap-3">
             <Input className="max-w-md rounded-xl" placeholder="Buscar pelo nome" value={term} onChange={(e) => setTerm(e.target.value)} />
+            <Select value={source} onValueChange={(v) => { setSource(v); setCategory("todas"); }}>
+              <SelectTrigger className="w-full rounded-xl sm:w-48"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as tabelas</SelectItem>
+                <SelectItem value="TACO">TACO</SelectItem>
+                <SelectItem value="IBGE">IBGE</SelectItem>
+                <SelectItem value="USDA">USDA (em inglês)</SelectItem>
+                <SelectItem value="Meus alimentos">Meus alimentos</SelectItem>
+                <SelectItem value="Receita">Receitas</SelectItem>
+              </SelectContent>
+            </Select>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="w-full rounded-xl sm:w-64"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -70,7 +83,7 @@ export default function Foods() {
                   {list.slice(0, 300).map((f) => (
                     <tr key={f.key} className="cursor-pointer border-t border-border/50 hover:bg-muted/40" onClick={() => setSelected(f)}>
                       <td className="py-2">{f.name}<span className="block text-xs text-muted-foreground">{f.category}</span></td>
-                      <td><Badge variant={f.source === "TACO" ? "secondary" : "default"} className="rounded-full text-[10px]">{f.source}</Badge></td>
+                      <td><SourceBadge source={f.source} /></td>
                       <td className="text-right">{fmt(f.nutrients.kcal)}</td>
                       <td className="text-right">{fmt(f.nutrients.ptn)}</td>
                       <td className="text-right">{fmt(f.nutrients.cho)}</td>
@@ -84,7 +97,7 @@ export default function Foods() {
               {list.length > 300 && <p className="pt-2 text-xs text-muted-foreground">Mostrando 300 de {list.length}. Refine a busca.</p>}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">Fonte: {TACO_CITATION} Valores em branco ("—") não foram analisados ou estão abaixo do limite de detecção.</p>
+          <p className="text-xs text-muted-foreground">Fontes: {TACO_CITATION} {IBGE_CITATION} {USDA_CITATION} Valores em branco ("—") não foram analisados ou estão abaixo do limite de detecção.</p>
         </CardContent>
       </Card>
 

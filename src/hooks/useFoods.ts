@@ -3,12 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
-import { loadTaco, type Food, type Nutrients } from "@/lib/nutrition/foods";
+import { loadIbge, loadTaco, loadUsda, type Food, type Nutrients } from "@/lib/nutrition/foods";
 import { recipeToFood } from "@/lib/nutrition/recipes";
 import { useRecipes } from "@/hooks/useRecipes";
 
 export function useTaco() {
   return useQuery({ queryKey: ["taco"], queryFn: loadTaco, staleTime: Infinity, gcTime: Infinity });
+}
+
+export function useIbge() {
+  return useQuery({ queryKey: ["ibge"], queryFn: loadIbge, staleTime: Infinity, gcTime: Infinity });
+}
+
+export function useUsda() {
+  return useQuery({ queryKey: ["usda"], queryFn: loadUsda, staleTime: Infinity, gcTime: Infinity });
 }
 
 export function useCustomFoods() {
@@ -32,16 +40,20 @@ export function useCustomFoods() {
   });
 }
 
-/** TACO + alimentos próprios + receitas calculadas, numa lista só. */
+/** Alimentos próprios + receitas + TACO + IBGE + USDA, numa lista só. IBGE e USDA entram assim que terminam de carregar. */
 export function useAllFoods() {
   const taco = useTaco();
+  const ibge = useIbge();
+  const usda = useUsda();
   const custom = useCustomFoods();
   const recipes = useRecipes();
   const foods = useMemo(() => [
     ...(custom.data ?? []),
     ...(recipes.data ?? []).map(recipeToFood).filter((f): f is Food => !!f),
     ...(taco.data ?? []),
-  ], [taco.data, custom.data, recipes.data]);
+    ...(ibge.data ?? []),
+    ...(usda.data ?? []),
+  ], [taco.data, ibge.data, usda.data, custom.data, recipes.data]);
   return { foods, isLoading: taco.isLoading || custom.isLoading };
 }
 

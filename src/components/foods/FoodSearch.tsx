@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { MacroChip } from "./MacroChip";
+import { SourceBadge } from "./SourceBadge";
 
 const fmt = (v?: number) => (v ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 import { hasEnergyData, searchFoods, type Food } from "@/lib/nutrition/foods";
@@ -90,7 +90,7 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (m√
                   </span>
                 ) : <span className="text-xs text-muted-foreground">sem dados de energia</span>}
               </span>
-              <Badge variant={f.source === "TACO" ? "secondary" : "default"} className="shrink-0 rounded-full text-[10px]">{f.source}</Badge>
+              <SourceBadge source={f.source} />
             </button>
           ))}
         </div>

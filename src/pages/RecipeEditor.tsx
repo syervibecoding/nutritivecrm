@@ -11,7 +11,7 @@ import { FoodSearch } from "@/components/foods/FoodSearch";
 import { RichTextEditor } from "@/components/documents/RichTextEditor";
 import { useAllFoods, useFoodMeasures } from "@/hooks/useFoods";
 import { useRecipe, useSaveRecipe } from "@/hooks/useRecipes";
-import { NUTRIENTS, TACO_CITATION, type Food } from "@/lib/nutrition/foods";
+import { NUTRIENTS, citationsFor, sourceOfKey, type Food } from "@/lib/nutrition/foods";
 import { itemGrams, itemNutrients, newId } from "@/lib/nutrition/mealPlan";
 import { ingredientsHtml, portionMeasure, recipePer100, recipePerServing, recipeTotals, type Ingredient, type Measure } from "@/lib/nutrition/recipes";
 import { sanitizeHtml } from "@/lib/documents/sanitize";
@@ -197,7 +197,7 @@ export default function RecipeEditor() {
           )}
         </div>
         <RichTextEditor value={instructions} onChange={(h) => { setInstructions(h); touch(); }} placeholder="Ingredientes, modo de preparo e dicas" className="print:border-0" />
-        {kind === "calculada" && <p className="text-xs text-muted-foreground">Rende {servings} {servings === 1 ? "porção" : "porções"}{portion ? ` de ${n1(portion.grams)} ${unit}` : ""} · {n1(perServing.kcal)} kcal por porção. Composição: {TACO_CITATION}</p>}
+        {kind === "calculada" && <p className="text-xs text-muted-foreground">Rende {servings} {servings === 1 ? "porção" : "porções"}{portion ? ` de ${n1(portion.grams)} ${unit}` : ""} · {n1(perServing.kcal)} kcal por porção. Composição: {citationsFor(ingredients.map((i) => sourceOfKey(i.foodKey) ?? ""))}</p>}
       </CardContent></Card>
     </div>
   );

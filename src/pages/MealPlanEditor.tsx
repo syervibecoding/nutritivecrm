@@ -21,7 +21,7 @@ import { useClinicalList, useClinicalRecord, useUpdateClinical } from "@/hooks/u
 import { useAllFoods, useCreateFoodMeasure, useFoodMeasures } from "@/hooks/useFoods";
 import { useMealTemplates, useSaveMealTemplate } from "@/hooks/useRecipes";
 import { ageInYears, type AdultMeasures, type Sex } from "@/lib/nutrition/anthropometry";
-import { NUTRIENTS, TACO_CITATION, type Food } from "@/lib/nutrition/foods";
+import { NUTRIENTS, citationsFor, sourceOfKey, type Food } from "@/lib/nutrition/foods";
 import {
   adequacy, adultMicroReferences, dayTotals, itemGrams, itemNutrients, macroDistribution, mealTotals, newId, shoppingList, targetGrams,
   type Meal, type PlanItem, type PlanTargets,
@@ -144,6 +144,8 @@ export default function MealPlanEditor() {
       toast.error("Não foi possível salvar");
     }
   };
+
+  const planCitation = citationsFor(meals.flatMap((m) => m.items.flatMap((i) => [i, ...(i.substitutes ?? [])].map((x) => sourceOfKey(x.foodKey) ?? ""))));
 
   if (isLoading || !record) return <p className="text-muted-foreground">Carregando...</p>;
 
@@ -276,7 +278,7 @@ export default function MealPlanEditor() {
             <Label>Orientações gerais</Label>
             <Textarea className="min-h-28 rounded-xl" placeholder="Hidratação, preparo, horários, substituições permitidas..." value={guidance} onChange={(e) => { setGuidance(e.target.value); setDirty(true); }} />
           </CardContent></Card>
-          {!qualitative && <p className="text-xs text-muted-foreground">Composição dos alimentos: {TACO_CITATION}</p>}
+          {!qualitative && planCitation && <p className="text-xs text-muted-foreground">Composição dos alimentos: {planCitation}</p>}
         </div>
 
         {!qualitative && (
