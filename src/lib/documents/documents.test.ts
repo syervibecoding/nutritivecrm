@@ -81,3 +81,19 @@ describe("texto puro com linhas e tags da IA", () => {
     expect(keepsTags("Olá {{NOME_PACIENTE}}", "<p>Oi, Ana!</p>")).toBe(false);
   });
 });
+
+import { BUILTIN_TEMPLATES, customizesBuiltin, visibleBuiltins } from "./templates";
+describe("modelos prontos editáveis", () => {
+  it("a versão do nutricionista substitui o modelo pronto de mesmo tipo e nome", () => {
+    const all = visibleBuiltins([], "recibo");
+    expect(all.map((t) => t.name)).toContain("Recibo padrão");
+    const mine = [{ kind: "recibo", name: " recibo PADRÃO " }];
+    expect(visibleBuiltins(mine, "recibo").some((t) => t.name === "Recibo padrão")).toBe(false);
+    expect(customizesBuiltin(mine[0])).toBe(true);
+    expect(customizesBuiltin({ kind: "atestado", name: "Recibo padrão" })).toBe(false);
+  });
+  it("todo tipo de documento tem pelo menos um modelo pronto", () => {
+    for (const k of ["anamnese", "prontuario", "orientacao", "manipulado", "pedido_exame", "atestado", "recibo"])
+      expect(BUILTIN_TEMPLATES.some((t) => t.kind === k)).toBe(true);
+  });
+});

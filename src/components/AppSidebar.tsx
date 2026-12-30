@@ -1,4 +1,4 @@
-import { LayoutDashboard, Apple, Camera, Stethoscope, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole, ChefHat } from "lucide-react";
+import { RefreshCw, LayoutDashboard, Apple, Camera, Stethoscope, Users, MessageSquare, Calendar, Package, Leaf, LogOut, Shield, Palette, ClipboardList, LockKeyhole, ChefHat } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,16 +13,19 @@ const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
-  { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/alimentos", label: "Alimentos", icon: Apple },
   { to: "/diario", label: "Diário alimentar", icon: Camera },
   { to: "/receitas", label: "Receitas", icon: ChefHat },
   { to: "/consultorio", label: "Meu consultório", icon: Stethoscope },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
-  { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },
+  { to: "/configuracoes/ciclo", label: "Ciclo", icon: RefreshCw },
   { to: "/aparencia", label: "Aparência", icon: Palette },
 ];
+
+/** Item fica marcado também nas páginas de dentro (ex.: um paciente, novo paciente, uma receita). */
+const isLinkActive = (path: string, to: string) =>
+  path === to || path.startsWith(`${to}/`) || (to === "/pacientes" && path === "/novo-paciente");
 
 export function AppSidebar() {
   const location = useLocation();
@@ -77,7 +80,7 @@ export function AppSidebar() {
             to={to === "/reservas" || paidAccess ? to : "/assinatura"}
             className={cn(
               "group flex shrink-0 items-center whitespace-nowrap gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
-              location.pathname === to
+              isLinkActive(location.pathname, to)
                 ? "bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_0_1px_0_0_hsl(var(--sidebar-primary)/0.2)]"
                 : "text-sidebar-foreground/55 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
             )}

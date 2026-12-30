@@ -99,7 +99,21 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
     "<p>Declaro, para os devidos fins, que <strong>{{NOME_PACIENTE}}</strong>, CPF {{CPF_PACIENTE}}, está em acompanhamento nutricional comigo desde ____/____/______.</p>" },
   { id: "recibo-padrao", kind: "recibo", name: "Recibo padrão", content:
     "<p>Recebi de <strong>{{NOME_PACIENTE}}</strong>, CPF {{CPF_PACIENTE}}, a quantia de <strong>{{VALOR}}</strong> ({{VALOR_EXTENSO}}), referente a {{SERVICO}}.</p><p>Para clareza, firmo o presente recibo.</p><p>{{NOME_NUTRI}} — {{CRN}} — CPF/CNPJ {{DOC_NUTRI}}</p>" },
+  { id: "pedido-rotina", kind: "pedido_exame", name: "Rotina laboratorial", content:
+    "<p>Solicito para <strong>{{NOME_PACIENTE}}</strong> os seguintes exames:</p><ul><li>Hemograma completo</li><li>Glicemia de jejum</li><li>Hemoglobina glicada (HbA1c)</li><li>Colesterol total e frações (HDL, LDL, VLDL)</li><li>Triglicerídeos</li><li>TSH e T4 livre</li><li>Ferritina</li><li>Vitamina D (25-OH)</li><li>Vitamina B12</li><li>Creatinina e ureia</li><li>TGO (AST) e TGP (ALT)</li></ul><p>Indicação: avaliação do estado nutricional.</p>" },
 ];
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Modelos prontos que ainda valem: um modelo próprio de mesmo tipo e nome substitui o pronto. */
+export function visibleBuiltins(mine: { kind: string; name: string }[], kind?: DocumentKind) {
+  return BUILTIN_TEMPLATES.filter((b) => (!kind || b.kind === kind) && !mine.some((m) => m.kind === b.kind && sameName(m.name, b.name)));
+}
+
+/** O modelo próprio é uma versão editada de um modelo pronto? */
+export function customizesBuiltin(t: { kind: string; name: string }) {
+  return BUILTIN_TEMPLATES.some((b) => b.kind === t.kind && sameName(b.name, t.name));
+}
 
 /** Monta o texto de um pedido a partir dos exames marcados. */
 export function examRequestHtml(exams: string[], clinicalIndication?: string) {

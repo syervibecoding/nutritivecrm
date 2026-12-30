@@ -18,7 +18,7 @@ import { usePatient } from "@/hooks/usePatients";
 import { useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
 import { useDeleteDocumentTemplate, useDocumentTemplates, useProfessionalProfile, useSaveDocumentTemplate } from "@/hooks/useDocuments";
 import {
-  BUILTIN_TEMPLATES, DOCUMENT_KINDS, TAGS, entryHeader, examRequestHtml, resolveTags, type DocumentKind, type TagContext,
+  DOCUMENT_KINDS, visibleBuiltins, TAGS, entryHeader, examRequestHtml, resolveTags, type DocumentKind, type TagContext,
 } from "@/lib/documents/templates";
 import { sanitizeHtml } from "@/lib/documents/sanitize";
 import { ANALYTES } from "@/lib/nutrition/labs";
@@ -121,7 +121,7 @@ export default function DocumentEditor() {
 
   if (isLoading || !record) return <p className="text-muted-foreground">Carregando...</p>;
 
-  const builtins = BUILTIN_TEMPLATES.filter((t) => t.kind === kind);
+  const builtins = visibleBuiltins(myTemplates, kind);
   const tags = TAGS.filter((t) => !t.kinds || t.kinds.includes(kind));
   const statusText = status === "saving" ? "Salvando..." : status === "dirty" ? "Alterações não salvas" : status === "error" ? "Erro ao salvar" : savedAt ? `Salvo às ${format(savedAt, "HH:mm:ss")}` : "";
   const missingProfile = !profile?.full_name || !profile?.professional_council;
