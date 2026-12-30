@@ -1,3 +1,4 @@
+import { tacoMeasures } from "./householdMeasures";
 // Banco de alimentos: TACO (4ª edição, NEPA/UNICAMP, 2011) + alimentos próprios do nutricionista.
 // Valores por 100 g (ou 100 ml).
 
@@ -64,6 +65,7 @@ export async function loadTaco(): Promise<Food[]> {
     source: "TACO" as const,
     unit: "g" as const,
     nutrients,
+    measures: tacoMeasures(id),
   }));
   return tacoCache;
 }

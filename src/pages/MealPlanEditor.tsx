@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberField } from "@/components/patient/NumberField";
+import { TimeInput } from "@/components/ui/time-input";
 import { QuickEnergy } from "@/components/energy/QuickEnergy";
 import { MacroChip } from "@/components/foods/MacroChip";
 import { FoodSearch } from "@/components/foods/FoodSearch";
@@ -183,7 +184,7 @@ export default function MealPlanEditor() {
               <Card key={meal.id} className="card-soft break-inside-avoid">
                 <CardContent className="space-y-3 p-3 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Input className="h-9 w-24 rounded-xl" type="time" value={meal.time ?? ""} onChange={(e) => changeMeal(meal.id, { time: e.target.value })} />
+                    <TimeInput className="w-24 rounded-xl" aria-label={`Horário de ${meal.name}`} value={meal.time ?? ""} onChange={(v) => changeMeal(meal.id, { time: v })} />
                     <Input className="h-9 min-w-0 flex-1 rounded-xl font-medium" value={meal.name} onChange={(e) => changeMeal(meal.id, { name: e.target.value })} />
                     {!qualitative && <span className="text-sm text-muted-foreground">{n0(mt.kcal)} kcal</span>}
                     <div className="print:hidden">
