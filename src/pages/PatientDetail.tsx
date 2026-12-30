@@ -121,7 +121,7 @@ export default function PatientDetail() {
               <div>
                 <h1 className="type-page-title">{patient.name}</h1>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {patient.phone} · {patient.email || "Sem email"} · Consulta em {format(parseISO(patient.first_consultation_date), "dd/MM/yyyy")}
+                  {patient.phone} · {patient.email || "Sem email"} · Ciclo desde {format(parseISO(patient.first_consultation_date), "dd/MM/yyyy")}
                 </p>
                 {(patient as any).payment_method && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -165,7 +165,7 @@ export default function PatientDetail() {
                     e.preventDefault();
                     if (editForm.name.trim().length < 2) return toast.error("Informe o nome do paciente.");
                     if (editForm.phone.replace(/\D/g, "").length < 8) return toast.error("Informe um telefone válido.");
-                    if (!editForm.first_consultation_date) return toast.error("Informe a data da primeira consulta.");
+                    if (!editForm.first_consultation_date) return toast.error("Informe a data de início do ciclo.");
                     try {
                       const dateChanged = editForm.first_consultation_date !== patient.first_consultation_date;
                       await updatePatient.mutateAsync({
@@ -191,7 +191,7 @@ export default function PatientDetail() {
                       <div className="space-y-1"><Label>Telefone</Label><Input className="rounded-xl" value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Email</Label><Input className="rounded-xl" type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Nascimento</Label><DateInput className="rounded-xl" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} /></div>
-                      <div className="space-y-1"><Label>Primeira consulta</Label><DateInput className="rounded-xl" value={editForm.first_consultation_date} onChange={(e) => setEditForm((f) => ({ ...f, first_consultation_date: e.target.value }))} />
+                      <div className="space-y-1"><Label>Início do ciclo</Label><DateInput className="rounded-xl" value={editForm.first_consultation_date} onChange={(e) => setEditForm((f) => ({ ...f, first_consultation_date: e.target.value }))} />
                         {editForm.first_consultation_date && editForm.first_consultation_date !== patient.first_consultation_date && <p className="text-xs text-muted-foreground">As etapas pendentes serão remarcadas.</p>}</div>
                       <div className="space-y-1"><Label>Pacote</Label>
                         <Select value={editForm.package_id} onValueChange={(v) => setEditForm((f) => ({ ...f, package_id: v }))}>

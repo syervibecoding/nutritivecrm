@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { normalizeText } from "@/lib/nutrition/foods";
 import { safely } from "@/lib/safely";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -25,7 +29,15 @@ export function DocumentsSection({ patientId, kinds, title, emptyText }: {
   const update = useUpdateClinical("clinical_documents");
   const duplicate = useDuplicateClinical("clinical_documents");
   const remove = useDeleteClinical("clinical_documents");
-  const docs = all.filter((d) => kinds.includes(d.kind as DocumentKind));
+  const [query, setQuery] = useState("");
+  const [kindFilter, setKindFilter] = useState<DocumentKind | "todos">("todos");
+  const ofSection = all.filter((d) => kinds.includes(d.kind as DocumentKind));
+  const q = normalizeText(query.trim());
+  // Busca no título e no texto, sem acento
+  const docs = ofSection.filter((d) =>
+    (kindFilter === "todos" || d.kind === kindFilter)
+    && (!q || normalizeText(d.title).includes(q) || normalizeText(htmlToText(d.content)).includes(q)));
+  const kindsPresent = kinds.filter((k) => ofSection.some((d) => d.kind === k));
   const open = (id: string) => navigate(`/pacientes/${patientId}/documento/${id}`);
 
   const createDoc = async (kind: DocumentKind) => {
@@ -50,8 +62,24 @@ export function DocumentsSection({ patientId, kinds, title, emptyText }: {
             ))}
           </div>
         </div>
+        {ofSection.length > 3 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1 basis-56">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input className="h-9 rounded-xl pl-9" placeholder="Buscar no título ou no texto" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
+            {kindsPresent.length > 1 && (
+              <div className="flex flex-wrap gap-1">
+                <Button size="sm" variant={kindFilter === "todos" ? "default" : "outline"} className="h-8 rounded-xl" onClick={() => setKindFilter("todos")}>Todos</Button>
+                {kindsPresent.map((k) => (
+                  <Button key={k} size="sm" variant={kindFilter === k ? "default" : "outline"} className="h-8 rounded-xl" onClick={() => setKindFilter(k)}>{DOCUMENT_KINDS[k].label}</Button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : docs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{emptyText ?? "Nenhum registro ainda."}</p>
+          <p className="text-sm text-muted-foreground">{ofSection.length > 0 ? "Nada encontrado com esse filtro." : emptyText ?? "Nenhum registro ainda."}</p>
         ) : (
           <div className="space-y-2">
             {docs.map((d) => {

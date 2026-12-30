@@ -54,6 +54,8 @@ export function useDiaryFeed(opts: { patientId?: string; days: number; unreacted
   return useQuery({
     queryKey: ["food_diary_entries", user?.id, opts],
     enabled: !!user,
+    // Os links das fotos valem 1 h: renova antes de expirarem
+    refetchInterval: 50 * 60 * 1000,
     queryFn: async (): Promise<DiaryEntryView[]> => {
       const since = new Date(Date.now() - opts.days * 864e5).toISOString();
       let q = supabase.from("food_diary_entries")

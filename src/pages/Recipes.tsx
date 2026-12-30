@@ -29,7 +29,16 @@ export default function Recipes() {
   const [code, setCode] = useState("");
 
   const categories = useMemo(() => [...new Set(recipes.map((r) => r.category).filter(Boolean) as string[])].sort(), [recipes]);
-  const list = recipes.filter((r) => (category === "todas" || r.category === category) && normalizeText(r.name).includes(normalizeText(term)));
+  const [sort, setSort] = useState("recentes");
+  const filteredRecipes = recipes.filter((r) => (category === "todas" || r.category === category) && normalizeText(r.name).includes(normalizeText(term)));
+  const perServingOf = (r: (typeof recipes)[number]) => (r.kind === "calculada" ? recipePerServing(r) : null);
+  const byNutrient = (k: "kcal" | "ptn", dir: 1 | -1) => (a: (typeof recipes)[number], b: (typeof recipes)[number]) =>
+    dir * ((perServingOf(a)?.[k] ?? (dir === 1 ? Infinity : -1)) - (perServingOf(b)?.[k] ?? (dir === 1 ? Infinity : -1)));
+  const list = sort === "nome" ? [...filteredRecipes].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+    : sort === "kcal_menor" ? [...filteredRecipes].sort(byNutrient("kcal", 1))
+    : sort === "kcal_maior" ? [...filteredRecipes].sort(byNutrient("kcal", -1))
+    : sort === "ptn" ? [...filteredRecipes].sort(byNutrient("ptn", -1))
+    : filteredRecipes;
 
   const create = async () => {
     try {
@@ -62,8 +71,18 @@ export default function Recipes() {
               <SelectContent><SelectItem value="todas">Todas as categorias</SelectItem>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           )}
+          <Select value={sort} onValueChange={setSort}>
+            <SelectTrigger className="w-full rounded-xl sm:w-56" aria-label="Ordenar"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="recentes">Mais recentes</SelectItem>
+              <SelectItem value="nome">Nome (A a Z)</SelectItem>
+              <SelectItem value="kcal_menor">Menos calorias por porção</SelectItem>
+              <SelectItem value="kcal_maior">Mais calorias por porção</SelectItem>
+              <SelectItem value="ptn">Mais proteína por porção</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : list.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma receita ainda.</p> : (
+        {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : list.length === 0 ? <p className="text-sm text-muted-foreground">{recipes.length ? "Nenhuma receita encontrada com esse filtro." : "Nenhuma receita ainda."}</p> : (
           <div className="space-y-2">
             {list.map((r) => {
               const ps = r.kind === "calculada" ? recipePerServing(r) : null;

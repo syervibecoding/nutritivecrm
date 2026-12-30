@@ -223,7 +223,7 @@ export default function AnthropometryEditor() {
                   <Row label="IMC" value={results.bmi ? `${fmt(results.bmi)} · ${results.bmiClass}` : "—"} />
                   <Row label="Peso adequado" value={results.idealWeight ? `${fmt(results.idealWeight[0])} a ${fmt(results.idealWeight[1])} kg` : "—"} />
                   <Row label="Relação cintura/quadril" value={results.waistHipRatio ? `${fmt(results.waistHipRatio, 2)} · risco ${results.waistHipRisk?.toLowerCase()}` : "—"} />
-                  <Row label="Relação cintura/estatura" value={fmt(results.waistHeightRatio, 2)} />
+                  <Row label="Relação cintura/estatura" value={results.waistHeightRatio ? `${fmt(results.waistHeightRatio, 2)} · ${results.waistHeightRatio > 0.5 ? "acima de 0,5 (risco aumentado)" : "até 0,5 (adequada)"}` : "—"} />
                   <Row label="CMB" value={results.armMuscleCircumference ? `${fmt(results.armMuscleCircumference)} cm${results.armMuscleAdequacy ? ` · ${results.armMuscleAdequacy.percent}% ${results.armMuscleAdequacy.label.toLowerCase()}` : ""}` : "—"} />
                 </div>
                 <div>

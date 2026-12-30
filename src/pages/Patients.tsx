@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useDeletePatients, usePatients } from "@/hooks/usePatients";
+import { useDeletePatients, usePatients, useTodayTasks } from "@/hooks/usePatients";
+import { todayIso } from "@/lib/dates";
+import { normalizeText } from "@/lib/nutrition/foods";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { STATUS_LABELS, cycleLengthDays, daysUntilCycleEnd } from "@/lib/follow-up";
 import { usePackages } from "@/hooks/usePackages";
@@ -23,18 +25,50 @@ export default function Patients() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [typeFilter, setTypeFilter] = useState<string>("todos");
+  const [situation, setSituation] = useState<string>("todas");
+  const [sort, setSort] = useState<string>("recentes");
+  const [limit, setLimit] = useState(50);
+  const { data: pendingTasks = [] } = useTodayTasks();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [toDelete, setToDelete] = useState<{ id: string; name: string }[] | null>(null);
   const remove = useDeletePatients();
 
   const now = new Date();
 
+  const today = todayIso();
+  const overdueIds = new Set(pendingTasks.filter((t: { due_date: string }) => t.due_date < today).map((t: { patient_id: string }) => t.patient_id));
+  const cycleDaysForFilter = cycleLengthDays(followUpConfigs);
+
+  // Busca por nome sem acento e por telefone só pelos dígitos ("(11) 9..." acha "5511 9...")
+  const q = normalizeText(search.trim());
+  const qDigits = search.replace(/\D/g, "");
   const filtered = patients.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.phone.includes(search);
+    const matchSearch = !q || normalizeText(p.name).includes(q) || (p.email ?? "").toLowerCase().includes(q)
+      || (qDigits.length >= 3 && p.phone.replace(/\D/g, "").includes(qDigits));
     const matchStatus = statusFilter === "todos" || p.status === statusFilter;
     const matchType = typeFilter === "todos" || p.package_id === typeFilter;
-    return matchSearch && matchStatus && matchType;
+    const pay = (p as { payment_status?: string }).payment_status;
+    const left = daysUntilCycleEnd(p.first_consultation_date, cycleDaysForFilter);
+    const matchSituation =
+      situation === "todas" ? true
+      : situation === "aniversariantes" ? !!p.birth_date && isSameMonth(parseISO(p.birth_date), now)
+      : situation === "atrasados" ? overdueIds.has(p.id)
+      : situation === "fim_ciclo" ? p.status === "ativo" && left >= 0 && left <= 10
+      : situation === "pagamento_pendente" ? pay === "pendente"
+      : situation === "pagamento_atrasado" ? pay === "atrasado"
+      : true;
+    return matchSearch && matchStatus && matchType && matchSituation;
+  }).sort((a, b) => {
+    if (sort === "nome") return a.name.localeCompare(b.name, "pt-BR");
+    if (sort === "consulta") return b.first_consultation_date.localeCompare(a.first_consultation_date);
+    if (sort === "fim_ciclo") return daysUntilCycleEnd(a.first_consultation_date, cycleDaysForFilter) - daysUntilCycleEnd(b.first_consultation_date, cycleDaysForFilter);
+    if (sort === "aniversario") {
+      const md = (d: string | null) => (d ? d.slice(5) : "99");
+      return md(a.birth_date).localeCompare(md(b.birth_date));
+    }
+    return (b.created_at ?? "").localeCompare(a.created_at ?? "");
   });
+  const visible = filtered.slice(0, limit);
 
   const filteredIds = filtered.map((p) => p.id);
   const allChecked = filteredIds.length > 0 && filteredIds.every((id) => selected.has(id));
@@ -69,7 +103,7 @@ export default function Patients() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="type-page-title">Pacientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{patients.length} pacientes cadastrados</p>
+          <p className="mt-1 text-sm text-muted-foreground">{patients.length} pacientes cadastrados{filtered.length !== patients.length ? ` · ${filtered.length} na busca` : ""}</p>
         </div>
         <Button onClick={() => navigate("/novo-paciente")} className="rounded-xl">
           <UserPlus className="mr-2 h-4 w-4" /> Novo Paciente
@@ -80,10 +114,10 @@ export default function Patients() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Buscar por nome ou telefone..." className="rounded-xl pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input placeholder="Buscar por nome, e-mail ou telefone..." className="rounded-xl pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setLimit(50); }} />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[150px] rounded-xl"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full rounded-xl sm:w-[150px]"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos Status</SelectItem>
             <SelectItem value="ativo">Ativo</SelectItem>
@@ -92,7 +126,7 @@ export default function Patients() {
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-[180px] rounded-xl"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full rounded-xl sm:w-[180px]"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos Pacotes</SelectItem>
             {packages.map((pkg) => (
@@ -100,6 +134,32 @@ export default function Patients() {
             ))}
           </SelectContent>
         </Select>
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Select value={situation} onValueChange={(v) => { setSituation(v); setLimit(50); }}>
+          <SelectTrigger className="w-full rounded-xl sm:w-[230px]" aria-label="Situação"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todas">Todas as situações</SelectItem>
+            <SelectItem value="atrasados">Com mensagem atrasada</SelectItem>
+            <SelectItem value="fim_ciclo">Perto do fim do ciclo (10 dias)</SelectItem>
+            <SelectItem value="aniversariantes">Aniversariantes do mês</SelectItem>
+            <SelectItem value="pagamento_pendente">Pagamento pendente</SelectItem>
+            <SelectItem value="pagamento_atrasado">Pagamento atrasado</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={sort} onValueChange={setSort}>
+          <SelectTrigger className="w-full rounded-xl sm:w-[230px]" aria-label="Ordenar"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="recentes">Cadastrados mais recentes</SelectItem>
+            <SelectItem value="nome">Nome (A a Z)</SelectItem>
+            <SelectItem value="consulta">Consulta mais recente</SelectItem>
+            <SelectItem value="fim_ciclo">Menos dias para o fim do ciclo</SelectItem>
+            <SelectItem value="aniversario">Data de aniversário</SelectItem>
+          </SelectContent>
+        </Select>
+        {(situation !== "todas" || statusFilter !== "todos" || typeFilter !== "todos" || search) && (
+          <Button variant="ghost" className="rounded-xl" onClick={() => { setSituation("todas"); setStatusFilter("todos"); setTypeFilter("todos"); setSearch(""); }}>Limpar filtros</Button>
+        )}
       </div>
 
       {/* Seleção para excluir vários */}
@@ -128,7 +188,7 @@ export default function Patients() {
         <p className="text-sm text-muted-foreground text-center py-12">Nenhum paciente encontrado</p>
       ) : (
         <div className="space-y-2">
-          {filtered.map((p) => {
+          {visible.map((p) => {
             const days = daysUntilEnd(p.first_consultation_date);
             return (
               <Card
@@ -147,7 +207,8 @@ export default function Patients() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-semibold">{p.name}</p>
-                        {isBirthday(p.birth_date) && <Cake className="h-3.5 w-3.5 text-accent" />}
+                        {isBirthday(p.birth_date) && <Cake className="h-3.5 w-3.5 text-accent" aria-label="Aniversariante do mês" />}
+                        {overdueIds.has(p.id) && <Badge variant="destructive" className="rounded-full text-[10px]">Mensagem atrasada</Badge>}
                       </div>
                       <p className="text-xs text-muted-foreground">{p.phone} · {format(parseISO(p.first_consultation_date), "dd/MM/yyyy")}</p>
                     </div>
@@ -161,7 +222,7 @@ export default function Patients() {
                     </Badge>
                     {p.status === "ativo" && days >= 0 && (
                       <span className={`text-xs font-medium ${days <= 10 ? "text-accent" : "text-muted-foreground"}`}>
-                        {days}d
+                        <span title="Dias para o fim do ciclo">{days}d</span>
                       </span>
                     )}
                     <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive" aria-label={`Excluir ${p.name}`}
@@ -173,6 +234,11 @@ export default function Patients() {
               </Card>
             );
           })}
+          {filtered.length > visible.length && (
+            <Button variant="outline" className="w-full rounded-xl" onClick={() => setLimit((l) => l + 50)}>
+              Mostrar mais ({filtered.length - visible.length} restantes)
+            </Button>
+          )}
         </div>
       )}
 

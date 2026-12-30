@@ -13,6 +13,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useClinicalList, useCreateClinical, useDeleteClinical } from "@/hooks/useClinical";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useQueryClient } from "@tanstack/react-query";
+import { startNewCycle } from "@/hooks/usePatients";
 
 const KIND_LABELS: Record<string, string> = { primeira: "Primeira consulta", retorno: "Retorno", online: "Online", outro: "Outro" };
 
@@ -21,17 +24,27 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
   const create = useCreateClinical("consultations");
   const remove = useDeleteClinical("consultations");
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ consulted_at: todayIso(), kind: "retorno", notes: "" });
+  const [form, setForm] = useState({ consulted_at: todayIso(), kind: "retorno", notes: "", newCycle: false });
+  const qc = useQueryClient();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.consulted_at) return toast.error("Informe a data da consulta.");
     try {
       await create.mutateAsync({ patient_id: patientId, consulted_at: form.consulted_at, kind: form.kind, notes: form.notes || null });
-      toast.success("Consulta registrada");
+      if (form.newCycle) {
+        try {
+          const n = await startNewCycle(patientId, form.consulted_at);
+          ["patients", "follow-up-steps", "today-tasks", "follow-up-all"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+          toast.success(`Consulta registrada e novo ciclo iniciado (${n} etapas)`);
+        } catch {
+          toast.error("A consulta foi registrada, mas não foi possível iniciar o novo ciclo. Tente de novo pela edição do paciente.");
+        }
+      } else toast.success("Consulta registrada");
       setOpen(false);
-      setForm({ consulted_at: todayIso(), kind: "retorno", notes: "" });
+      setForm({ consulted_at: todayIso(), kind: "retorno", notes: "", newCycle: false });
     } catch {
-      toast.error("Não foi possível registrar");
+      toast.error("Não foi possível registrar a consulta. Tente de novo.");
     }
   };
 
@@ -58,6 +71,15 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
                   </div>
                 </div>
                 <div className="space-y-1"><Label>Anotações</Label><Textarea className="min-h-32 rounded-xl" value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
+                {form.kind !== "outro" && (
+                  <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-muted/50 p-3 text-sm">
+                    <Checkbox className="mt-0.5" checked={form.newCycle} onCheckedChange={(v) => setForm((f) => ({ ...f, newCycle: v === true }))} />
+                    <span>
+                      <span className="font-medium">Iniciar novo ciclo de acompanhamento a partir desta data</span>
+                      <span className="block text-xs text-muted-foreground">As mensagens pendentes do ciclo anterior são substituídas pelas novas etapas. As já enviadas continuam no histórico.</span>
+                    </span>
+                  </label>
+                )}
                 <Button type="submit" className="rounded-xl" disabled={create.isPending}>Salvar</Button>
               </form>
             </DialogContent>

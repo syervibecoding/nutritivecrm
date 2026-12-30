@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,28 @@ export default function Foods() {
   const [newMeasure, setNewMeasure] = useState<{ name: string; grams?: number }>({ name: "" });
 
   const categories = useMemo(() => [...new Set(foods.filter((f) => source === "todas" || f.source === source).map((f) => f.category))].sort((a, b) => a.localeCompare(b, "pt-BR")), [foods, source]);
+  const [sort, setSort] = useState("relevancia");
+  // Espera a pessoa parar de digitar antes de filtrar milhares de alimentos
+  const [debounced, setDebounced] = useState("");
+  useEffect(() => { const t = setTimeout(() => setDebounced(term), 200); return () => clearTimeout(t); }, [term]);
+  const normNames = useMemo(() => new Map(foods.map((f) => [f.key, normalizeText(f.name)])), [foods]);
   const list = useMemo(() => {
-    const q = normalizeText(term);
+    const q = normalizeText(debounced);
     const words = q ? q.split(" ") : [];
-    return foods.filter((f) => (source === "todas" || f.source === source) && (category === "todas" || f.category === category) && words.every((w) => normalizeText(f.name).includes(w)));
-  }, [foods, term, category, source]);
+    const filtered = foods.filter((f) => (source === "todas" || f.source === source) && (category === "todas" || f.category === category)
+      && words.every((w) => (normNames.get(f.key) ?? "").includes(w)));
+    const by = (k: "kcal" | "ptn" | "cho" | "lip" | "fib", dir: 1 | -1) => (a: Food, b: Food) => dir * ((a.nutrients[k] ?? -1) - (b.nutrients[k] ?? -1));
+    if (sort === "nome") return filtered.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    if (sort === "kcal_menor") return filtered.sort(by("kcal", 1));
+    if (sort === "kcal_maior") return filtered.sort(by("kcal", -1));
+    if (sort === "ptn") return filtered.sort(by("ptn", -1));
+    if (sort === "cho") return filtered.sort(by("cho", -1));
+    if (sort === "lip") return filtered.sort(by("lip", -1));
+    if (sort === "fib") return filtered.sort(by("fib", -1));
+    // Relevância: nomes que começam com o termo primeiro
+    if (q) return filtered.sort((a, b) => Number(!(normNames.get(a.key) ?? "").startsWith(q)) - Number(!(normNames.get(b.key) ?? "").startsWith(q)));
+    return filtered;
+  }, [foods, normNames, debounced, category, source, sort]);
 
   const selectedMeasures = selected ? measures.filter((m) => m.food_key === selected.key) : [];
 
@@ -69,6 +86,19 @@ export default function Foods() {
               <SelectContent>
                 <SelectItem value="todas">Todas as categorias</SelectItem>
                 {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={sort} onValueChange={setSort}>
+              <SelectTrigger className="w-full rounded-xl sm:w-56" aria-label="Ordenar"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="relevancia">Mais relevantes</SelectItem>
+                <SelectItem value="nome">Nome (A a Z)</SelectItem>
+                <SelectItem value="kcal_menor">Menos calorias</SelectItem>
+                <SelectItem value="kcal_maior">Mais calorias</SelectItem>
+                <SelectItem value="ptn">Mais proteína</SelectItem>
+                <SelectItem value="cho">Mais carboidrato</SelectItem>
+                <SelectItem value="lip">Mais lipídio</SelectItem>
+                <SelectItem value="fib">Mais fibra</SelectItem>
               </SelectContent>
             </Select>
           </div>

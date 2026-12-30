@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useFollowUpAll, useMessageTemplates, useMarkStepSent, useUnmarkStepSent } from "@/hooks/usePatients";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
-import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
-import { format, isSameDay, parseISO } from "date-fns";
+import { buildWhatsAppUrl, fillTemplate, stepLabel } from "@/lib/follow-up";
+import { addDays, format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MessageCircle, Check, Undo2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -25,24 +25,40 @@ export default function Agenda() {
   };
   const navigate = useNavigate();
 
-  const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
+  const labelOf = (name: string) => stepLabel(name, followUpConfigs);
 
-  const daysWithTasks = useMemo(() => {
-    const days: Date[] = [];
+  const today = todayIso();
+  const [view, setView] = useState<"dia" | "atrasados" | "semana">("dia");
+
+  // Dias no calendário: vermelho = pendência vencida; destaque = pendente; apagado = tudo enviado
+  const { overdueDays, pendingDays, doneDays } = useMemo(() => {
+    const byDay = new Map<string, { pending: boolean }>();
     allSteps.forEach((step: any) => {
-      const d = new Date(step.due_date + "T12:00:00");
-      if (!days.some((existing) => isSameDay(existing, d))) days.push(d);
+      const cur = byDay.get(step.due_date) ?? { pending: false };
+      if (step.status !== "enviado") cur.pending = true;
+      byDay.set(step.due_date, cur);
     });
-    return days;
-  }, [allSteps]);
+    const overdue: Date[] = [], pending: Date[] = [], done: Date[] = [];
+    byDay.forEach((v, iso) => {
+      const d = parseISO(iso);
+      if (!v.pending) done.push(d);
+      else if (iso < today) overdue.push(d);
+      else pending.push(d);
+    });
+    return { overdueDays: overdue, pendingDays: pending, doneDays: done };
+  }, [allSteps, today]);
 
   const tasksForDay = useMemo(() => {
+    if (view === "atrasados") return allSteps.filter((step: any) => step.status !== "enviado" && step.due_date < today);
+    if (view === "semana") {
+      const end = format(addDays(parseISO(today), 6), "yyyy-MM-dd");
+      return allSteps.filter((step: any) => step.due_date >= today && step.due_date <= end);
+    }
     if (!selectedDate) return [];
     const dateStr = format(selectedDate, "yyyy-MM-dd");
     return allSteps.filter((step: any) => step.due_date === dateStr);
-  }, [allSteps, selectedDate]);
-
-  const today = todayIso();
+  }, [allSteps, selectedDate, view, today]);
+  const overdueCount = useMemo(() => allSteps.filter((s: any) => s.status !== "enviado" && s.due_date < today).length, [allSteps, today]);
 
   const getStatusVariant = (step: any) => {
     if (step.status === "enviado") return "default" as const;
@@ -84,24 +100,40 @@ export default function Agenda() {
             <Calendar
               mode="single"
               selected={selectedDate}
-              onSelect={(date) => date && setSelectedDate(date)}
+              onSelect={(date) => { if (date) { setSelectedDate(date); setView("dia"); } }}
               locale={ptBR}
-              modifiers={{ hasTasks: daysWithTasks }}
-              modifiersClassNames={{ hasTasks: "bg-primary/20 font-bold text-primary" }}
+              modifiers={{ overdue: overdueDays, pending: pendingDays, done: doneDays }}
+              modifiersClassNames={{
+                overdue: "bg-destructive/15 font-bold text-destructive",
+                pending: "bg-primary/20 font-bold text-primary",
+                done: "text-muted-foreground line-through decoration-primary/40",
+              }}
             />
+            <div className="mt-2 flex flex-wrap gap-3 px-1 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded bg-destructive/40" /> Atrasado</span>
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded bg-primary/40" /> Pendente</span>
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded bg-muted-foreground/30" /> Tudo enviado</span>
+            </div>
           </CardContent>
         </Card>
 
         <Card className="card-soft interactive-card">
           <CardContent className="p-4 sm:p-6">
-            <div className="mb-4">
-              <h2 className="type-section-title">
-                {selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Selecione um dia"}
-              </h2>
-              <p className="text-xs text-muted-foreground">{tasksForDay.length} acompanhamento{tasksForDay.length !== 1 ? "s" : ""}</p>
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="type-section-title">
+                  {view === "atrasados" ? "Mensagens atrasadas" : view === "semana" ? "Próximos 7 dias" : selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Selecione um dia"}
+                </h2>
+                <p className="text-xs text-muted-foreground">{tasksForDay.length} acompanhamento{tasksForDay.length !== 1 ? "s" : ""}</p>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <Button size="sm" variant={view === "dia" ? "default" : "outline"} className="rounded-xl" onClick={() => setView("dia")}>Dia</Button>
+                <Button size="sm" variant={view === "semana" ? "default" : "outline"} className="rounded-xl" onClick={() => setView("semana")}>Próximos 7 dias</Button>
+                <Button size="sm" variant={view === "atrasados" ? "destructive" : "outline"} className="rounded-xl" onClick={() => setView("atrasados")}>Atrasados{overdueCount ? ` (${overdueCount})` : ""}</Button>
+              </div>
             </div>
             {tasksForDay.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhum acompanhamento neste dia.</p>
+              <p className="text-sm text-muted-foreground">{view === "atrasados" ? "Nenhuma mensagem atrasada. Tudo em dia!" : view === "semana" ? "Nenhum acompanhamento nos próximos 7 dias." : "Nenhum acompanhamento neste dia."}</p>
             ) : (
               <div className="space-y-2">
                 {tasksForDay.map((step: any) => (
@@ -109,7 +141,7 @@ export default function Agenda() {
                     <div className="flex-1 cursor-pointer" onClick={() => navigate(`/pacientes/${step.patient_id}`)}>
                       <p className="text-sm font-medium">{step.patients?.name ?? "Paciente"}</p>
                       <p className="text-xs text-muted-foreground">
-                        {stepLabel(step.step_name)}
+                        {view !== "dia" && `${format(parseISO(step.due_date), "dd/MM")} · `}{labelOf(step.step_name)}
                         {step.sent_at && ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
                       </p>
                     </div>

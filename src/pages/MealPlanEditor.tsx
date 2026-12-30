@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { PlanPrint } from "@/components/mealplan/PlanPrint";
+import { useProfessionalProfile } from "@/hooks/useDocuments";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Plus, Printer, Save, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowLeftRight, ArrowUp, Plus, Printer, Save, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -48,6 +50,7 @@ export default function MealPlanEditor() {
   const createMeasure = useCreateFoodMeasure();
   const { data: mealTemplates = [] } = useMealTemplates("meal");
   const saveTemplate = useSaveMealTemplate();
+  const { data: profile } = useProfessionalProfile();
   const asTemplate = async (kind: "plan" | "meal", payload: unknown, suggested: string) => {
     const tname = prompt(kind === "plan" ? "Nome do modelo de plano" : "Nome da refeição salva", suggested);
     if (!tname?.trim()) return;
@@ -105,6 +108,19 @@ export default function MealPlanEditor() {
   const changeItem = (mealId: string, itemId: string, patch: Partial<PlanItem>) =>
     change((ms) => ms.map((m) => (m.id === mealId ? { ...m, items: m.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) } : m)));
 
+  // Substituições: alimento equivalente em energia ao principal (fica fora dos totais)
+  const [subFor, setSubFor] = useState<{ mealId: string; itemId: string } | null>(null);
+  const addSubstitute = (mealId: string, it: PlanItem, f: Food) => {
+    const kcalMain = itemNutrients(it).kcal ?? 0;
+    const kcal100 = f.nutrients.kcal ?? 0;
+    const grams = kcalMain > 0 && kcal100 > 0 ? Math.max(5, Math.round((kcalMain / kcal100) * 100 / 5) * 5) : Math.round(itemGrams(it));
+    const sub = { id: newId(), foodKey: f.key, name: f.name, unit: f.unit, measureName: f.unit, measureGrams: 1, quantity: grams, per100: f.nutrients };
+    changeItem(mealId, it.id, { substitutes: [...(it.substitutes ?? []), sub] });
+    setSubFor(null);
+  };
+  const changeSubstitute = (mealId: string, it: PlanItem, subId: string, patch: Partial<PlanItem> | null) =>
+    changeItem(mealId, it.id, { substitutes: (it.substitutes ?? []).flatMap((x) => (x.id !== subId ? [x] : patch ? [{ ...x, ...patch }] : [])) });
+
   const addFood = (mealId: string, f: Food) => {
     const saved = measures.find((m) => m.food_key === f.key);
     const mine = saved ? { name: saved.name, grams: Number(saved.grams) } : f.measures?.[0];
@@ -160,10 +176,13 @@ export default function MealPlanEditor() {
   const pctSum = (targets.proteinPct ?? 0) + (targets.carbPct ?? 0) + (targets.fatPct ?? 0);
 
   return (
-    <div className="space-y-6 page-enter">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Button variant="ghost" className="gap-2 rounded-xl" onClick={() => {
-          if (dirty && !confirm("Há alterações não salvas. Sair mesmo assim?")) return;
+    <>
+    <PlanPrint name={name} date={date} patientName={patient?.name} professional={profile} meals={meals} guidance={guidance}
+      qualitative={!!qualitative} totals={totals} targetKcal={targets.kcal} citation={!qualitative ? planCitation : undefined} />
+    <div className="space-y-6 page-enter print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="ghost" className="gap-2 rounded-xl" onClick={async () => {
+          if (dirty) await save();
           navigate(`/pacientes/${patientId}?aba=plano`);
         }}><ArrowLeft className="h-4 w-4" /> Voltar</Button>
         <div className="flex flex-wrap gap-2">
@@ -224,9 +243,10 @@ export default function MealPlanEditor() {
                                   ...(foods.find((x) => x.key === it.foodKey)?.measures ?? []).map((m) => ({ id: `builtin-${m.name}`, name: m.name, grams: m.grams })),
                                 ];
                                 return (
-                                  <tr key={it.id} className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 p-2 md:table-row md:rounded-none md:border-0 md:border-t md:border-border/40 md:p-0 md:align-middle print:table-row">
+                                  <Fragment key={it.id}>
+                                  <tr className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 p-2 md:table-row md:rounded-none md:border-0 md:border-t md:border-border/40 md:p-0 md:align-middle print:table-row">
                                     <td className="order-1 w-[calc(100%-2.75rem)] font-medium md:w-auto md:py-1.5 md:pr-2 md:font-normal">{it.name}</td>
-                                    <td className="order-3 w-20 md:pr-2"><NumberField label="" value={it.quantity} onChange={(v) => changeItem(meal.id, it.id, { quantity: v ?? 0 })} /></td>
+                                    <td className="order-3 w-20 md:pr-2"><NumberField label="" value={it.quantity} onChange={(v) => changeItem(meal.id, it.id, { quantity: Math.max(0, v ?? 0) })} /></td>
                                     <td className="order-4 flex-1 basis-[calc(100%-6rem)] md:w-44 md:basis-auto md:pr-2">
                                       <Select value={it.measureName} onValueChange={(v) => {
                                         if (v === NEW_MEASURE) { setMeasureFor({ mealId: meal.id, item: it }); setMeasureDraft({ name: "" }); return; }
@@ -247,11 +267,42 @@ export default function MealPlanEditor() {
                                     <td className="order-5 md:px-1 md:text-center"><MacroChip kind="kcal">{n0(nut.kcal)} kcal</MacroChip></td>
                                     <td className="order-5 md:px-1 md:text-center"><MacroChip kind="ptn"><span className="md:hidden">P </span>{n1(nut.ptn)} g</MacroChip></td>
                                     <td className="order-5 md:px-1 md:text-center"><MacroChip kind="cho"><span className="md:hidden">C </span>{n1(nut.cho)} g</MacroChip></td>
-                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="lip"><span className="md:hidden">G </span>{n1(nut.lip)} g</MacroChip></td>
-                                    <td className="order-2 text-right print:hidden">
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="lip"><span className="md:hidden">L </span>{n1(nut.lip)} g</MacroChip></td>
+                                    <td className="order-2 whitespace-nowrap text-right print:hidden">
+                                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Adicionar substituição" title="Adicionar substituição" onClick={() => setSubFor(subFor?.itemId === it.id ? null : { mealId: meal.id, itemId: it.id })}><ArrowLeftRight className="h-4 w-4" /></Button>
                                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Remover alimento" onClick={() => change((ms) => ms.map((m) => (m.id === meal.id ? { ...m, items: m.items.filter((i) => i.id !== it.id) } : m)))}><Trash2 className="h-4 w-4" /></Button>
                                     </td>
                                   </tr>
+                                  {((it.substitutes ?? []).length > 0 || subFor?.itemId === it.id) && (
+                                    <tr className="block md:table-row">
+                                      <td colSpan={9} className="block pb-2 pl-0 md:table-cell md:pl-4">
+                                        <div className="space-y-1 rounded-xl bg-muted/40 p-2">
+                                          {(it.substitutes ?? []).map((sb) => {
+                                            const sn = itemNutrients(sb);
+                                            return (
+                                              <div key={sb.id} className="flex flex-wrap items-center gap-2 text-xs">
+                                                <span className="text-muted-foreground">ou</span>
+                                                <span className="min-w-0 flex-1 font-medium">{sb.name}</span>
+                                                <div className="w-24"><NumberField label="" unit={sb.unit} value={sb.quantity} onChange={(v) => changeSubstitute(meal.id, it, sb.id, { quantity: Math.max(0, v ?? 0) })} /></div>
+                                                <MacroChip kind="kcal">{n0(sn.kcal)} kcal</MacroChip>
+                                                <MacroChip kind="ptn">P {n1(sn.ptn)}</MacroChip>
+                                                <MacroChip kind="cho">C {n1(sn.cho)}</MacroChip>
+                                                <MacroChip kind="lip">L {n1(sn.lip)}</MacroChip>
+                                                <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Remover substituição ${sb.name}`} onClick={() => changeSubstitute(meal.id, it, sb.id, null)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                                              </div>
+                                            );
+                                          })}
+                                          {subFor?.itemId === it.id && (
+                                            <div>
+                                              <p className="mb-1 text-[11px] text-muted-foreground">Escolha o substituto: a quantidade é calculada para ter a mesma energia de {it.name}. Substituições não entram no total.</p>
+                                              <FoodSearch foods={foods} onSelect={(f) => addSubstitute(meal.id, it, f)} />
+                                            </div>
+                                          )}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                                  </Fragment>
                                 );
                               })}
                             </tbody>
@@ -275,7 +326,7 @@ export default function MealPlanEditor() {
               const t = mealTemplates.find((x) => x.id === id);
               if (!t) return;
               const m = t.payload as unknown as Meal;
-              change((ms) => [...ms, { ...m, id: newId(), items: (m.items ?? []).map((i) => ({ ...i, id: newId() })) }]);
+              change((ms) => [...ms, { ...m, id: newId(), items: (m.items ?? []).map((i) => ({ ...i, id: newId(), substitutes: i.substitutes?.map((x) => ({ ...x, id: newId() })) })) }]);
             }}>
               <SelectTrigger className="mt-2 inline-flex h-10 w-full rounded-xl sm:ml-2 sm:mt-0 sm:w-64 print:hidden"><SelectValue placeholder="Inserir refeição salva" /></SelectTrigger>
               <SelectContent>{mealTemplates.filter((t) => (t.method ?? "alimentos") === record.method).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
@@ -414,5 +465,6 @@ export default function MealPlanEditor() {
         </DialogContent>
       </Dialog>
     </div>
+    </>
   );
 }

@@ -8,6 +8,7 @@ vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("rea
 vi.mock("@/hooks/usePackages", () => ({ usePackages: () => ({ data: [] }) }));
 vi.mock("@/hooks/useFollowUpConfig", () => ({ useFollowUpConfigs: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePatients", () => ({
+  useTodayTasks: () => ({ data: [] }),
   usePatients: () => ({ isLoading: false, data: [
     { id: "a", name: "Ana", phone: "1", status: "ativo", package_id: null, first_consultation_date: "2026-12-01", birth_date: null },
     { id: "b", name: "Bruno", phone: "2", status: "ativo", package_id: null, first_consultation_date: "2026-12-01", birth_date: null },

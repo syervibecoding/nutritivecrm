@@ -145,6 +145,23 @@ export async function shiftPendingSteps(patientId: string, oldDate: string, newD
   return steps?.length ?? 0;
 }
 
+/**
+ * Novo ciclo a partir de um retorno: as mensagens ainda pendentes do ciclo anterior saem,
+ * as etapas configuradas são geradas a partir da nova data, e ela passa a ser o início do ciclo
+ * (usada no fim do ciclo e em {data_consulta}). As já enviadas ficam no histórico.
+ */
+export async function startNewCycle(patientId: string, startDate: string) {
+  const configs = await fetchFollowUpConfigs();
+  const steps = generateFollowUpSteps(startDate, configs.map((c) => ({ step_name: c.step_name, label: c.label, days_after: c.days_after, step_order: c.step_order })));
+  const { error: delError } = await supabase.from("follow_up_steps").delete().eq("patient_id", patientId).eq("status", "pendente");
+  if (delError) throw delError;
+  const { error: insError } = await supabase.from("follow_up_steps").insert(steps.map((st) => ({ ...st, patient_id: patientId })));
+  if (insError) throw insError;
+  const { error: upError } = await supabase.from("patients").update({ first_consultation_date: startDate, status: "ativo" }).eq("id", patientId);
+  if (upError) throw upError;
+  return steps.length;
+}
+
 /** Apaga pacientes. Os registros clínicos saem em cascata no banco; as fotos do diário ficam no storage e são removidas aqui. */
 async function deletePatients(ids: string[]) {
   if (ids.length === 0) return;
