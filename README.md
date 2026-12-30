@@ -1,73 +1,42 @@
-# Welcome to your Lovable project
+# Nutri Connect
 
-## Project info
+Eu quero fazer uma plataforma para acompanhamento de pacientes para Nutricionistas.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Visão minha estagiaria do nutri:
+tenho uma planilha que acompanho diariamente os pacientes (ele n tem total visibilidade de quantos pacientes tem ativos)
 
-## How can I edit this code?
+o que faço? 
 
-There are several ways of editing your application.
+essa planilha eu envio mensagem pós consulta para o paciente -> 7 dias deepois -> 15 dias depois -> 30 dias depois + ebook -> 45 dias -> 60 dias depois (acompanhamento da primeira consulta). Após o fim desse ciclo, temos dois cenários:
+1. Paciente comprou o pacote e continua (marcar a próxima consulta) (n envia a mensagem falando do fim e manda a data, ou se quer marcar a próxima)
+2. Só pagou uma consulta -> envia mensagem falando do fim do acompanhamento -> se ele marcou tu envia a data da consulta e horário e se nao envia mensagem perguntando se ele quer marcar a próxima consulta.
 
-**Use Lovable**
+eu quero tirar essa planilha do meu dia a dia, quero que a partir do momento que adicionar o paciente ele já calcule cada etapa. 
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
 
-Changes made via Lovable will be committed automatically to this repo.
+visão do nutricionista:
+1. Visibilidade em dashboard dos alunos ativos e pacotes
+2. CRM -> Aniversário, recompra de consulta e etc
 
-**Use your preferred IDE**
+This project was built with [Lovable](https://lovable.dev).
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+**Live app**: https://nutritivecrm.lovable.app
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Build with Lovable
 
-Follow these steps:
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4da5f46f-e093-4c4c-a5c5-dec32f11982f).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
