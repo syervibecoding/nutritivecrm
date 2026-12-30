@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useClinicalList, useCreateClinical, useDeleteClinical, useDuplicateClinical } from "@/hooks/useClinical";
+import { useClinicalList, useCreateClinical, useDeleteClinical, useDuplicateClinical, useUpdateClinical } from "@/hooks/useClinical";
+import { Switch } from "@/components/ui/switch";
 import { DEFAULT_MEALS, dayTotals, newId, type Meal } from "@/lib/nutrition/mealPlan";
 import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ export function MealPlanTab({ patientId }: { patientId: string }) {
   const create = useCreateClinical("meal_plans");
   const duplicate = useDuplicateClinical("meal_plans");
   const remove = useDeleteClinical("meal_plans");
+  const update = useUpdateClinical("meal_plans");
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [method, setMethod] = useState<keyof typeof METHODS>("alimentos");
@@ -81,7 +83,14 @@ export function MealPlanTab({ patientId }: { patientId: string }) {
                     <p className="flex items-center gap-2 text-sm font-medium">{p.name}<Badge variant="secondary" className="rounded-full text-[10px]">{METHODS[p.method as keyof typeof METHODS]?.label ?? p.method}</Badge></p>
                     <p className="text-xs text-muted-foreground">{format(parseISO(p.planned_at), "dd/MM/yyyy")}{kcal ? ` · ${Math.round(kcal).toLocaleString("pt-BR")} kcal/dia` : ""}</p>
                   </button>
-                  <div>
+                  <div className="flex items-center">
+                    <label className="mr-2 flex items-center gap-2 text-xs text-muted-foreground" title="Disponível para o paciente no portal">
+                      <Switch checked={p.released_to_patient} onCheckedChange={async (v) => {
+                        await update.mutateAsync({ id: p.id, released_to_patient: v });
+                        toast.success(v ? "Plano disponível no portal do paciente" : "Plano retirado do portal");
+                      }} />
+                      <span className="hidden sm:inline">Paciente</span>
+                    </label>
                     <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => navigate(`/pacientes/${patientId}/plano/${p.id}`)}><Pencil className="h-4 w-4" /></Button>
                     <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => { await duplicate.mutateAsync(p); toast.success("Plano duplicado"); }}><Copy className="h-4 w-4" /></Button>
                     <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir este plano?")) await remove.mutateAsync(p.id); }}><Trash2 className="h-4 w-4" /></Button>

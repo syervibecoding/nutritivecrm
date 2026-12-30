@@ -30,6 +30,8 @@ import DocumentEditor from "./pages/DocumentEditor";
 import Consultorio from "./pages/Consultorio";
 import QuestionnaireEditor from "./pages/QuestionnaireEditor";
 import PregnancyEditor from "./pages/PregnancyEditor";
+import PatientPortal from "./pages/PatientPortal";
+import FoodDiary from "./pages/FoodDiary";
 import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
@@ -54,6 +56,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/entrar" element={<ProtectedRoute><EntryRedirect /></ProtectedRoute>} />
             <Route path="/reservar/:token" element={<ReservationPublic />} />
+            <Route path="/p/:token" element={<PatientPortal />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -71,6 +74,7 @@ const App = () => (
               <Route path="/pacientes/:id/calculo/:calculationId" element={<EnergyEditor />} />
               <Route path="/pacientes/:id/plano/:planId" element={<MealPlanEditor />} />
               <Route path="/alimentos" element={<Foods />} />
+              <Route path="/diario" element={<FoodDiary />} />
               <Route path="/pacientes/:id/documento/:docId" element={<DocumentEditor />} />
               <Route path="/consultorio" element={<Consultorio />} />
               <Route path="/pacientes/:id/questionario/:responseId" element={<QuestionnaireEditor />} />

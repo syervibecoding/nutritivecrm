@@ -11,6 +11,7 @@ import { LabResultsTab } from "@/components/patient/LabResultsTab";
 import { DocumentsSection } from "@/components/documents/DocumentsSection";
 import { QuestionnairesTab } from "@/components/patient/QuestionnairesTab";
 import { PregnancyTab } from "@/components/patient/PregnancyTab";
+import { PortalTab } from "@/components/patient/PortalTab";
 import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -264,6 +265,7 @@ export default function PatientDetail() {
           <TabsTrigger value="metas" className="rounded-lg">Metas</TabsTrigger>
           <TabsTrigger value="prescricoes" className="rounded-lg">Orientações e fórmulas</TabsTrigger>
           <TabsTrigger value="documentos" className="rounded-lg">Atestados e recibos</TabsTrigger>
+          <TabsTrigger value="portal" className="rounded-lg">Portal e diário</TabsTrigger>
         </TabsList>
 
         <TabsContent value="perfil"><ClinicalProfileTab patient={patient} /></TabsContent>
@@ -284,6 +286,7 @@ export default function PatientDetail() {
           <DocumentsSection patientId={patient.id} kinds={["orientacao"]} title="Orientações nutricionais" />
           <DocumentsSection patientId={patient.id} kinds={["manipulado"]} title="Fórmulas manipuladas" />
         </TabsContent>
+        <TabsContent value="portal"><PortalTab patientId={patient.id} patientName={patient.name} phone={patient.phone} /></TabsContent>
         <TabsContent value="documentos"><DocumentsSection patientId={patient.id} kinds={["atestado", "recibo"]} title="Atestados, declarações e recibos" /></TabsContent>
 
         <TabsContent value="acompanhamento">

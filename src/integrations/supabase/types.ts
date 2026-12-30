@@ -417,6 +417,132 @@ export type Database = {
         Relationships: [
         ]
       }
+      diary_messages: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          entry_id: string
+          author: string
+          body: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          entry_id: string
+          author: string
+          body: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          entry_id?: string
+          author?: string
+          body?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diary_messages_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "food_diary_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_diary_entries: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          eaten_at: string
+          meal: string
+          comment: string | null
+          photo_path: string | null
+          reaction: string | null
+          reacted_at: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          eaten_at?: string
+          meal: string
+          comment?: string | null
+          photo_path?: string | null
+          reaction?: string | null
+          reacted_at?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          eaten_at?: string
+          meal?: string
+          comment?: string | null
+          photo_path?: string | null
+          reaction?: string | null
+          reacted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_diary_entries_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_portals: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          access_token: string
+          is_active: boolean
+          diary_enabled: boolean
+          last_access_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          access_token?: string
+          is_active?: boolean
+          diary_enabled?: boolean
+          last_access_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          access_token?: string
+          is_active?: boolean
+          diary_enabled?: boolean
+          last_access_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_portals_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_foods: {
         Row: {
           id: string
