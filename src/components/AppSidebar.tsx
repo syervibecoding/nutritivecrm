@@ -1,4 +1,4 @@
-import { LayoutDashboard, Apple, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole } from "lucide-react";
+import { LayoutDashboard, Apple, Stethoscope, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,7 @@ const links = [
   { to: "/pacientes", label: "Pacientes", icon: Users },
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/alimentos", label: "Alimentos", icon: Apple },
+  { to: "/consultorio", label: "Meu consultório", icon: Stethoscope },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
   { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },
@@ -39,7 +40,7 @@ export function AppSidebar() {
   };
 
   return (
-    <aside className="sticky top-0 z-30 flex w-full shrink-0 flex-col md:h-screen md:overflow-y-auto md:fixed md:inset-y-0 md:left-0 md:w-64 border-r border-sidebar-border/40 bg-sidebar text-sidebar-foreground">
+    <aside className="print:hidden sticky top-0 z-30 flex w-full shrink-0 flex-col md:h-screen md:overflow-y-auto md:fixed md:inset-y-0 md:left-0 md:w-64 border-r border-sidebar-border/40 bg-sidebar text-sidebar-foreground">
       <div className="flex h-14 items-center gap-3 px-4 md:h-20 md:px-7">
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sidebar-primary/15 ring-1 ring-sidebar-primary/20">
           <Leaf className="h-[18px] w-[18px] text-sidebar-primary" />

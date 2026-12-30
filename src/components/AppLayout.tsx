@@ -9,7 +9,7 @@ function ImpersonationBanner() {
   if (!impersonatedUserId) return null;
 
   return (
-    <div className="bg-primary/10 border-b border-primary/20 px-6 py-2 flex items-center justify-between">
+    <div className="print:hidden bg-primary/10 border-b border-primary/20 px-6 py-2 flex items-center justify-between">
       <p className="text-sm font-medium text-primary">
         Visualizando como: <strong>{impersonatedName || "Nutricionista"}</strong>
       </p>
@@ -24,7 +24,7 @@ function AppLayoutInner() {
   return (
     <div className="flex min-h-screen flex-col bg-background md:flex-row">
       <AppSidebar />
-      <main className="min-w-0 flex-1 overflow-y-auto md:ml-64">
+      <main className="min-w-0 flex-1 overflow-y-auto md:ml-64 print:ml-0 print:overflow-visible">
         <ImpersonationBanner />
         <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-8">
           <Outlet />

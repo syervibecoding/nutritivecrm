@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 export function ClinicalProfileTab({ patient }: { patient: Tables<"patients"> }) {
   const update = useUpdatePatient();
-  const [form, setForm] = useState({ sex: "", height_cm: "", objective: "", clinical_notes: "" });
+  const [form, setForm] = useState({ sex: "", height_cm: "", objective: "", clinical_notes: "", document_number: "" });
 
   useEffect(() => {
     setForm({
@@ -20,6 +20,7 @@ export function ClinicalProfileTab({ patient }: { patient: Tables<"patients"> })
       height_cm: patient.height_cm ? String(patient.height_cm) : "",
       objective: patient.objective ?? "",
       clinical_notes: patient.clinical_notes ?? "",
+      document_number: patient.document_number ?? "",
     });
   }, [patient]);
 
@@ -33,6 +34,7 @@ export function ClinicalProfileTab({ patient }: { patient: Tables<"patients"> })
         height_cm: form.height_cm ? Number(form.height_cm.replace(",", ".")) : null,
         objective: form.objective || null,
         clinical_notes: form.clinical_notes || null,
+        document_number: form.document_number.trim() || null,
       } as Parameters<typeof update.mutateAsync>[0]);
       toast.success("Perfil clínico salvo");
     } catch {
@@ -68,6 +70,10 @@ export function ClinicalProfileTab({ patient }: { patient: Tables<"patients"> })
           <div className="space-y-1">
             <Label>Objetivo</Label>
             <Input className="rounded-xl" placeholder="Ex.: emagrecimento, hipertrofia" value={form.objective} onChange={(e) => setForm((f) => ({ ...f, objective: e.target.value }))} />
+          </div>
+          <div className="space-y-1">
+            <Label>CPF</Label>
+            <Input className="rounded-xl" placeholder="Usado em recibos e declarações" value={form.document_number} onChange={(e) => setForm((f) => ({ ...f, document_number: e.target.value }))} />
           </div>
         </div>
         <div className="space-y-1">

@@ -14,6 +14,216 @@ export type Database = {
   }
   public: {
     Tables: {
+      clinical_documents: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          kind: string
+          title: string
+          content: string
+          data: Json
+          document_date: string
+          released_to_patient: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          kind: string
+          title: string
+          content?: string
+          data?: Json
+          document_date?: string
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          kind?: string
+          title?: string
+          content?: string
+          data?: Json
+          document_date?: string
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_documents_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_templates: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          kind: string
+          name: string
+          content: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          kind: string
+          name: string
+          content?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          kind?: string
+          name?: string
+          content?: string
+          updated_at?: string
+        }
+        Relationships: [
+        ]
+      }
+      goal_checkins: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          goal_id: string
+          checkin_date: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          goal_id: string
+          checkin_date: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          goal_id?: string
+          checkin_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_checkins_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "patient_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_results: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          collected_at: string
+          laboratory: string | null
+          results: Json
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          collected_at?: string
+          laboratory?: string | null
+          results?: Json
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          collected_at?: string
+          laboratory?: string | null
+          results?: Json
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_results_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_goals: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          patient_id: string
+          name: string
+          description: string | null
+          start_date: string
+          end_date: string
+          frequency: number
+          weekdays: number[]
+          released_to_patient: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          patient_id: string
+          name: string
+          description?: string | null
+          start_date?: string
+          end_date: string
+          frequency?: number
+          weekdays?: number[]
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          patient_id?: string
+          name?: string
+          description?: string | null
+          start_date?: string
+          end_date?: string
+          frequency?: number
+          weekdays?: number[]
+          released_to_patient?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_goals_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_foods: {
         Row: {
           id: string
@@ -432,6 +642,7 @@ export type Database = {
       }
       patients: {
         Row: {
+          document_number: string | null
           birth_date: string | null
           clinical_notes: string | null
           height_cm: number | null
@@ -454,6 +665,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          document_number?: string | null
           birth_date?: string | null
           clinical_notes?: string | null
           height_cm?: number | null
@@ -475,6 +687,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          document_number?: string | null
           birth_date?: string | null
           clinical_notes?: string | null
           height_cm?: number | null
@@ -507,6 +720,10 @@ export type Database = {
       }
       profiles: {
         Row: {
+          clinic_phone: string | null
+          clinic_address: string | null
+          professional_document: string | null
+          professional_council: string | null
           avatar_url: string | null
           created_at: string
           email: string | null
@@ -518,6 +735,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          clinic_phone?: string | null
+          clinic_address?: string | null
+          professional_document?: string | null
+          professional_council?: string | null
           avatar_url?: string | null
           created_at?: string
           email?: string | null
@@ -528,6 +749,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          clinic_phone?: string | null
+          clinic_address?: string | null
+          professional_document?: string | null
+          professional_council?: string | null
           avatar_url?: string | null
           created_at?: string
           email?: string | null

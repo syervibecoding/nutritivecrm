@@ -6,6 +6,9 @@ import { ConsultationsTab } from "@/components/patient/ConsultationsTab";
 import { AnthropometryTab } from "@/components/patient/AnthropometryTab";
 import { EnergyTab } from "@/components/patient/EnergyTab";
 import { MealPlanTab } from "@/components/patient/MealPlanTab";
+import { GoalsTab } from "@/components/patient/GoalsTab";
+import { LabResultsTab } from "@/components/patient/LabResultsTab";
+import { DocumentsSection } from "@/components/documents/DocumentsSection";
 import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -251,6 +254,12 @@ export default function PatientDetail() {
           <TabsTrigger value="antropometria" className="rounded-lg">Antropometria</TabsTrigger>
           <TabsTrigger value="calculo" className="rounded-lg">Cálculo energético</TabsTrigger>
           <TabsTrigger value="plano" className="rounded-lg">Plano alimentar</TabsTrigger>
+          <TabsTrigger value="anamnese" className="rounded-lg">Anamnese</TabsTrigger>
+          <TabsTrigger value="prontuario" className="rounded-lg">Prontuário</TabsTrigger>
+          <TabsTrigger value="exames" className="rounded-lg">Exames</TabsTrigger>
+          <TabsTrigger value="metas" className="rounded-lg">Metas</TabsTrigger>
+          <TabsTrigger value="prescricoes" className="rounded-lg">Orientações e fórmulas</TabsTrigger>
+          <TabsTrigger value="documentos" className="rounded-lg">Atestados e recibos</TabsTrigger>
         </TabsList>
 
         <TabsContent value="perfil"><ClinicalProfileTab patient={patient} /></TabsContent>
@@ -258,6 +267,18 @@ export default function PatientDetail() {
         <TabsContent value="antropometria"><AnthropometryTab patientId={patient.id} /></TabsContent>
         <TabsContent value="calculo"><EnergyTab patientId={patient.id} /></TabsContent>
         <TabsContent value="plano"><MealPlanTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="anamnese"><DocumentsSection patientId={patient.id} kinds={["anamnese"]} title="Anamnese" emptyText="Nenhuma anamnese ainda. Comece em branco ou com um dos modelos." /></TabsContent>
+        <TabsContent value="prontuario"><DocumentsSection patientId={patient.id} kinds={["prontuario"]} title="Prontuário" emptyText="Nenhum registro de prontuário. Os modelos seguem os itens mínimos da Resolução CFN 594/2017." /></TabsContent>
+        <TabsContent value="exames" className="space-y-6">
+          <LabResultsTab patientId={patient.id} sex={(patient.sex as "feminino" | "masculino" | null) ?? null} />
+          <DocumentsSection patientId={patient.id} kinds={["pedido_exame"]} title="Pedidos de exames" />
+        </TabsContent>
+        <TabsContent value="metas"><GoalsTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="prescricoes" className="space-y-6">
+          <DocumentsSection patientId={patient.id} kinds={["orientacao"]} title="Orientações nutricionais" />
+          <DocumentsSection patientId={patient.id} kinds={["manipulado"]} title="Fórmulas manipuladas" />
+        </TabsContent>
+        <TabsContent value="documentos"><DocumentsSection patientId={patient.id} kinds={["atestado", "recibo"]} title="Atestados, declarações e recibos" /></TabsContent>
 
         <TabsContent value="acompanhamento">
       <Card className="card-soft interactive-card">

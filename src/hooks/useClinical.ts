@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 
-type ClinicalTable = "consultations" | "anthropometric_assessments" | "energy_calculations" | "meal_plans";
+type ClinicalTable = "consultations" | "anthropometric_assessments" | "energy_calculations" | "meal_plans" | "clinical_documents" | "patient_goals" | "lab_results";
 
 // O cliente tipado não aceita nome de tabela genérico; a tipagem fica nos retornos.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -14,12 +14,18 @@ const ORDER: Record<ClinicalTable, string> = {
   anthropometric_assessments: "assessed_at",
   energy_calculations: "calculated_at",
   meal_plans: "planned_at",
+  clinical_documents: "document_date",
+  patient_goals: "start_date",
+  lab_results: "collected_at",
 };
 
 export type Consultation = Tables<"consultations">;
 export type AnthropometricAssessment = Tables<"anthropometric_assessments">;
 export type EnergyCalculation = Tables<"energy_calculations">;
 export type MealPlanRecord = Tables<"meal_plans">;
+export type ClinicalDocument = Tables<"clinical_documents">;
+export type PatientGoal = Tables<"patient_goals">;
+export type LabResult = Tables<"lab_results">;
 
 export function useClinicalList<T extends ClinicalTable>(table: T, patientId: string | undefined) {
   return useQuery({
@@ -97,6 +103,7 @@ export function useDuplicateClinical<T extends ClinicalTable>(table: T) {
       const today = new Date().toISOString().slice(0, 10);
       const copy: Record<string, unknown> = { ...rest, [ORDER[table]]: today };
       if (typeof copy.name === "string") copy.name = `${copy.name} (cópia)`;
+      if (typeof copy.title === "string") copy.title = `${copy.title} (cópia)`;
       return create.mutateAsync(copy as Omit<TablesInsert<T>, "user_id">);
     },
   });
