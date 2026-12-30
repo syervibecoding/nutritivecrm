@@ -14,6 +14,134 @@ export type Database = {
   }
   public: {
     Tables: {
+      custom_foods: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          category: string
+          unit: string
+          nutrients: Json
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          category?: string
+          unit?: string
+          nutrients?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          category?: string
+          unit?: string
+          nutrients?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+        ]
+      }
+      food_measures: {
+        Row: {
+          id: string
+          user_id: string
+          food_key: string
+          name: string
+          grams: number
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          food_key: string
+          name: string
+          grams: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          food_key?: string
+          name?: string
+          grams?: number
+          created_at?: string
+        }
+        Relationships: [
+        ]
+      }
+      meal_plans: {
+        Row: {
+          id: string
+          user_id: string
+          patient_id: string
+          name: string
+          method: string
+          planned_at: string
+          energy_calculation_id: string | null
+          targets: Json
+          meals: Json
+          guidance: string | null
+          released_to_patient: boolean
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          patient_id: string
+          name?: string
+          method?: string
+          planned_at?: string
+          energy_calculation_id?: string | null
+          targets?: Json
+          meals?: Json
+          guidance?: string | null
+          released_to_patient?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          patient_id?: string
+          name?: string
+          method?: string
+          planned_at?: string
+          energy_calculation_id?: string | null
+          targets?: Json
+          meals?: Json
+          guidance?: string | null
+          released_to_patient?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plans_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plans_energy_calculation_id_fkey"
+            columns: ["energy_calculation_id"]
+            isOneToOne: false
+            referencedRelation: "energy_calculations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       anthropometric_assessments: {
         Row: {
           id: string

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole } from "lucide-react";
+import { LayoutDashboard, Apple, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +14,7 @@ const links = [
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
+  { to: "/alimentos", label: "Alimentos", icon: Apple },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },
   { to: "/configuracoes/ciclo", label: "Ciclo", icon: Settings },

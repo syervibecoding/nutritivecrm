@@ -24,6 +24,8 @@ import PatientDetail from "./pages/PatientDetail";
 import NewPatient from "./pages/NewPatient";
 import AnthropometryEditor from "./pages/AnthropometryEditor";
 import EnergyEditor from "./pages/EnergyEditor";
+import MealPlanEditor from "./pages/MealPlanEditor";
+import Foods from "./pages/Foods";
 import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
@@ -63,6 +65,8 @@ const App = () => (
               <Route path="/pacientes/:id" element={<PatientDetail />} />
               <Route path="/pacientes/:id/antropometria/:assessmentId" element={<AnthropometryEditor />} />
               <Route path="/pacientes/:id/calculo/:calculationId" element={<EnergyEditor />} />
+              <Route path="/pacientes/:id/plano/:planId" element={<MealPlanEditor />} />
+              <Route path="/alimentos" element={<Foods />} />
               <Route path="/novo-paciente" element={<NewPatient />} />
               <Route path="/pacotes" element={<Packages />} />
               <Route path="/mensagens" element={<Messages />} />

@@ -5,6 +5,7 @@ import { ClinicalProfileTab } from "@/components/patient/ClinicalProfileTab";
 import { ConsultationsTab } from "@/components/patient/ConsultationsTab";
 import { AnthropometryTab } from "@/components/patient/AnthropometryTab";
 import { EnergyTab } from "@/components/patient/EnergyTab";
+import { MealPlanTab } from "@/components/patient/MealPlanTab";
 import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -249,12 +250,14 @@ export default function PatientDetail() {
           <TabsTrigger value="consultas" className="rounded-lg">Consultas</TabsTrigger>
           <TabsTrigger value="antropometria" className="rounded-lg">Antropometria</TabsTrigger>
           <TabsTrigger value="calculo" className="rounded-lg">Cálculo energético</TabsTrigger>
+          <TabsTrigger value="plano" className="rounded-lg">Plano alimentar</TabsTrigger>
         </TabsList>
 
         <TabsContent value="perfil"><ClinicalProfileTab patient={patient} /></TabsContent>
         <TabsContent value="consultas"><ConsultationsTab patientId={patient.id} /></TabsContent>
         <TabsContent value="antropometria"><AnthropometryTab patientId={patient.id} /></TabsContent>
         <TabsContent value="calculo"><EnergyTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="plano"><MealPlanTab patientId={patient.id} /></TabsContent>
 
         <TabsContent value="acompanhamento">
       <Card className="card-soft interactive-card">
