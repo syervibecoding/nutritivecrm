@@ -543,6 +543,39 @@ export type Database = {
           },
         ]
       }
+      ai_usage_log: {
+        Row: {
+          id: string
+          user_id: string
+          task: string
+          patient_id: string | null
+          model: string | null
+          tokens_in: number | null
+          tokens_out: number | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          task: string
+          patient_id?: string | null
+          model?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          task?: string
+          patient_id?: string | null
+          model?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       custom_foods: {
         Row: {
           id: string

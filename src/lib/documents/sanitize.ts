@@ -46,3 +46,10 @@ export function htmlToText(html: string): string {
 }
 
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Texto puro mantendo quebras de linha e marcadores de lista (para campos de texto simples). */
+export function htmlToLines(html: string): string {
+  const prepared = sanitizeHtml(html).replace(/<li>/gi, "<li>• ").replace(/<\/(p|li|h\d)>/gi, "$&\n").replace(/<br\s*\/?>/gi, "\n");
+  const doc = new DOMParser().parseFromString(prepared, "text/html");
+  return (doc.body.textContent ?? "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}

@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { NumberField } from "@/components/patient/NumberField";
 import { RichTextEditor, type RichTextEditorHandle } from "@/components/documents/RichTextEditor";
+import { AiPanel } from "@/components/ai/AiPanel";
 import { usePatient } from "@/hooks/usePatients";
 import { useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
 import { useDeleteDocumentTemplate, useDocumentTemplates, useProfessionalProfile, useSaveDocumentTemplate } from "@/hooks/useDocuments";
@@ -242,6 +243,12 @@ export default function DocumentEditor() {
             }}>Salvar texto como modelo</Button>
             {(kind === "atestado" || kind === "recibo") && <p className="text-[11px] text-muted-foreground">Aqui o texto já leva os dados deste paciente. Para um modelo reutilizável com tags, crie em <Link to="/consultorio" className="underline">Meu consultório</Link>.</p>}
           </CardContent></Card>
+
+          <AiPanel
+            kind={kind} documentId={record.id} patientId={record.patient_id} content={content} beforeRun={save}
+            onInsert={(h) => { setContent((c) => `${c}${h}`); touch(); }}
+            onReplace={(h) => { setContent(h); touch(); }}
+          />
 
           <Card className="card-soft"><CardContent className="space-y-2 p-5">
             <h2 className="type-section-title">Inserir dado</h2>

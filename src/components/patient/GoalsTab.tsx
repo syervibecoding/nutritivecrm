@@ -14,6 +14,7 @@ import { useClinicalList, useCreateClinical, useDeleteClinical, useDuplicateClin
 import { useGoalCheckins, useToggleCheckin } from "@/hooks/useDocuments";
 import { WEEKDAYS, goalProgress, isDueOn, validateGoal } from "@/lib/nutrition/goals";
 import { toast } from "sonner";
+import { askAi } from "@/lib/ai/client";
 
 const today = () => format(new Date(), "yyyy-MM-dd");
 const LEVEL = { low: "bg-destructive", mid: "bg-amber-500", high: "bg-emerald-500", none: "bg-muted-foreground" } as const;
@@ -33,6 +34,7 @@ export function GoalsTab({ patientId }: { patientId: string }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [history, setHistory] = useState<PatientGoal | null>(null);
   const [specificDays, setSpecificDays] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
 
   const openDraft = (g?: PatientGoal) => {
     const d = g ? { id: g.id, name: g.name, description: g.description ?? "", start_date: g.start_date, end_date: g.end_date, frequency: g.frequency, weekdays: g.weekdays, released_to_patient: g.released_to_patient } : blank();
@@ -146,7 +148,18 @@ export function GoalsTab({ patientId }: { patientId: string }) {
                   })}
                 </div>
               )}
-              <div className="space-y-1"><Label className="text-xs">Descrição para o paciente</Label><Textarea className="rounded-xl" rows={4} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></div>
+              <div className="space-y-1"><div className="flex items-center justify-between"><Label className="text-xs">Descrição para o paciente</Label>
+                <Button type="button" size="sm" variant="ghost" className="h-7 rounded-xl text-xs" disabled={aiBusy || draft.name.trim().length < 3} onClick={async () => {
+                  setAiBusy(true);
+                  try {
+                    const r = await askAi({ task: "generate_goal", patient_id: patientId, request: `${draft.name}${draft.description ? `. ${draft.description}` : ""}` });
+                    setDraft((d) => (d ? { ...d, description: r.result } : d));
+                  } catch (e) {
+                    toast.error((e as Error).message);
+                  } finally {
+                    setAiBusy(false);
+                  }
+                }}>{aiBusy ? "Escrevendo..." : "Sugerir com IA"}</Button></div><Textarea className="rounded-xl" rows={4} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></div>
               <label className="flex items-center gap-2 text-sm"><Switch checked={draft.released_to_patient} onCheckedChange={(v) => setDraft({ ...draft, released_to_patient: v })} /> Disponível para o paciente</label>
               <Button className="rounded-xl" onClick={submit} disabled={create.isPending || update.isPending}>Salvar meta</Button>
             </div>

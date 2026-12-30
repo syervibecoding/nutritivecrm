@@ -71,3 +71,13 @@ describe("exames", () => {
     expect(homaIR([{ analyte: "Glicemia de jejum", unit: "mg/dL", value: 90 }, { analyte: "Insulina de jejum", unit: "", value: 10 }])).toBe(2.22);
   });
 });
+
+import { htmlToLines } from "./sanitize";
+import { keepsTags } from "../ai/client";
+describe("texto puro com linhas e tags da IA", () => {
+  it("mantém quebras e marcadores", () => expect(htmlToLines("<h3>Ferro</h3><ul><li>Baixo</li><li>Repor</li></ul><p>Fim &amp; ok</p>")).toBe("Ferro\n• Baixo\n• Repor\nFim & ok"));
+  it("confere tags", () => {
+    expect(keepsTags("Olá {{NOME_PACIENTE}}", "<p>Oi, {{NOME_PACIENTE}}!</p>")).toBe(true);
+    expect(keepsTags("Olá {{NOME_PACIENTE}}", "<p>Oi, Ana!</p>")).toBe(false);
+  });
+});

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { AI_NOTICE, askAi } from "@/lib/ai/client";
+import { htmlToLines } from "@/lib/documents/sanitize";
 import { format, parseISO } from "date-fns";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,6 +38,19 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [custom, setCustom] = useState("");
   const [chartAnalyte, setChartAnalyte] = useState<string>("");
+  const [ai, setAi] = useState<{ id: string; notes: string | null; html: string } | null>(null);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const interpret = async (id: string, notes: string | null) => {
+    setAiBusy(id);
+    try {
+      const r = await askAi({ task: "interpret_labs", lab_result_id: id });
+      setAi({ id, notes, html: r.result });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setAiBusy(null);
+    }
+  };
 
   const analytesWithData = useMemo(() => {
     const names = new Set<string>();
@@ -111,6 +126,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium">{format(parseISO(r.collected_at), "dd/MM/yyyy")}{r.laboratory ? ` · ${r.laboratory}` : ""}</p>
                     <div>
+                      <Button size="sm" variant="ghost" className="h-8 rounded-xl text-xs" disabled={aiBusy === r.id} onClick={() => interpret(r.id, r.notes)}><Sparkles className="mr-1 h-3.5 w-3.5" />{aiBusy === r.id ? "Interpretando..." : "Interpretar com IA"}</Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => setDraft({ id: r.id, collected_at: r.collected_at, laboratory: r.laboratory ?? "", notes: r.notes ?? "", results: values })}><Pencil className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir estes resultados?")) await remove.mutateAsync(r.id); }}><Trash2 className="h-4 w-4" /></Button>
                     </div>
@@ -134,6 +150,23 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
           </div>
         )}
       </CardContent>
+
+      <Dialog open={!!ai} onOpenChange={(o) => !o && setAi(null)}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader><DialogTitle>Interpretação dos exames</DialogTitle><DialogDescription>{AI_NOTICE}</DialogDescription></DialogHeader>
+          {ai && <div className="doc-content rounded-xl border p-4 text-sm" dangerouslySetInnerHTML={{ __html: ai.html }} />}
+          <div className="flex gap-2">
+            <Button className="rounded-xl" onClick={async () => {
+              if (!ai) return;
+              const notes = `${ai.notes ? `${ai.notes}\n\n` : ""}Interpretação (IA):\n${htmlToLines(ai.html)}`;
+              await update.mutateAsync({ id: ai.id, notes });
+              setAi(null);
+              toast.success("Interpretação salva nas observações");
+            }}>Salvar nas observações</Button>
+            <Button variant="ghost" className="rounded-xl" onClick={() => setAi(null)}>Descartar</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
