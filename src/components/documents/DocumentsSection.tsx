@@ -38,7 +38,7 @@ export function DocumentsSection({ patientId, kinds, title, emptyText }: {
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="type-section-title">{title}</h2>
           <div className="flex flex-wrap gap-2">

@@ -126,7 +126,7 @@ export default function EnergyEditor() {
     <div className="space-y-6 page-enter">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Button variant="ghost" onClick={() => navigate(`/pacientes/${patientId}?aba=calculo`)} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
           <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : "Salvar"}</Button>
         </div>
@@ -143,7 +143,7 @@ export default function EnergyEditor() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="type-section-title">Dados</h2>
               <Button size="sm" variant="outline" className="rounded-xl print:hidden" onClick={importFromAnthropometry}><Download className="mr-1 h-3 w-3" /> Importar da última antropometria</Button>
@@ -157,7 +157,7 @@ export default function EnergyEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Fórmula</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1 sm:col-span-3">
@@ -222,7 +222,7 @@ export default function EnergyEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="type-section-title">Atividade física (MET)</h2>
@@ -246,7 +246,7 @@ export default function EnergyEditor() {
             ))}
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <div>
               <h2 className="type-section-title">Programação de peso (VENTA)</h2>
               <p className="text-xs text-muted-foreground">Usa 7.700 kcal por kg de tecido adiposo. Dica: programe a meta até a próxima consulta.</p>
@@ -261,7 +261,7 @@ export default function EnergyEditor() {
           </CardContent></Card>
 
           {patient?.sex === "feminino" && formula.id !== "eer2023_pregnancy" && (
-            <Card className="card-soft"><CardContent className="space-y-4 p-6">
+            <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
               <h2 className="type-section-title">Adicional gestacional</h2>
               <div className="grid items-end gap-3 sm:grid-cols-3">
                 <NumberField label="Adicional" unit="kcal/dia" value={s.pregnancyExtraKcal} onChange={(v) => setS((p) => ({ ...p, pregnancyExtraKcal: v }))} />
@@ -290,7 +290,7 @@ export default function EnergyEditor() {
         </div>
 
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <Card className="card-soft"><CardContent className="space-y-3 p-6">
+          <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-6">
             <h2 className="type-section-title">Resultado</h2>
             {!result ? <p className="text-sm text-muted-foreground">Aguardando sexo e data de nascimento.</p> : result.error ? (
               <p className="text-sm text-destructive">{result.error}</p>

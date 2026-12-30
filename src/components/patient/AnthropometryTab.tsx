@@ -48,7 +48,7 @@ export function AnthropometryTab({ patientId }: { patientId: string }) {
   return (
     <div className="space-y-4">
       <Card className="card-soft">
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="type-section-title">Avaliações antropométricas</h2>
             <Button size="sm" className="rounded-xl" onClick={createNew} disabled={create.isPending}><Plus className="mr-1 h-4 w-4" /> Nova avaliação</Button>
@@ -90,7 +90,7 @@ export function AnthropometryTab({ patientId }: { patientId: string }) {
 
       {chartData.length > 1 && (
         <Card className="card-soft">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <h2 className="mb-4 type-section-title">Evolução</h2>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">

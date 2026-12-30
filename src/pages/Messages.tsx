@@ -49,7 +49,7 @@ export default function Messages() {
           const isEdited = edits[t.id] !== undefined;
           return (
             <Card key={t.id} className="card-soft interactive-card">
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-sm font-semibold">{STEP_LABELS[t.step_name] || t.step_name}</h3>
                   {isEdited && (

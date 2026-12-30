@@ -22,7 +22,7 @@ export function PortalTab({ patientId, patientName, phone }: { patientId: string
 
   return (
     <div className="space-y-6">
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <div>
           <h2 className="type-section-title">Portal do paciente</h2>
           <p className="text-xs text-muted-foreground">Um link pessoal, sem senha, onde o paciente vê o que você liberou (planos, metas, orientações, documentos), marca as metas e envia fotos das refeições. Trate o link como uma senha: se vazar, gere outro.</p>
@@ -32,14 +32,14 @@ export function PortalTab({ patientId, patientName, phone }: { patientId: string
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
-              <Input readOnly value={link} className="min-w-64 flex-1 rounded-xl text-xs" onFocus={(e) => e.target.select()} />
+              <Input readOnly value={link} className="min-w-0 flex-1 basis-64 rounded-xl text-xs" onFocus={(e) => e.target.select()} />
               <Button variant="outline" className="rounded-xl" onClick={() => { navigator.clipboard.writeText(link); toast.success("Link copiado"); }}><Copy className="mr-1 h-4 w-4" /> Copiar</Button>
               {wa && <Button variant="outline" className="rounded-xl" asChild><a href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> WhatsApp</a></Button>}
               <Button variant="ghost" className="rounded-xl" asChild><a href={link} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" /> Ver como paciente</a></Button>
             </div>
             <div className="flex flex-wrap items-center gap-6 text-sm">
-              <label className="flex items-center gap-2"><Switch checked={portal.is_active} onCheckedChange={(v) => save.mutate({ patientId, id: portal.id, is_active: v })} /> Acesso ativo</label>
-              <label className="flex items-center gap-2"><Switch checked={portal.diary_enabled} onCheckedChange={(v) => save.mutate({ patientId, id: portal.id, diary_enabled: v })} /> Diário alimentar</label>
+              <label className="flex flex-wrap items-center gap-2"><Switch checked={portal.is_active} onCheckedChange={(v) => save.mutate({ patientId, id: portal.id, is_active: v })} /> Acesso ativo</label>
+              <label className="flex flex-wrap items-center gap-2"><Switch checked={portal.diary_enabled} onCheckedChange={(v) => save.mutate({ patientId, id: portal.id, diary_enabled: v })} /> Diário alimentar</label>
               <Button size="sm" variant="ghost" className="rounded-xl" onClick={() => { if (confirm("Gerar um novo link? O link atual deixa de funcionar.")) save.mutate({ patientId, id: portal.id, regenerate: true }); }}><RefreshCw className="mr-1 h-4 w-4" /> Gerar novo link</Button>
               <span className="text-xs text-muted-foreground">{portal.last_access_at ? `Último acesso: ${format(parseISO(portal.last_access_at), "dd/MM/yyyy HH:mm")}` : "Ainda não acessou"}</span>
             </div>
@@ -48,7 +48,7 @@ export function PortalTab({ patientId, patientName, phone }: { patientId: string
         )}
       </CardContent></Card>
 
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="type-section-title">Diário alimentar</h2>
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>

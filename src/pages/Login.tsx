@@ -40,7 +40,7 @@ export default function Login() {
         </div>
 
         <Card className="card-soft">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>

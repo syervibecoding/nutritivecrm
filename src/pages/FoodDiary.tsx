@@ -17,7 +17,7 @@ export default function FoodDiary() {
         <h1 className="type-page-title">Diário alimentar</h1>
         <p className="text-sm text-muted-foreground">Refeições que seus pacientes registraram no portal.</p>
       </div>
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-4">
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
             <SelectTrigger className="h-9 w-40 rounded-xl"><SelectValue /></SelectTrigger>

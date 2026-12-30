@@ -106,13 +106,13 @@ export default function PregnancyEditor() {
         <p className="text-sm text-muted-foreground">{patient?.name}{p.finished_at ? ` · finalizado em ${format(parseISO(p.finished_at), "dd/MM/yyyy")}` : ""}</p>
       </div>
 
-      <Card className="card-soft"><CardContent className="p-6">
+      <Card className="card-soft"><CardContent className="p-4 sm:p-6">
         {editing ? (
           <div className="grid items-end gap-3 sm:grid-cols-4">
             <NumberField label="Peso pré-gestacional" unit="kg" value={base.pre} onChange={(v) => setBase((b) => ({ ...b, pre: v }))} />
             <NumberField label="Altura" unit="cm" value={base.height} onChange={(v) => setBase((b) => ({ ...b, height: v }))} />
             <div className="space-y-1"><Label className="text-xs">DUM</Label><Input type="date" className="rounded-xl" value={base.lmp} onChange={(e) => setBase((b) => ({ ...b, lmp: e.target.value }))} /></div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button className="rounded-xl" onClick={async () => {
                 if (!base.pre || !base.height || !base.lmp || !gestationalAge(base.lmp)) return toast.error("Confira peso, altura e DUM.");
                 await update.mutateAsync({ id: p.id, pre_weight_kg: base.pre, height_cm: base.height, lmp: base.lmp });
@@ -134,7 +134,7 @@ export default function PregnancyEditor() {
       </CardContent></Card>
 
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <Card className="card-soft print:hidden"><CardContent className="space-y-3 p-5">
+        <Card className="card-soft print:hidden"><CardContent className="space-y-3 p-4 sm:p-5">
           <h2 className="type-section-title">Registrar semana</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -175,7 +175,7 @@ export default function PregnancyEditor() {
         </CardContent></Card>
 
         <div className="space-y-6">
-          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-2 p-4 sm:p-5">
             <h2 className="type-section-title">IMC gestacional por semana (Atalah)</h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -194,7 +194,7 @@ export default function PregnancyEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-2 p-4 sm:p-5">
             <h2 className="type-section-title">Peso × ganho recomendado (IOM 2009)</h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -218,7 +218,7 @@ export default function PregnancyEditor() {
             </p>
           </CardContent></Card>
 
-          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-3 p-5">
+          <Card className="card-soft break-inside-avoid"><CardContent className="space-y-3 p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <h2 className="type-section-title">Metas por semana</h2>
               <Button size="sm" variant="ghost" className="rounded-xl print:hidden" onClick={() => setShowAll((s) => !s)}>{showAll ? "Mostrar a partir de agora" : "Mostrar todas"}</Button>
@@ -229,6 +229,7 @@ export default function PregnancyEditor() {
               {p.energy_addition_kcal ? <> Aporte escolhido: <strong>{Math.round(Number(p.energy_addition_kcal))} kcal/dia</strong> (usado no cálculo energético).</> : null}
             </p>
             <div className="max-h-80 overflow-y-auto">
+              <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground"><tr><th className="py-1">Semana</th><th className="text-right">Meta</th><th className="text-right">Faixa</th><th className="text-right">Diferença</th><th className="text-right">Aporte</th><th className="print:hidden" /></tr></thead>
                 <tbody>
@@ -250,6 +251,7 @@ export default function PregnancyEditor() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           </CardContent></Card>
         </div>

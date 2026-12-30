@@ -48,7 +48,7 @@ export default function Consultorio() {
         <p className="text-sm text-muted-foreground">Dados que saem no cabeçalho e na assinatura dos documentos, e seus modelos de texto.</p>
       </div>
 
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <h2 className="type-section-title">Dados profissionais</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {field("full_name", "Nome completo")}
@@ -67,7 +67,7 @@ export default function Consultorio() {
         }}>Salvar dados</Button>
       </CardContent></Card>
 
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="type-section-title">Meus modelos</h2>
           <Button size="sm" className="rounded-xl" onClick={() => setEditing({ kind: "prontuario", name: "", content: "" })}><Plus className="mr-1 h-4 w-4" /> Novo modelo</Button>

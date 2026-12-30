@@ -96,7 +96,7 @@ export default function Patients() {
                       {p.name.charAt(0)}
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-semibold">{p.name}</p>
                         {isBirthday(p.birth_date) && <Cake className="h-3.5 w-3.5 text-accent" />}
                       </div>

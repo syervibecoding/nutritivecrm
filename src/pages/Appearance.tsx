@@ -45,7 +45,7 @@ export default function Appearance() {
                 />
                 <div className="flex flex-1 flex-col gap-2">
                   <div className="flex-1 rounded-lg shadow-sm" style={{ background: t.swatches[1] }} />
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <div className="h-5 flex-1 rounded-md" style={{ background: t.swatches[2] }} />
                     <div className="h-5 w-10 rounded-md" style={{ background: t.swatches[3] }} />
                   </div>

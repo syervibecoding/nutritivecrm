@@ -48,11 +48,11 @@ export default function Foods() {
       </div>
 
       <Card className="card-soft">
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap gap-3">
             <Input className="max-w-md rounded-xl" placeholder="Buscar pelo nome" value={term} onChange={(e) => setTerm(e.target.value)} />
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-64 rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full rounded-xl sm:w-64"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="todas">Todas as categorias</SelectItem>
                 {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -61,6 +61,7 @@ export default function Foods() {
           </div>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
             <div className="max-h-[60vh] overflow-auto">
+              <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground">
                   <tr><th className="py-2">Alimento</th><th>Fonte</th><th className="text-right">kcal</th><th className="text-right">Proteína</th><th className="text-right">Carbo.</th><th className="text-right">Lipídio</th><th className="text-right">Fibra</th></tr>
@@ -79,6 +80,7 @@ export default function Foods() {
                   ))}
                 </tbody>
               </table>
+              </div>
               {list.length > 300 && <p className="pt-2 text-xs text-muted-foreground">Mostrando 300 de {list.length}. Refine a busca.</p>}
             </div>
           )}

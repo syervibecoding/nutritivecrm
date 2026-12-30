@@ -44,18 +44,18 @@ export default function Recipes() {
           <h1 className="type-page-title">Receitas</h1>
           <p className="text-sm text-muted-foreground">Receitas calculadas entram na busca do plano alimentar com a medida "Porção". O paciente vê o modo de preparo no portal.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => setImporting(true)}><Download className="mr-1 h-4 w-4" /> Importar por código</Button>
           <Button className="rounded-xl" onClick={create} disabled={save.isPending}><Plus className="mr-1 h-4 w-4" /> Nova receita</Button>
         </div>
       </div>
 
-      <Card className="card-soft"><CardContent className="space-y-4 p-6">
+      <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap gap-3">
           <Input className="max-w-md rounded-xl" placeholder="Buscar receita" value={term} onChange={(e) => setTerm(e.target.value)} />
           {categories.length > 0 && (
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-56 rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full rounded-xl sm:w-56"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="todas">Todas as categorias</SelectItem>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           )}

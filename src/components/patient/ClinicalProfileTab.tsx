@@ -44,7 +44,7 @@ export function ClinicalProfileTab({ patient }: { patient: Tables<"patients"> })
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-5 p-6">
+      <CardContent className="space-y-5 p-4 sm:p-6">
         <div>
           <h2 className="type-section-title">Perfil clínico</h2>
           <p className="text-sm text-muted-foreground">

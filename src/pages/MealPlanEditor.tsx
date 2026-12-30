@@ -154,7 +154,7 @@ export default function MealPlanEditor() {
           if (dirty && !confirm("Há alterações não salvas. Sair mesmo assim?")) return;
           navigate(`/pacientes/${patientId}?aba=plano`);
         }}><ArrowLeft className="h-4 w-4" /> Voltar</Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => asTemplate("plan", { meals, guidance, targets }, name)}>Salvar como modelo</Button>
           {!qualitative && <Button variant="outline" className="rounded-xl" onClick={() => setShopping(true)}><ShoppingCart className="mr-1 h-4 w-4" /> Lista de compras</Button>}
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
@@ -163,9 +163,9 @@ export default function MealPlanEditor() {
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
+        <div className="w-full space-y-1 sm:w-auto">
           <Label className="text-xs print:hidden">Nome do plano</Label>
-          <Input className="h-10 w-80 rounded-xl text-lg font-semibold" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
+          <Input className="h-10 w-full rounded-xl text-lg font-semibold sm:w-80" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
         </div>
         <div className="space-y-1 print:hidden">
           <Label className="text-xs">Data</Label>
@@ -180,10 +180,10 @@ export default function MealPlanEditor() {
             const mt = mealTotals(meal);
             return (
               <Card key={meal.id} className="card-soft break-inside-avoid">
-                <CardContent className="space-y-3 p-5">
+                <CardContent className="space-y-3 p-3 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Input className="h-9 w-24 rounded-xl" type="time" value={meal.time ?? ""} onChange={(e) => changeMeal(meal.id, { time: e.target.value })} />
-                    <Input className="h-9 flex-1 rounded-xl font-medium" value={meal.name} onChange={(e) => changeMeal(meal.id, { name: e.target.value })} />
+                    <Input className="h-9 min-w-0 flex-1 rounded-xl font-medium" value={meal.name} onChange={(e) => changeMeal(meal.id, { name: e.target.value })} />
                     {!qualitative && <span className="text-sm text-muted-foreground">{n0(mt.kcal)} kcal</span>}
                     <div className="print:hidden">
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Subir refeição" onClick={() => moveMeal(mi, -1)}><ArrowUp className="h-4 w-4" /></Button>
@@ -198,12 +198,13 @@ export default function MealPlanEditor() {
                   ) : (
                     <>
                       {meal.items.length > 0 && (
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-sm">
-                            <thead className="text-left text-xs text-muted-foreground">
+                        <div className="md:overflow-x-auto print:overflow-visible">
+                          {/* No celular cada alimento vira um cartão; a partir de md volta a ser tabela */}
+                          <table className="block w-full text-sm md:table print:table">
+                            <thead className="hidden text-left text-xs text-muted-foreground md:table-header-group print:table-header-group">
                               <tr><th className="py-1">Alimento</th><th>Quantidade</th><th>Medida</th><th className="px-1 text-center">g/ml</th><th className="px-1 text-center">kcal</th><th className="px-1 text-center text-red-700">Proteína</th><th className="px-1 text-center text-amber-700">Carbo.</th><th className="px-1 text-center text-blue-700">Gordura</th><th className="print:hidden" /></tr>
                             </thead>
-                            <tbody>
+                            <tbody className="block space-y-2 md:table-row-group md:space-y-0 print:table-row-group">
                               {meal.items.map((it) => {
                                 const nut = itemNutrients(it);
                                 const options = [
@@ -211,10 +212,10 @@ export default function MealPlanEditor() {
                                   ...(foods.find((x) => x.key === it.foodKey)?.measures ?? []).map((m) => ({ id: `builtin-${m.name}`, name: m.name, grams: m.grams })),
                                 ];
                                 return (
-                                  <tr key={it.id} className="border-t border-border/40 align-middle">
-                                    <td className="py-1.5 pr-2">{it.name}</td>
-                                    <td className="w-20 pr-2"><NumberField label="" value={it.quantity} onChange={(v) => changeItem(meal.id, it.id, { quantity: v ?? 0 })} /></td>
-                                    <td className="w-44 pr-2">
+                                  <tr key={it.id} className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 p-2 md:table-row md:rounded-none md:border-0 md:border-t md:border-border/40 md:p-0 md:align-middle print:table-row">
+                                    <td className="order-1 w-[calc(100%-2.75rem)] font-medium md:w-auto md:py-1.5 md:pr-2 md:font-normal">{it.name}</td>
+                                    <td className="order-3 w-20 md:pr-2"><NumberField label="" value={it.quantity} onChange={(v) => changeItem(meal.id, it.id, { quantity: v ?? 0 })} /></td>
+                                    <td className="order-4 flex-1 basis-[calc(100%-6rem)] md:w-44 md:basis-auto md:pr-2">
                                       <Select value={it.measureName} onValueChange={(v) => {
                                         if (v === NEW_MEASURE) { setMeasureFor({ mealId: meal.id, item: it }); setMeasureDraft({ name: "" }); return; }
                                         if (v === it.unit) return changeItem(meal.id, it.id, { measureName: it.unit, measureGrams: 1, quantity: itemGrams(it) });
@@ -230,12 +231,12 @@ export default function MealPlanEditor() {
                                         </SelectContent>
                                       </Select>
                                     </td>
-                                    <td className="px-1 text-center"><MacroChip kind="amount">{n0(itemGrams(it))}</MacroChip></td>
-                                    <td className="px-1 text-center"><MacroChip kind="kcal">{n0(nut.kcal)}</MacroChip></td>
-                                    <td className="px-1 text-center"><MacroChip kind="ptn">{n1(nut.ptn)} g</MacroChip></td>
-                                    <td className="px-1 text-center"><MacroChip kind="cho">{n1(nut.cho)} g</MacroChip></td>
-                                    <td className="px-1 text-center"><MacroChip kind="lip">{n1(nut.lip)} g</MacroChip></td>
-                                    <td className="text-right print:hidden">
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="amount">{n0(itemGrams(it))} {it.unit}</MacroChip></td>
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="kcal">{n0(nut.kcal)} kcal</MacroChip></td>
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="ptn"><span className="md:hidden">P </span>{n1(nut.ptn)} g</MacroChip></td>
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="cho"><span className="md:hidden">C </span>{n1(nut.cho)} g</MacroChip></td>
+                                    <td className="order-5 md:px-1 md:text-center"><MacroChip kind="lip"><span className="md:hidden">G </span>{n1(nut.lip)} g</MacroChip></td>
+                                    <td className="order-2 text-right print:hidden">
                                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Remover alimento" onClick={() => change((ms) => ms.map((m) => (m.id === meal.id ? { ...m, items: m.items.filter((i) => i.id !== it.id) } : m)))}><Trash2 className="h-4 w-4" /></Button>
                                     </td>
                                   </tr>
@@ -264,12 +265,12 @@ export default function MealPlanEditor() {
               const m = t.payload as unknown as Meal;
               change((ms) => [...ms, { ...m, id: newId(), items: (m.items ?? []).map((i) => ({ ...i, id: newId() })) }]);
             }}>
-              <SelectTrigger className="ml-2 inline-flex h-10 w-64 rounded-xl print:hidden"><SelectValue placeholder="Inserir refeição salva" /></SelectTrigger>
+              <SelectTrigger className="mt-2 inline-flex h-10 w-full rounded-xl sm:ml-2 sm:mt-0 sm:w-64 print:hidden"><SelectValue placeholder="Inserir refeição salva" /></SelectTrigger>
               <SelectContent>{mealTemplates.filter((t) => (t.method ?? "alimentos") === record.method).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
             </Select>
           )}
 
-          <Card className="card-soft"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <Label>Orientações gerais</Label>
             <Textarea className="min-h-28 rounded-xl" placeholder="Hidratação, preparo, horários, substituições permitidas..." value={guidance} onChange={(e) => { setGuidance(e.target.value); setDirty(true); }} />
           </CardContent></Card>
@@ -278,7 +279,7 @@ export default function MealPlanEditor() {
 
         {!qualitative && (
           <div className="space-y-4 lg:sticky lg:top-6 lg:self-start print:hidden">
-            <Card className="card-soft"><CardContent className="space-y-3 p-5">
+            <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-5">
               <h2 className="type-section-title">Meta</h2>
               {calcs.some((c) => c.tee_kcal) && (
                 <Select value={calcId ?? ""} onValueChange={applyCalc}>
@@ -303,7 +304,7 @@ export default function MealPlanEditor() {
               {targets.proteinGPerKg && !weightKg && <p className="text-xs text-amber-600">Sem peso na antropometria: a proteína por kg não pode ser calculada.</p>}
             </CardContent></Card>
 
-            <Card className="card-soft"><CardContent className="space-y-2 p-5">
+            <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
               <h2 className="type-section-title">Total do dia</h2>
               {[
                 { label: "Energia", value: totals.kcal, target: targets.kcal, unit: "kcal", d: 0 },
@@ -328,7 +329,7 @@ export default function MealPlanEditor() {
               <p className="text-[11px] text-muted-foreground">Verde: 95–105% da meta · amarelo: 90–110%.</p>
             </CardContent></Card>
 
-            <Card className="card-soft"><CardContent className="space-y-1 p-5">
+            <Card className="card-soft"><CardContent className="space-y-1 p-4 sm:p-5">
               <h2 className="type-section-title">Micronutrientes</h2>
               {!micros ? <p className="text-xs text-muted-foreground">Referências disponíveis para adultos (19 anos ou mais). Confira sexo e nascimento no perfil.</p> : micros.map((r) => {
                 const meta = NUTRIENTS.find((n) => n.key === r.key)!;

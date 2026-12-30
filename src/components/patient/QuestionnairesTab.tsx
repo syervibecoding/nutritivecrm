@@ -49,7 +49,7 @@ export function QuestionnairesTab({ patientId }: { patientId: string }) {
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="type-section-title">Questionários</h2>
           <Button size="sm" className="rounded-xl" onClick={() => setPicking(true)}><Plus className="mr-1 h-4 w-4" /> Aplicar questionário</Button>

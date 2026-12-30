@@ -40,7 +40,7 @@ export function PregnancyTab({ patientId, heightCm }: { patientId: string; heigh
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="type-section-title">Acompanhamento gestacional</h2>
           <Button size="sm" className="rounded-xl" onClick={() => { setF({ lmp: "", type: "unica", height: heightCm ?? undefined }); setOpen(true); }}><Plus className="mr-1 h-4 w-4" /> Iniciar acompanhamento</Button>

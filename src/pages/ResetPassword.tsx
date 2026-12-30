@@ -59,7 +59,7 @@ export default function ResetPassword() {
         </div>
 
         <Card className="card-soft">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <form onSubmit={handleUpdate} className="space-y-4">
               <div className="space-y-1">
                 <h2 className="type-section-title">Nova senha</h2>

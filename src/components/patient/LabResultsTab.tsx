@@ -85,7 +85,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="type-section-title">Resultados de exames</h2>
@@ -97,7 +97,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
         {series.length > 1 && (
           <div className="space-y-2">
             <Select value={selected} onValueChange={setChartAnalyte}>
-              <SelectTrigger className="h-9 w-72 rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 w-full rounded-xl sm:w-72"><SelectValue /></SelectTrigger>
               <SelectContent>{analytesWithData.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
             </Select>
             <div className="h-48">
@@ -155,7 +155,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader><DialogTitle>Interpretação dos exames</DialogTitle><DialogDescription>{AI_NOTICE}</DialogDescription></DialogHeader>
           {ai && <div className="doc-content rounded-xl border p-4 text-sm" dangerouslySetInnerHTML={{ __html: ai.html }} />}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button className="rounded-xl" onClick={async () => {
               if (!ai) return;
               const notes = `${ai.notes ? `${ai.notes}\n\n` : ""}Interpretação (IA):\n${htmlToLines(ai.html)}`;
@@ -182,7 +182,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
               </div>
               <div className="flex flex-wrap gap-2">
                 <Select value="" onValueChange={addAnalyte}>
-                  <SelectTrigger className="h-9 w-64 rounded-xl"><SelectValue placeholder="Adicionar exame da lista" /></SelectTrigger>
+                  <SelectTrigger className="h-9 w-full rounded-xl sm:w-64"><SelectValue placeholder="Adicionar exame da lista" /></SelectTrigger>
                   <SelectContent>{ANALYTES.filter((a) => !draft.results.some((r) => r.analyte === a.name)).map((a) => <SelectItem key={a.name} value={a.name}>{a.group} · {a.name}</SelectItem>)}</SelectContent>
                 </Select>
                 <Input className="h-9 w-48 rounded-xl" placeholder="Outro exame" value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { addAnalyte(custom); setCustom(""); } }} />
@@ -190,6 +190,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
                 <Button size="sm" variant="ghost" className="h-9 rounded-xl" onClick={() => ["Hemoglobina", "Ferritina", "Glicemia de jejum", "Hemoglobina glicada (HbA1c)", "Colesterol total", "HDL", "LDL", "Triglicerídeos", "TSH", "Vitamina D (25-OH)", "Vitamina B12"].forEach((a) => addAnalyte(a))}>+ Rotina básica</Button>
               </div>
               {draft.results.length > 0 && (
+                <div className="-mx-1 overflow-x-auto px-1">
                 <table className="w-full text-sm">
                   <thead className="text-left text-xs text-muted-foreground"><tr><th>Exame</th><th>Valor</th><th>Unidade</th><th>Ref. mín.</th><th>Ref. máx.</th><th /></tr></thead>
                   <tbody>
@@ -208,6 +209,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
                     })}
                   </tbody>
                 </table>
+                </div>
               )}
               <div className="space-y-1"><Label className="text-xs">Observações / interpretação</Label><Textarea className="rounded-xl" rows={3} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></div>
               <Button className="rounded-xl" onClick={submit} disabled={create.isPending || update.isPending}>Salvar exames</Button>

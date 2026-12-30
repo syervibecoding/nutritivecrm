@@ -88,7 +88,7 @@ export default function CycleSettings() {
       </div>
 
       <Card className="card-soft interactive-card">
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           {configs.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhuma etapa configurada. Crie a primeira etapa do seu ciclo.</p>
           ) : (

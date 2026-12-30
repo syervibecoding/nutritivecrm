@@ -44,7 +44,7 @@ export function QuestionnaireBuilder() {
   };
 
   return (
-    <Card className="card-soft"><CardContent className="space-y-4 p-6">
+    <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="type-section-title">Meus questionários</h2>

@@ -230,7 +230,7 @@ function Diary({ data, token, onChange }: { data: PortalData; token: string; onC
             <p key={m.id} className={cn("rounded-xl px-3 py-2 text-sm", m.author === "nutri" ? "bg-primary/10" : "ml-6 bg-muted")}>{m.author === "nutri" ? <strong className="mr-1">Nutri:</strong> : null}{m.body}</p>
           ))}
           {e.diary_messages.some((m) => m.author === "nutri") && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input className="h-9 rounded-xl" maxLength={200} placeholder="Responder" value={reply[e.id] ?? ""} onChange={(ev) => setReply((r) => ({ ...r, [e.id]: ev.target.value }))} />
               <Button size="icon" className="h-9 w-9 shrink-0 rounded-xl" aria-label="Enviar" disabled={!reply[e.id]?.trim() || send.isPending} onClick={() => send.mutate({ entry_id: e.id, body: reply[e.id] })}><Send className="h-4 w-4" /></Button>
             </div>

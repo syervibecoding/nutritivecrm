@@ -56,7 +56,7 @@ const MasterDashboard = () => {
 
       <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3">
         <Card className="card-soft interactive-card">
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
                 <Users className="h-5 w-5 text-primary" />
@@ -69,7 +69,7 @@ const MasterDashboard = () => {
           </CardContent>
         </Card>
         <Card className="card-soft interactive-card">
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
                 <Users className="h-5 w-5" />
@@ -82,7 +82,7 @@ const MasterDashboard = () => {
           </CardContent>
         </Card>
         <Card className="card-soft interactive-card">
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
                 <DollarSign className="h-5 w-5" />
@@ -110,7 +110,7 @@ const MasterDashboard = () => {
 
           return (
             <Card key={profile.id} className="card-soft interactive-card">
-              <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
                 <div>
                   <p className="text-sm font-semibold">{profile.full_name || profile.email || "Sem nome"}</p>
                   <p className="text-xs text-muted-foreground">{profile.email}</p>

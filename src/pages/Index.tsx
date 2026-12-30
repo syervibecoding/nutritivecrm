@@ -110,7 +110,7 @@ const Index = () => {
           { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
         ].map((item) => (
           <Card key={item.label} className="card-soft interactive-card overflow-hidden">
-            <CardContent className="p-5">
+            <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="type-label !text-[10px]">{item.label}</p>
@@ -171,7 +171,7 @@ const Index = () => {
       {/* Inadimplência Alert */}
       {(overduePayments.length > 0 || pendingPayments.length > 0) && (
         <Card className="card-soft interactive-card border-destructive/30">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="mb-4 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
               <h2 className="type-section-title">Controle de Inadimplência</h2>
@@ -221,7 +221,7 @@ const Index = () => {
 
       {/* Today's Tasks */}
       <Card className="card-soft interactive-card">
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="type-section-title">Tarefas Pendentes</h2>
             <Badge variant="secondary" className="rounded-full">{todayTasks.length}</Badge>
@@ -243,7 +243,7 @@ const Index = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={task.due_date < new Date().toISOString().split("T")[0] ? "destructive" : "secondary"} className="rounded-full text-[11px]">
                       {task.due_date < new Date().toISOString().split("T")[0] ? "Atrasado" : "Pendente"}
                     </Badge>
@@ -264,7 +264,7 @@ const Index = () => {
       {/* End of cycle */}
       {endOfCyclePatients.length > 0 && (
         <Card className="card-soft interactive-card">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <h2 className="mb-4 type-section-title">Próximos do Fim do Ciclo</h2>
             <div className="space-y-2">
               {endOfCyclePatients.map((p) => {
@@ -275,7 +275,7 @@ const Index = () => {
                       <p className="text-sm font-medium">{p.name}</p>
                       <p className="text-xs text-muted-foreground">Termina em {daysLeft} dias</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="outline" className="rounded-full border-accent text-accent">Recompra</Badge>
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
                     </div>

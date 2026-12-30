@@ -71,7 +71,7 @@ export default function Packages() {
         <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((pkg) => (
             <Card key={pkg.id} className="card-soft interactive-card group">
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10">
                     <PackageIcon className="h-5 w-5 text-primary" />

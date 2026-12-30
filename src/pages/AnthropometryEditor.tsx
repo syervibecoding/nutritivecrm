@@ -96,7 +96,7 @@ export default function AnthropometryEditor() {
     <div className="space-y-6 page-enter">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Button variant="ghost" onClick={() => navigate(`/pacientes/${patientId}?aba=antropometria`)} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
           <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : "Salvar"}</Button>
         </div>
@@ -115,7 +115,7 @@ export default function AnthropometryEditor() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Dados básicos</h2>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="space-y-1"><Label className="text-xs">Data da avaliação</Label><Input type="date" className="h-9 rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} /></div>
@@ -129,12 +129,12 @@ export default function AnthropometryEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 className="type-section-title">Dobras cutâneas (mm)</h2>
               <div className="flex flex-wrap gap-2">
                 <Select value={protocol} onValueChange={(v) => setProtocol(v as SkinfoldProtocol)}>
-                  <SelectTrigger className="h-9 w-64 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-9 w-full rounded-xl sm:w-64"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(PROTOCOL_LABELS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
                 </Select>
                 <Select value={eq} onValueChange={(v) => setEq(v as DensityEquation)}>
@@ -153,7 +153,7 @@ export default function AnthropometryEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Circunferências (cm)</h2>
             <div className="grid gap-3 sm:grid-cols-5">
               {(Object.keys(CIRCUMFERENCE_LABELS) as CircumferenceKey[]).map((k) => (
@@ -162,7 +162,7 @@ export default function AnthropometryEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Diâmetros ósseos (cm)</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               {(Object.keys(DIAMETER_LABELS) as DiameterKey[]).map((k) => (
@@ -171,7 +171,7 @@ export default function AnthropometryEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Bioimpedância</h2>
             <p className="text-xs text-muted-foreground">Digite os valores mostrados pela balança. Ao preencher o % de gordura, a massa de gordura e a massa livre de gordura são calculadas pelo peso.</p>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -190,14 +190,14 @@ export default function AnthropometryEditor() {
             </div>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-2 p-6">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-6">
             <Label>Observações</Label>
             <Textarea className="min-h-24 rounded-xl" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </CardContent></Card>
         </div>
 
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <Card className="card-soft"><CardContent className="space-y-4 p-6">
+          <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Resultados</h2>
             {!results ? <p className="text-sm text-muted-foreground">Aguardando sexo e data de nascimento.</p> : (
               <>

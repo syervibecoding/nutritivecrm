@@ -88,7 +88,7 @@ export default function Agenda() {
         </Card>
 
         <Card className="card-soft interactive-card">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="mb-4">
               <h2 className="type-section-title">
                 {selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : "Selecione um dia"}
@@ -108,7 +108,7 @@ export default function Agenda() {
                         {step.sent_at && ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={getStatusVariant(step)} className="rounded-full text-[11px]">{getStatusLabel(step)}</Badge>
                       {step.status !== "enviado" && (
                         <>

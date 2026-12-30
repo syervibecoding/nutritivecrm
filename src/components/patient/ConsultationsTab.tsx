@@ -35,7 +35,7 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
 
   return (
     <Card className="card-soft">
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="type-section-title">Histórico de consultas</h2>
           <Dialog open={open} onOpenChange={setOpen}>
@@ -68,7 +68,7 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
             {items.map((c) => (
               <div key={c.id} className="rounded-xl bg-muted/50 p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium">{format(parseISO(c.consulted_at), "dd/MM/yyyy")}</span>
                     <Badge variant="secondary" className="rounded-full text-[11px]">{KIND_LABELS[c.kind] ?? c.kind}</Badge>
                   </div>

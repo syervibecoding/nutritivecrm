@@ -53,7 +53,7 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
   const hasText = content.replace(/<[^>]+>/g, "").trim().length >= 10;
 
   return (
-    <Card className="card-soft"><CardContent className="space-y-3 p-5">
+    <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-5">
       <h2 className="type-section-title flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> Assistente de IA</h2>
 
       {kind === "anamnese" && (
@@ -74,7 +74,7 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
           </Button>
         </div>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Select value={tone} onValueChange={(v) => setTone(v as typeof tone)}>
           <SelectTrigger className="h-9 rounded-xl text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -122,7 +122,7 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
             <DialogDescription>{AI_NOTICE}</DialogDescription>
           </DialogHeader>
           {preview && <div className="doc-content rounded-xl border p-4 text-sm" dangerouslySetInnerHTML={{ __html: preview.html }} />}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button className="rounded-xl" onClick={() => {
               if (!preview) return;
               if (preview.mode === "replace") onReplace(preview.html);

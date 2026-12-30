@@ -63,7 +63,7 @@ export default function NewPatient() {
       </div>
 
       <Card className="card-soft interactive-card">
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <h2 className="mb-5 type-section-title">Dados do Paciente</h2>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

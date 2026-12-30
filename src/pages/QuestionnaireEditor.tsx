@@ -102,7 +102,7 @@ export default function QuestionnaireEditor() {
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           {sections.map((s) => (
-            <Card key={s} className="card-soft break-inside-avoid"><CardContent className="space-y-5 p-5">
+            <Card key={s} className="card-soft break-inside-avoid"><CardContent className="space-y-5 p-4 sm:p-5">
               {s && <h2 className="type-section-title">{s}</h2>}
               {def.questions.filter((q) => (q.section ?? "") === s).map((q, i) => (
                 <div key={q.id} className="space-y-2">
@@ -127,7 +127,7 @@ export default function QuestionnaireEditor() {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <Card className="card-soft"><CardContent className="space-y-3 p-5">
+          <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-5">
             <h2 className="type-section-title">Resultado</h2>
             {!result ? <p className="text-sm text-muted-foreground">Responda todas as perguntas para ver o resultado.</p> : (
               <>
@@ -141,7 +141,7 @@ export default function QuestionnaireEditor() {
             )}
             {def.reference && <p className="border-t pt-2 text-[11px] text-muted-foreground">Referência: {def.reference}</p>}
           </CardContent></Card>
-          <Card className="card-soft"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <Label>Observações</Label>
             <Textarea className="rounded-xl" rows={4} value={notes} onChange={(e) => { setNotes(e.target.value); setStatus("dirty"); }} />
           </CardContent></Card>

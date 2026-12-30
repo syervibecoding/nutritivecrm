@@ -94,7 +94,7 @@ export default function RecipeEditor() {
         </div>
       </div>
 
-      <Card className="card-soft print:border-0 print:shadow-none"><CardContent className="grid gap-3 p-6 sm:grid-cols-[1fr_160px_110px]">
+      <Card className="card-soft print:border-0 print:shadow-none"><CardContent className="grid gap-3 p-4 sm:p-6 sm:grid-cols-[1fr_160px_110px]">
         <div className="space-y-1"><Label className="text-xs print:hidden">Nome (o paciente vê)</Label><Input className="h-10 rounded-xl text-lg font-semibold" value={name} onChange={(e) => { setName(e.target.value); touch(); }} /></div>
         <div className="space-y-1 print:hidden">
           <Label className="text-xs">Tipo</Label>
@@ -121,9 +121,10 @@ export default function RecipeEditor() {
 
       {kind === "calculada" && (
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-          <Card className="card-soft"><CardContent className="space-y-3 p-5">
+          <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-5">
             <h2 className="type-section-title">Ingredientes</h2>
             {ingredients.length > 0 && (
+              <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1">Alimento</th><th>Qtd.</th><th>Medida</th><th className="text-right">{unit}</th><th className="text-right">kcal</th><th className="print:hidden" /></tr></thead>
                 <tbody>
@@ -158,12 +159,13 @@ export default function RecipeEditor() {
                   })}
                 </tbody>
               </table>
+              </div>
             )}
             <div className="print:hidden"><FoodSearch foods={foods} onSelect={addFood} /></div>
             <p className="text-xs text-muted-foreground print:hidden">Soma crua: {n1(totals.rawWeight)} {unit}. Se a receita perde ou ganha água no preparo, informe o "peso pronto" acima: os valores por 100 {unit} e a porção usam esse peso.</p>
           </CardContent></Card>
 
-          <Card className="card-soft"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <h2 className="type-section-title">Por porção</h2>
             {portion && <p className="text-xs text-muted-foreground">1 porção = {n1(portion.grams)} {unit}</p>}
             {[["kcal", "Energia", "kcal"], ["ptn", "Proteína", "g"], ["cho", "Carboidrato", "g"], ["lip", "Lipídio", "g"], ["fib", "Fibra", "g"], ["na", "Sódio", "mg"]].map(([k, l, u]) => (
@@ -184,8 +186,8 @@ export default function RecipeEditor() {
         </div>
       )}
 
-      <Card className="card-soft print:border-0 print:shadow-none"><CardContent className="space-y-2 p-5">
-        <div className="flex items-center justify-between print:hidden">
+      <Card className="card-soft print:border-0 print:shadow-none"><CardContent className="space-y-2 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
           <h2 className="type-section-title">Ingredientes e modo de preparo</h2>
           {kind === "calculada" && ingredients.length > 0 && (
             <Button size="sm" variant="outline" className="rounded-xl" onClick={() => {

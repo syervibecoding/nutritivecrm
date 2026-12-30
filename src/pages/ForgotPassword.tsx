@@ -40,7 +40,7 @@ export default function ForgotPassword() {
         </div>
 
         <Card className="card-soft">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             {sent ? (
               <div className="text-center space-y-3">
                 <p className="text-foreground font-medium">Email enviado!</p>

@@ -154,7 +154,7 @@ export default function DocumentEditor() {
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3 print:hidden">
-            <div className="min-w-64 flex-1 space-y-1">
+            <div className="min-w-0 flex-1 basis-64 space-y-1">
               <Label className="text-xs">{meta.label}</Label>
               <Input className="h-10 rounded-xl text-lg font-semibold" value={title} onChange={(e) => { setTitle(e.target.value); touch(); }} />
             </div>
@@ -165,7 +165,7 @@ export default function DocumentEditor() {
           </div>
 
           {kind === "recibo" && (
-            <Card className="card-soft print:hidden"><CardContent className="grid gap-3 p-5 sm:grid-cols-2">
+            <Card className="card-soft print:hidden"><CardContent className="grid gap-3 p-4 sm:p-5 sm:grid-cols-2">
               <NumberField label="Valor" unit="R$" value={data.amount} onChange={(v) => { setData((d) => ({ ...d, amount: v })); touch(); }} />
               <div className="space-y-1"><Label className="text-xs">Serviço</Label><Input className="h-9 rounded-xl" placeholder="consulta nutricional" value={data.service ?? ""} onChange={(e) => { setData((d) => ({ ...d, service: e.target.value })); touch(); }} /></div>
               <div className="space-y-1"><Label className="text-xs">Pagador (se não for o paciente)</Label><Input className="h-9 rounded-xl" placeholder={patient?.name} value={data.payerName ?? ""} onChange={(e) => { setData((d) => ({ ...d, payerName: e.target.value })); touch(); }} /></div>
@@ -200,7 +200,7 @@ export default function DocumentEditor() {
 
         <div className="space-y-4 print:hidden lg:sticky lg:top-6 lg:self-start">
           {kind === "pedido_exame" && (
-            <Card className="card-soft"><CardContent className="space-y-3 p-5">
+            <Card className="card-soft"><CardContent className="space-y-3 p-4 sm:p-5">
               <h2 className="type-section-title">Montar pedido</h2>
               <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {[...new Set(ANALYTES.map((a) => a.group))].map((g) => (
@@ -220,12 +220,12 @@ export default function DocumentEditor() {
             </CardContent></Card>
           )}
 
-          <Card className="card-soft"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <h2 className="type-section-title">Modelos</h2>
             {meta.appendTemplates && <p className="text-xs text-muted-foreground">{kind === "prontuario" ? "Cada modelo entra como um novo registro datado, abaixo do anterior." : "Com texto já escrito, o modelo é acrescentado ao fim."}</p>}
             {builtins.map((t) => (
               <button key={t.id} type="button" onClick={() => applyTemplate(t.content, kind === "prontuario" ? undefined : t.name)} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted">
-                <span className="flex items-center gap-2"><FileText className="h-3.5 w-3.5 text-muted-foreground" />{t.name}</span>
+                <span className="flex flex-wrap items-center gap-2"><FileText className="h-3.5 w-3.5 text-muted-foreground" />{t.name}</span>
                 <Badge variant="secondary" className="rounded-full text-[10px]">Sistema</Badge>
               </button>
             ))}
@@ -250,7 +250,7 @@ export default function DocumentEditor() {
             onReplace={(h) => { setContent(h); touch(); }}
           />
 
-          <Card className="card-soft"><CardContent className="space-y-2 p-5">
+          <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <h2 className="type-section-title">Inserir dado</h2>
             <div className="flex flex-wrap gap-1.5">
               {tags.map((t) => (

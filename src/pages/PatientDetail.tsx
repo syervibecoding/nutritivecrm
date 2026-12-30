@@ -103,7 +103,7 @@ export default function PatientDetail() {
       </Button>
 
       <Card className="card-soft interactive-card">
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary">
@@ -126,7 +126,7 @@ export default function PatientDetail() {
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="rounded-full">
                 {packages.find((p) => p.id === patient.package_id)?.name ?? "—"}
               </Badge>
@@ -291,7 +291,7 @@ export default function PatientDetail() {
 
         <TabsContent value="acompanhamento">
       <Card className="card-soft interactive-card">
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <h2 className="mb-5 type-section-title">Timeline de Acompanhamento</h2>
           <div className="space-y-3">
             {steps.map((step, i) => (
@@ -316,7 +316,7 @@ export default function PatientDetail() {
                       {step.sent_at && ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={getStatusVariant(step)} className="rounded-full text-[11px]">{getStatusLabel(step)}</Badge>
                     {step.status !== "enviado" && (
                       <>
