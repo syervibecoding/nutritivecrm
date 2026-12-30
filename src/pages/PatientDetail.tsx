@@ -12,7 +12,7 @@ import { DocumentsSection } from "@/components/documents/DocumentsSection";
 import { QuestionnairesTab } from "@/components/patient/QuestionnairesTab";
 import { PregnancyTab } from "@/components/patient/PregnancyTab";
 import { PortalTab } from "@/components/patient/PortalTab";
-import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, MessageCircle, Check, Pencil, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +21,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { usePatient, useFollowUpSteps, useMarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient } from "@/hooks/usePatients";
+import { usePatient, useFollowUpSteps, useMarkStepSent, useUnmarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
@@ -48,6 +48,10 @@ export default function PatientDetail() {
   const { data: steps = [], isLoading: loadingSteps } = useFollowUpSteps(id);
   const { data: templates = [] } = useMessageTemplates();
   const markSent = useMarkStepSent();
+  const unmarkSent = useUnmarkStepSent();
+  const handleUndoSent = async (stepId: string) => {
+    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Erro ao desfazer"); }
+  };
   const updatePatient = useUpdatePatient();
   const deletePatient = useDeletePatient();
   const { data: packages = [] } = usePackages();
@@ -93,7 +97,7 @@ export default function PatientDetail() {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Enviado!"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
   };
 
   return (
@@ -318,13 +322,18 @@ export default function PatientDetail() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={getStatusVariant(step)} className="rounded-full text-[11px]">{getStatusLabel(step)}</Badge>
+                    {step.status === "enviado" && (
+                      <Button size="sm" variant="ghost" className="rounded-xl text-xs" disabled={unmarkSent.isPending} onClick={() => handleUndoSent(step.id)}>
+                        <Undo2 className="mr-1 h-3 w-3" /> Desfazer envio
+                      </Button>
+                    )}
                     {step.status !== "enviado" && (
                       <>
                         <Button size="sm" variant="outline" className="rounded-xl" onClick={() => handleWhatsApp(step)}>
                           <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
                         </Button>
                         <Button size="sm" className="rounded-xl" onClick={() => handleMarkSent(step.id)}>
-                          <Check className="mr-1 h-3 w-3" /> Enviado
+                          <Check className="mr-1 h-3 w-3" /> Enviar
                         </Button>
                       </>
                     )}

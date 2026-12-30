@@ -174,6 +174,27 @@ export function useMarkStepSent() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
       queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["follow-up-all"] });
+    },
+  });
+}
+
+/** Desfaz o envio: a etapa volta a pendente (o atraso é calculado pela data). */
+export function useUnmarkStepSent() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (stepId: string) => {
+      const { error } = await supabase
+        .from("follow_up_steps")
+        .update({ status: "pendente", sent_at: null })
+        .eq("id", stepId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["follow-up-all"] });
     },
   });
 }

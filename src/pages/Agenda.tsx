@@ -3,12 +3,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { useFollowUpAll, useMessageTemplates, useMarkStepSent } from "@/hooks/usePatients";
+import { useFollowUpAll, useMessageTemplates, useMarkStepSent, useUnmarkStepSent } from "@/hooks/usePatients";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { MessageCircle, Check } from "lucide-react";
+import { MessageCircle, Check, Undo2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -18,6 +18,10 @@ export default function Agenda() {
   const { data: templates = [] } = useMessageTemplates();
   const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const markSent = useMarkStepSent();
+  const unmarkSent = useUnmarkStepSent();
+  const handleUndoSent = async (stepId: string) => {
+    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Erro ao desfazer"); }
+  };
   const navigate = useNavigate();
 
   const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
@@ -63,7 +67,7 @@ export default function Agenda() {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Enviado!"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
   };
 
   return (
@@ -110,13 +114,18 @@ export default function Agenda() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={getStatusVariant(step)} className="rounded-full text-[11px]">{getStatusLabel(step)}</Badge>
+                      {step.status === "enviado" && (
+                        <Button size="sm" variant="ghost" className="rounded-xl text-xs" disabled={unmarkSent.isPending} onClick={() => handleUndoSent(step.id)}>
+                          <Undo2 className="mr-1 h-3 w-3" /> Desfazer envio
+                        </Button>
+                      )}
                       {step.status !== "enviado" && (
                         <>
                           <Button size="sm" variant="outline" className="rounded-xl" onClick={() => handleWhatsApp(step)}>
                             <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
                           </Button>
                           <Button size="sm" className="rounded-xl" onClick={() => handleMarkSent(step.id)}>
-                            <Check className="mr-1 h-3 w-3" /> Enviado
+                            <Check className="mr-1 h-3 w-3" /> Enviar
                           </Button>
                         </>
                       )}

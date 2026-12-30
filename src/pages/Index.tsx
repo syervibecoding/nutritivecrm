@@ -89,7 +89,7 @@ const Index = () => {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Enviado!"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
   };
 
   return (
@@ -251,7 +251,7 @@ const Index = () => {
                       <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
                     </Button>
                     <Button size="sm" className="rounded-xl" onClick={(e) => { e.stopPropagation(); handleMarkSent(task.id); }}>
-                      <Check className="mr-1 h-3 w-3" /> Enviado
+                      <Check className="mr-1 h-3 w-3" /> Enviar
                     </Button>
                   </div>
                 </div>
