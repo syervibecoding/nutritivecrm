@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -66,8 +67,8 @@ export function EnergyTab({ patientId }: { patientId: string }) {
                 </button>
                 <div>
                   <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => navigate(`/pacientes/${patientId}/calculo/${c.id}`)}><Pencil className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => { await duplicate.mutateAsync(c); toast.success("Cálculo duplicado"); }}><Copy className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir este cálculo?")) await remove.mutateAsync(c.id); }}><Trash2 className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => safely(async () => { await duplicate.mutateAsync(c); toast.success("Cálculo duplicado"); }, "Não foi possível duplicar o cálculo.")}><Copy className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm("Excluir este cálculo?")) await remove.mutateAsync(c.id); }, "Não foi possível excluir o cálculo.")}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </div>
             ))}

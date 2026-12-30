@@ -76,7 +76,8 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
                   </div>
                   <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir consulta" onClick={async () => {
                     if (!confirm("Excluir esta consulta?")) return;
-                    await remove.mutateAsync(c.id);
+                    try { await remove.mutateAsync(c.id); toast.success("Consulta excluída"); }
+                    catch { toast.error("Não foi possível excluir a consulta. Tente de novo."); }
                   }}><Trash2 className="h-4 w-4" /></Button>
                 </div>
                 {c.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{c.notes}</p>}

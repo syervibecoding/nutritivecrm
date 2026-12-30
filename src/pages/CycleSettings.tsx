@@ -47,29 +47,35 @@ export default function CycleSettings() {
     try {
       if (editingId) {
         await updateConfig.mutateAsync({ id: editingId, label: form.label, days_after: form.days_after });
-        toast.success("Etapa atualizada!");
+        toast.success("Etapa atualizada");
       } else {
         const nextOrder = configs.length > 0 ? Math.max(...configs.map(c => c.step_order)) + 1 : 1;
+        // Identificador único: duas etapas "Retorno" não podem dividir o mesmo modelo de mensagem
+        const base = generateStepName(form.label, form.days_after);
+        const taken = new Set(configs.map((c) => c.step_name));
+        let stepName = base;
+        if (taken.has(stepName)) stepName = `${base}_${form.days_after}d`;
+        for (let n = 2; taken.has(stepName); n++) stepName = `${base}_${form.days_after}d_${n}`;
         await createConfig.mutateAsync({
-          step_name: generateStepName(form.label, form.days_after),
+          step_name: stepName,
           label: form.label,
           days_after: form.days_after,
           step_order: nextOrder,
         });
-        toast.success("Etapa criada!");
+        toast.success("Etapa criada");
       }
       setDialogOpen(false);
     } catch {
-      toast.error("Erro ao salvar etapa");
+      toast.error("Não foi possível salvar a etapa. Tente de novo.");
     }
   };
 
   const handleDelete = async (config: typeof configs[0]) => {
     try {
       await deleteConfig.mutateAsync({ id: config.id, step_name: config.step_name });
-      toast.success("Etapa removida!");
+      toast.success("Etapa excluída");
     } catch {
-      toast.error("Erro ao remover etapa");
+      toast.error("Não foi possível excluir a etapa. Tente de novo.");
     }
   };
 
@@ -77,7 +83,7 @@ export default function CycleSettings() {
 
   return (
     <div className="space-y-6 page-enter">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="type-page-title">Ciclo de Acompanhamento</h1>
           <p className="mt-1 text-sm text-muted-foreground">Configure as etapas do seu ciclo de follow-up</p>
@@ -108,12 +114,12 @@ export default function CycleSettings() {
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="ghost" className="rounded-xl" onClick={() => handleOpenEdit(config)}>
+                    <Button size="sm" variant="ghost" className="rounded-xl" aria-label={`Editar ${config.label}`} onClick={() => handleOpenEdit(config)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="ghost" className="rounded-xl text-destructive hover:text-destructive">
+                        <Button size="sm" variant="ghost" className="rounded-xl text-destructive hover:text-destructive" aria-label={`Excluir ${config.label}`}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </AlertDialogTrigger>

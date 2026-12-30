@@ -106,7 +106,13 @@ export default function PregnancyEditor() {
         <Button variant="ghost" className="gap-2 rounded-xl" onClick={() => navigate(`/pacientes/${patientId}?aba=gestacao`)}><ArrowLeft className="h-4 w-4" /> Voltar</Button>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm"><Switch checked={p.released_to_patient} onCheckedChange={(v) => update.mutate({ id: p.id, released_to_patient: v })} /> Disponível para a paciente</label>
-          <Button variant="outline" className="rounded-xl" onClick={() => update.mutate({ id: p.id, finished_at: p.finished_at ? null : format(new Date(), "yyyy-MM-dd") })}>{p.finished_at ? "Reabrir" : "Finalizar acompanhamento"}</Button>
+          <Button variant="outline" className="rounded-xl" onClick={() => {
+            if (!p.finished_at && !confirm("Finalizar o acompanhamento desta gestação? Dá para reabrir depois.")) return;
+            update.mutate({ id: p.id, finished_at: p.finished_at ? null : format(new Date(), "yyyy-MM-dd") }, {
+              onSuccess: () => toast.success(p.finished_at ? "Acompanhamento reaberto" : "Acompanhamento finalizado"),
+              onError: () => toast.error("Não foi possível salvar. Tente de novo."),
+            });
+          }}>{p.finished_at ? "Reabrir" : "Finalizar acompanhamento"}</Button>
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
         </div>
       </div>
@@ -177,7 +183,10 @@ export default function PregnancyEditor() {
                 <div key={w.id} className="flex items-center justify-between text-xs">
                   <span>{w.week}ª · {format(parseISO(w.measured_at), "dd/MM")}</span>
                   <span>{n1(w.weight_kg)} kg{w.weight_kg && height ? ` · IMC ${n1(bmi(Number(w.weight_kg), height))}` : ""}</span>
-                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label="Excluir semana" onClick={() => deleteWeek.mutate(w.id)}><Trash2 className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" className="h-6 w-6" aria-label="Excluir semana" onClick={() => {
+                    if (!confirm(`Excluir o registro da ${w.week}ª semana?`)) return;
+                    deleteWeek.mutate(w.id, { onError: () => toast.error("Não foi possível excluir a semana. Tente de novo.") });
+                  }}><Trash2 className="h-3 w-3" /></Button>
                 </div>
               ))}
             </div>

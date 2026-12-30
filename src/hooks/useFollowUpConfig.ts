@@ -41,11 +41,12 @@ export function useCreateFollowUpConfig() {
       if (error) throw error;
 
       // Also create a default message template for this step
-      await supabase.from("message_templates").insert({
+      const { error: tplError } = await supabase.from("message_templates").insert({
         user_id: user!.id,
         step_name: config.step_name,
         template_text: `Olá {nome}! Esta é uma mensagem de acompanhamento (${config.label}). Como você está?`,
       } as any);
+      if (tplError) throw tplError;
 
       return data;
     },
@@ -86,11 +87,12 @@ export function useDeleteFollowUpConfig() {
       if (error) throw error;
 
       // Also delete the corresponding message template
-      await supabase
+      const { error: tplError } = await supabase
         .from("message_templates")
         .delete()
         .eq("step_name", step_name)
         .eq("user_id", user!.id);
+      if (tplError) throw tplError;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["follow-up-configs"] });

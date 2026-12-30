@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -70,17 +71,17 @@ export function DocumentsSection({ patientId, kinds, title, emptyText }: {
                   </button>
                   {meta?.releasable && (
                     <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground" title="Disponível para o paciente no portal">
-                      <Switch checked={d.released_to_patient} onCheckedChange={async (v) => {
+                      <Switch checked={d.released_to_patient} onCheckedChange={(v) => safely(async () => {
                         await update.mutateAsync({ id: d.id, released_to_patient: v });
                         toast.success(v ? "Disponível para o paciente" : "Não está mais disponível para o paciente");
-                      }} />
+                      }, "Não foi possível mudar a liberação do documento.")} />
                       <span className="hidden sm:inline">Paciente</span>
                     </label>
                   )}
                   <div className="flex shrink-0">
                     <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => open(d.id)}><Pencil className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => { await duplicate.mutateAsync(d); toast.success("Documento duplicado"); }}><Copy className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm(`Excluir "${d.title}"?`)) await remove.mutateAsync(d.id); }}><Trash2 className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => safely(async () => { await duplicate.mutateAsync(d); toast.success("Documento duplicado"); }, "Não foi possível duplicar o documento.")}><Copy className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm(`Excluir "${d.title}"?`)) await remove.mutateAsync(d.id); }, "Não foi possível excluir o documento.")}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
               );

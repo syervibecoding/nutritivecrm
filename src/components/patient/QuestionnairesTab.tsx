@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -68,8 +69,8 @@ export function QuestionnairesTab({ patientId }: { patientId: string }) {
                 ) : <Badge variant="outline" className="rounded-full text-[10px]">Incompleto</Badge>}
                 <div className="flex shrink-0">
                   <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Abrir" onClick={() => open(r.id)}><Pencil className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Aplicar de novo com as mesmas respostas" title="Aplicar de novo com as mesmas respostas" onClick={async () => { const c = await duplicate.mutateAsync(r); open(c.id); }}><Copy className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm(`Excluir "${r.name}"?`)) await remove.mutateAsync(r.id); }}><Trash2 className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Aplicar de novo com as mesmas respostas" title="Aplicar de novo com as mesmas respostas" onClick={() => safely(async () => { const c = await duplicate.mutateAsync(r); open(c.id); }, "Não foi possível aplicar de novo.")}><Copy className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm(`Excluir "${r.name}"?`)) await remove.mutateAsync(r.id); }, "Não foi possível excluir o questionário.")}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </div>
             ))}

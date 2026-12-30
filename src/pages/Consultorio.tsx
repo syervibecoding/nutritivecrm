@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -91,9 +92,9 @@ export default function Consultorio() {
                       </div>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => setEditing({ id: t.id, kind: t.kind as DocumentKind, name: t.name, content: t.content })}><Pencil className="h-4 w-4" /></Button>
                       {custom ? (
-                        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Voltar ao modelo pronto" title="Voltar ao modelo pronto" onClick={async () => { if (confirm(`Descartar suas alterações e voltar ao modelo pronto "${t.name}"?`)) await deleteTemplate.mutateAsync(t.id); }}><RotateCcw className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Voltar ao modelo pronto" title="Voltar ao modelo pronto" onClick={() => safely(async () => { if (confirm(`Descartar suas alterações e voltar ao modelo pronto "${t.name}"?`)) await deleteTemplate.mutateAsync(t.id); }, "Não foi possível voltar ao modelo pronto.")}><RotateCcw className="h-4 w-4" /></Button>
                       ) : (
-                        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm(`Excluir o modelo "${t.name}"?`)) await deleteTemplate.mutateAsync(t.id); }}><Trash2 className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm(`Excluir o modelo "${t.name}"?`)) await deleteTemplate.mutateAsync(t.id); }, "Não foi possível excluir o modelo.")}><Trash2 className="h-4 w-4" /></Button>
                       )}
                     </div>
                   );

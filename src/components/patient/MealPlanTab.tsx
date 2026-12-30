@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -108,15 +109,15 @@ export function MealPlanTab({ patientId }: { patientId: string }) {
                   </button>
                   <div className="flex items-center">
                     <label className="mr-2 flex items-center gap-2 text-xs text-muted-foreground" title="Disponível para o paciente no portal">
-                      <Switch checked={p.released_to_patient} onCheckedChange={async (v) => {
+                      <Switch checked={p.released_to_patient} onCheckedChange={(v) => safely(async () => {
                         await update.mutateAsync({ id: p.id, released_to_patient: v });
                         toast.success(v ? "Plano disponível no portal do paciente" : "Plano retirado do portal");
-                      }} />
+                      }, "Não foi possível mudar a liberação do plano.")} />
                       <span className="hidden sm:inline">Paciente</span>
                     </label>
                     <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => navigate(`/pacientes/${patientId}/plano/${p.id}`)}><Pencil className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => { await duplicate.mutateAsync(p); toast.success("Plano duplicado"); }}><Copy className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir este plano?")) await remove.mutateAsync(p.id); }}><Trash2 className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => safely(async () => { await duplicate.mutateAsync(p); toast.success("Plano duplicado"); }, "Não foi possível duplicar o plano.")}><Copy className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm("Excluir este plano?")) await remove.mutateAsync(p.id); }, "Não foi possível excluir o plano.")}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
               );

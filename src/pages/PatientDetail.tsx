@@ -54,7 +54,7 @@ export default function PatientDetail() {
   const markSent = useMarkStepSent();
   const unmarkSent = useUnmarkStepSent();
   const handleUndoSent = async (stepId: string) => {
-    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Erro ao desfazer"); }
+    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Não foi possível desfazer o envio. Tente de novo."); }
   };
   const updatePatient = useUpdatePatient();
   const queryClient = useQueryClient();
@@ -102,7 +102,7 @@ export default function PatientDetail() {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Não foi possível marcar como enviado. Tente de novo."); }
   };
 
   return (
@@ -113,9 +113,9 @@ export default function PatientDetail() {
 
       <Card className="card-soft interactive-card">
         <CardContent className="p-4 sm:p-6">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary">
                 {patient.name.charAt(0)}
               </div>
               <div>
@@ -257,13 +257,14 @@ export default function PatientDetail() {
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>Excluir paciente?</AlertDialogTitle>
-                    <AlertDialogDescription>Todos os dados de {patient.name} serão removidos permanentemente.</AlertDialogDescription>
+                    <AlertDialogDescription>Todos os dados de {patient.name} serão removidos permanentemente: acompanhamento, consultas, avaliações, planos, documentos, exames e fotos do diário. Não dá para desfazer.</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel className="rounded-xl">Cancelar</AlertDialogCancel>
-                    <AlertDialogAction className="rounded-xl" onClick={async () => {
-                      try { await deletePatient.mutateAsync(patient.id); toast.success("Excluído!"); navigate("/pacientes"); } catch { toast.error("Erro"); }
-                    }}>Excluir</AlertDialogAction>
+                    <AlertDialogAction className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={deletePatient.isPending} onClick={async (e) => {
+                      e.preventDefault();
+                      try { await deletePatient.mutateAsync(patient.id); toast.success("Paciente excluído"); navigate("/pacientes"); } catch { toast.error("Não foi possível excluir o paciente. Tente de novo."); }
+                    }}>{deletePatient.isPending ? "Excluindo..." : "Excluir"}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -300,8 +301,9 @@ export default function PatientDetail() {
         <TabsContent value="acompanhamento">
       <Card className="card-soft interactive-card">
         <CardContent className="p-4 sm:p-6">
-          <h2 className="mb-5 type-section-title">Timeline de Acompanhamento</h2>
+          <h2 className="mb-5 type-section-title">Linha do tempo do acompanhamento</h2>
           <div className="space-y-3">
+            {steps.length === 0 && <p className="text-sm text-muted-foreground">Este paciente não tem etapas de acompanhamento. Configure as etapas em "Ciclo" para os próximos cadastros.</p>}
             {steps.map((step, i) => (
               <div key={step.id} className="flex items-center gap-4">
                 <div className="flex flex-col items-center">

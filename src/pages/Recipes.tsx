@@ -1,3 +1,5 @@
+import { MacroChip } from "@/components/foods/MacroChip";
+import { safely } from "@/lib/safely";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
@@ -13,6 +15,7 @@ import { recipePerServing } from "@/lib/nutrition/recipes";
 import { toast } from "sonner";
 
 const n0 = (v?: number) => (v === undefined ? "—" : Math.round(v).toLocaleString("pt-BR"));
+const n1 = (v?: number) => (v === undefined ? "—" : v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }));
 
 export default function Recipes() {
   const navigate = useNavigate();
@@ -72,17 +75,24 @@ export default function Recipes() {
                       {r.category && <Badge variant="outline" className="rounded-full text-[10px]">{r.category}</Badge>}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {r.servings} {r.servings === 1 ? "porção" : "porções"}
-                      {ps ? ` · por porção: ${n0(ps.kcal)} kcal · P ${n0(ps.ptn)} g · C ${n0(ps.cho)} g · G ${n0(ps.lip)} g` : ""}
-                      {` · código ${r.share_code}`}
+                      {r.servings} {r.servings === 1 ? "porção" : "porções"}{` · código ${r.share_code}`}
                     </p>
+                    {ps && (
+                      <p className="mt-1 flex flex-wrap items-center gap-1">
+                        <span className="text-[11px] text-muted-foreground">por porção:</span>
+                        <MacroChip kind="kcal">{n0(ps.kcal)} kcal</MacroChip>
+                        <MacroChip kind="ptn">P {n1(ps.ptn)}</MacroChip>
+                        <MacroChip kind="cho">C {n1(ps.cho)}</MacroChip>
+                        <MacroChip kind="lip">L {n1(ps.lip)}</MacroChip>
+                      </p>
+                    )}
                   </button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => {
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => safely(async () => {
                     const { id: _id, share_code: _c, created_at: _ca, updated_at: _u, user_id: _uid, ...rest } = r;
                     await save.mutateAsync({ ...rest, name: `${r.name} (cópia)` });
                     toast.success("Receita duplicada");
-                  }}><Copy className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm(`Excluir "${r.name}"? Planos já salvos mantêm os valores copiados.`)) await remove.mutateAsync(r.id); }}><Trash2 className="h-4 w-4" /></Button>
+                  }, "Não foi possível duplicar a receita.")}><Copy className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm(`Excluir "${r.name}"? Planos já salvos mantêm os valores copiados.`)) await remove.mutateAsync(r.id); }, "Não foi possível excluir a receita.")}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               );
             })}

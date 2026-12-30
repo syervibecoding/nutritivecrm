@@ -10,7 +10,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate, Navigate } from "react-router-dom";
 import { format, addDays, parseISO } from "date-fns";
-import { FOLLOW_UP_STEPS, buildWhatsAppUrl, cycleLengthDays, daysUntilCycleEnd, fillTemplate } from "@/lib/follow-up";
+import { stepLabel, buildWhatsAppUrl, cycleLengthDays, daysUntilCycleEnd, fillTemplate } from "@/lib/follow-up";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { toast } from "sonner";
 
@@ -77,8 +77,7 @@ const Index = () => {
   const overduePayments = activePatients.filter((p) => (p as any).payment_status === "atrasado");
   const pendingPayments = activePatients.filter((p) => (p as any).payment_status === "pendente");
 
-  const stepLabel = (name: string) =>
-    FOLLOW_UP_STEPS.find((s) => s.name === name)?.label ?? name;
+  const labelOf = (name: string) => stepLabel(name, followUpConfigs);
 
   const handleWhatsApp = (task: any) => {
     const patient = task.patients;
@@ -93,7 +92,7 @@ const Index = () => {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Não foi possível marcar como enviado. Tente de novo."); }
   };
 
   return (
@@ -111,7 +110,7 @@ const Index = () => {
           { label: "Pacientes Ativos", value: activePatients.length, icon: Users, color: "bg-primary/10 text-primary" },
           { label: "Receita Ativa", value: `R$ ${totalRevenue.toFixed(2).replace('.', ',')}`, icon: DollarSign, color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400" },
           { label: "Aniversariantes", value: birthdays.length, icon: Cake, color: "bg-accent/10 text-accent", sub: "este mês" },
-          { label: "Tarefas Hoje", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "pendentes" },
+          { label: "Mensagens a enviar", value: todayTasks.length, icon: ClipboardList, color: "bg-primary/10 text-primary", sub: "hoje e atrasadas" },
         ].map((item) => (
           <Card key={item.label} className="card-soft interactive-card overflow-hidden">
             <CardContent className="p-4 sm:p-5">
@@ -243,7 +242,7 @@ const Index = () => {
                     <div>
                       <p className="text-sm font-medium">{task.patients?.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {stepLabel(task.step_name)} · {format(parseISO(task.due_date), "dd/MM")}
+                        {labelOf(task.step_name)} · {format(parseISO(task.due_date), "dd/MM")}
                       </p>
                     </div>
                   </div>
@@ -261,6 +260,9 @@ const Index = () => {
                 </div>
               ))}
             </div>
+          )}
+          {todayTasks.length > 10 && (
+            <Button variant="link" className="mt-2 h-auto p-0 text-sm" onClick={() => navigate("/agenda")}>Ver todas as {todayTasks.length} na Agenda <ArrowRight className="ml-1 h-3 w-3" /></Button>
           )}
         </CardContent>
       </Card>

@@ -12,7 +12,7 @@ describe("FoodSearch", () => {
     fireEvent.change(screen.getByPlaceholderText(/Buscar alimento/), { target: { value: "queijo" } });
     act(() => { vi.advanceTimersByTime(250); });
     expect(screen.getByText("P 3,6")).toBeInTheDocument();
-    expect(screen.getByText("G 14")).toBeInTheDocument();
+    expect(screen.getByText("L 14")).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByText("fora"));
     act(() => { vi.advanceTimersByTime(250); });
     expect(screen.queryByText("Pão de queijo")).toBeNull();

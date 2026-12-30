@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { MacroChip } from "./MacroChip";
 import { SourceBadge } from "./SourceBadge";
 
-const fmt = (v?: number) => (v ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+// Nutriente não analisado aparece como "—" (igual à tela de Alimentos), não como 0
+const fmt = (v?: number | null) => (v === undefined || v === null || Number.isNaN(v) ? "—" : v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }));
 import { hasEnergyData, searchFoods, type Food } from "@/lib/nutrition/foods";
 
 /** Campo de busca de alimentos com lista de resultados navegável pelo teclado. */
@@ -82,10 +83,10 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (m�
                 <span className="block truncate">{f.name}</span>
                 {hasEnergyData(f) ? (
                   <span className="mt-1 flex flex-wrap items-center gap-1">
-                    <MacroChip kind="kcal">{Math.round(f.nutrients.kcal!)} kcal</MacroChip>
+                    <MacroChip kind="kcal">{f.nutrients.kcal == null ? "—" : Math.round(f.nutrients.kcal)} kcal</MacroChip>
                     <MacroChip kind="ptn">P {fmt(f.nutrients.ptn)}</MacroChip>
                     <MacroChip kind="cho">C {fmt(f.nutrients.cho)}</MacroChip>
-                    <MacroChip kind="lip">G {fmt(f.nutrients.lip)}</MacroChip>
+                    <MacroChip kind="lip">L {fmt(f.nutrients.lip)}</MacroChip>
                     <span className="text-[11px] text-muted-foreground">por 100 {f.unit}</span>
                   </span>
                 ) : <span className="text-xs text-muted-foreground">sem dados de energia</span>}

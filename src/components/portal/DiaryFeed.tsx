@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Send, X } from "lucide-react";
@@ -41,13 +42,13 @@ export function DiaryFeed({ entries, showPatient }: { entries: DiaryEntryView[];
             {e.messages.map((m) => (
               <div key={m.id} className={cn("flex items-start justify-between gap-2 rounded-xl px-3 py-2 text-sm", m.author === "nutri" ? "bg-primary/10" : "bg-muted")}>
                 <span>{m.author === "patient" && <strong className="mr-1">Paciente:</strong>}{m.body}</span>
-                {m.author === "nutri" && <button type="button" aria-label="Apagar mensagem" className="text-muted-foreground" onClick={() => message.mutate({ entry_id: e.id, deleteId: m.id })}><X className="h-3.5 w-3.5" /></button>}
+                {m.author === "nutri" && <button type="button" aria-label="Apagar mensagem" className="text-muted-foreground" onClick={() => { if (confirm("Apagar este comentário?")) message.mutate({ entry_id: e.id, deleteId: m.id }, { onError: () => toast.error("Não foi possível apagar o comentário.") }); }}><X className="h-3.5 w-3.5" /></button>}
               </div>
             ))}
             <div className="flex gap-2">
               <Input className="h-9 rounded-xl" maxLength={200} placeholder="Comentar (até 200 caracteres)" value={draft[e.id] ?? ""} onChange={(ev) => setDraft((d) => ({ ...d, [e.id]: ev.target.value }))} />
               <Button size="icon" className="h-9 w-9 shrink-0 rounded-xl" aria-label="Enviar" disabled={!draft[e.id]?.trim() || message.isPending}
-                onClick={async () => { await message.mutateAsync({ entry_id: e.id, body: draft[e.id].trim() }); setDraft((d) => ({ ...d, [e.id]: "" })); }}>
+                onClick={async () => { try { await message.mutateAsync({ entry_id: e.id, body: draft[e.id].trim() }); setDraft((d) => ({ ...d, [e.id]: "" })); } catch { toast.error("Não foi possível enviar o comentário. Tente de novo."); } }}>
                 <Send className="h-4 w-4" />
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import { MacroChip } from "@/components/foods/MacroChip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Copy, Printer, Save, Trash2 } from "lucide-react";
@@ -169,7 +170,10 @@ export default function RecipeEditor() {
             <h2 className="type-section-title">Por porção</h2>
             {portion && <p className="text-xs text-muted-foreground">1 porção = {n1(portion.grams)} {unit}</p>}
             {[["kcal", "Energia", "kcal"], ["ptn", "Proteína", "g"], ["cho", "Carboidrato", "g"], ["lip", "Lipídio", "g"], ["fib", "Fibra", "g"], ["na", "Sódio", "mg"]].map(([k, l, u]) => (
-              <div key={k} className="flex justify-between text-sm"><span className="text-muted-foreground">{l}</span><span>{n1(perServing[k as keyof typeof perServing])} {u}</span></div>
+              <div key={k} className="flex items-center justify-between text-sm"><span className="text-muted-foreground">{l}</span>
+                {k === "kcal" || k === "ptn" || k === "cho" || k === "lip"
+                  ? <MacroChip kind={k}>{n1(perServing[k as keyof typeof perServing])} {u}</MacroChip>
+                  : <span>{n1(perServing[k as keyof typeof perServing])} {u}</span>}</div>
             ))}
             <details className="pt-2 text-xs print:hidden">
               <summary className="cursor-pointer text-muted-foreground">Por 100 {unit} (todos os nutrientes)</summary>

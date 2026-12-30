@@ -187,7 +187,7 @@ export function useFollowUpSteps(patientId: string | undefined) {
         .from("follow_up_steps")
         .select("*")
         .eq("patient_id", patientId!)
-        .order("step_order");
+        .order("due_date").order("step_order");
       if (error) throw error;
       return data;
     },

@@ -77,7 +77,7 @@ export default function Foods() {
               <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground">
-                  <tr><th className="py-2">Alimento</th><th>Fonte</th><th className="text-right">kcal</th><th className="text-right">Proteína</th><th className="text-right">Carbo.</th><th className="text-right">Lipídio</th><th className="text-right">Fibra</th></tr>
+                  <tr><th className="py-2">Alimento</th><th>Fonte</th><th className="text-right">kcal</th><th className="text-right text-red-700">Proteína</th><th className="text-right text-amber-700">Carbo.</th><th className="text-right text-blue-700">Lipídio</th><th className="text-right">Fibra</th></tr>
                 </thead>
                 <tbody>
                   {list.slice(0, 300).map((f) => (
@@ -85,9 +85,9 @@ export default function Foods() {
                       <td className="py-2">{f.name}<span className="block text-xs text-muted-foreground">{f.category}</span></td>
                       <td><SourceBadge source={f.source} /></td>
                       <td className="text-right">{fmt(f.nutrients.kcal)}</td>
-                      <td className="text-right">{fmt(f.nutrients.ptn)}</td>
-                      <td className="text-right">{fmt(f.nutrients.cho)}</td>
-                      <td className="text-right">{fmt(f.nutrients.lip)}</td>
+                      <td className="text-right text-red-800 dark:text-red-300">{fmt(f.nutrients.ptn)}</td>
+                      <td className="text-right text-amber-800 dark:text-amber-300">{fmt(f.nutrients.cho)}</td>
+                      <td className="text-right text-blue-800 dark:text-blue-300">{fmt(f.nutrients.lip)}</td>
                       <td className="text-right">{fmt(f.nutrients.fib)}</td>
                     </tr>
                   ))}

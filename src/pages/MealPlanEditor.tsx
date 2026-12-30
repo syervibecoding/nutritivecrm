@@ -214,7 +214,7 @@ export default function MealPlanEditor() {
                           {/* No celular cada alimento vira um cartão; a partir de md volta a ser tabela */}
                           <table className="block w-full text-sm md:table print:table">
                             <thead className="hidden text-left text-xs text-muted-foreground md:table-header-group print:table-header-group">
-                              <tr><th className="py-1">Alimento</th><th>Quantidade</th><th>Medida</th><th className="px-1 text-center">g/ml</th><th className="px-1 text-center">kcal</th><th className="px-1 text-center text-red-700">Proteína</th><th className="px-1 text-center text-amber-700">Carbo.</th><th className="px-1 text-center text-blue-700">Gordura</th><th className="print:hidden" /></tr>
+                              <tr><th className="py-1">Alimento</th><th>Quantidade</th><th>Medida</th><th className="px-1 text-center">g/ml</th><th className="px-1 text-center">kcal</th><th className="px-1 text-center text-red-700">Proteína</th><th className="px-1 text-center text-amber-700">Carbo.</th><th className="px-1 text-center text-blue-700">Lipídio</th><th className="print:hidden" /></tr>
                             </thead>
                             <tbody className="block space-y-2 md:table-row-group md:space-y-0 print:table-row-group">
                               {meal.items.map((it) => {
@@ -313,22 +313,22 @@ export default function MealPlanEditor() {
                 <NumberField label="Lipídio" unit="%" value={targets.fatPct} onChange={(v) => { setTargets((t) => ({ ...t, fatPct: v })); touch(); }} />
               </div>
               {pctSum > 0 && pctSum !== 100 && <p className="text-xs text-amber-600">Os percentuais somam {pctSum}%.</p>}
-              {targets.proteinGPerKg && !weightKg && <p className="text-xs text-amber-600">Sem peso na antropometria: a proteína por kg não pode ser calculada.</p>}
+              {!!targets.proteinGPerKg && !weightKg && <p className="text-xs text-amber-600">Sem peso na antropometria: a proteína por kg não pode ser calculada.</p>}
             </CardContent></Card>
 
             <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
               <h2 className="type-section-title">Total do dia</h2>
               {[
-                { label: "Energia", value: totals.kcal, target: targets.kcal, unit: "kcal", d: 0 },
-                { label: "Proteína", value: totals.ptn, target: goal?.protein, unit: "g", d: 1, pct: dist.proteinPct },
-                { label: "Carboidrato", value: totals.cho, target: goal?.carb, unit: "g", d: 1, pct: dist.carbPct },
-                { label: "Lipídio", value: totals.lip, target: goal?.fat, unit: "g", d: 1, pct: dist.fatPct },
-                { label: "Fibra", value: totals.fib, unit: "g", d: 1 },
+                { label: "Energia", value: totals.kcal, target: targets.kcal, unit: "kcal", d: 0, dot: "bg-slate-500" },
+                { label: "Proteína", value: totals.ptn, target: goal?.protein, unit: "g", d: 1, pct: dist.proteinPct, dot: "bg-red-500" },
+                { label: "Carboidrato", value: totals.cho, target: goal?.carb, unit: "g", d: 1, pct: dist.carbPct, dot: "bg-amber-500" },
+                { label: "Lipídio", value: totals.lip, target: goal?.fat, unit: "g", d: 1, pct: dist.fatPct, dot: "bg-blue-500" },
+                { label: "Fibra", value: totals.fib, unit: "g", d: 1, dot: undefined as string | undefined },
               ].map((r) => {
                 const a = r.target && r.value !== undefined ? adequacy(r.value, r.target) : null;
                 return (
                   <div key={r.label} className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{r.label}{r.pct !== undefined && totals.kcal ? ` · ${n1(r.pct)}%` : ""}</span>
+                    <span className="flex items-center gap-1.5 text-muted-foreground">{r.dot && <span className={cn("h-2 w-2 rounded-full", r.dot)} aria-hidden />}{r.label}{r.pct !== undefined && totals.kcal ? ` · ${n1(r.pct)}%` : ""}</span>
                     <span className="text-right">
                       <span className="font-medium">{r.d ? n1(r.value) : n0(r.value)} {r.unit}</span>
                       {r.target ? <span className="text-xs text-muted-foreground"> / {r.d ? n1(r.target) : n0(r.target)}</span> : null}

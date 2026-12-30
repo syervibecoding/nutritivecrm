@@ -54,7 +54,7 @@ export default function NewPatient() {
       } as any);
       toast.success("Paciente cadastrado!");
       navigate("/pacientes");
-    } catch { toast.error("Erro ao cadastrar"); }
+    } catch { toast.error("Não foi possível cadastrar o paciente. Tente de novo."); }
   }
 
   return (

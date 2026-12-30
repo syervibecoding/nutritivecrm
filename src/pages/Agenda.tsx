@@ -21,7 +21,7 @@ export default function Agenda() {
   const markSent = useMarkStepSent();
   const unmarkSent = useUnmarkStepSent();
   const handleUndoSent = async (stepId: string) => {
-    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Erro ao desfazer"); }
+    try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Não foi possível desfazer o envio. Tente de novo."); }
   };
   const navigate = useNavigate();
 
@@ -68,7 +68,7 @@ export default function Agenda() {
   };
 
   const handleMarkSent = async (stepId: string) => {
-    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Erro"); }
+    try { await markSent.mutateAsync(stepId); toast.success("Marcado como enviado"); } catch { toast.error("Não foi possível marcar como enviado. Tente de novo."); }
   };
 
   return (

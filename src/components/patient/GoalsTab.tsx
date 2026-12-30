@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useMemo, useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
 import { CalendarCheck, Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -91,16 +92,16 @@ export function GoalsTab({ patientId }: { patientId: string }) {
                     </div>
                     <div className="flex items-center gap-1">
                       <label className="mr-2 flex items-center gap-2 text-xs text-muted-foreground" title="Disponível para o paciente no portal">
-                        <Switch checked={g.released_to_patient} onCheckedChange={(v) => update.mutate({ id: g.id, released_to_patient: v })} /> Paciente
+                        <Switch checked={g.released_to_patient} onCheckedChange={(v) => update.mutate({ id: g.id, released_to_patient: v }, { onSuccess: () => toast.success(v ? "Meta disponível no portal" : "Meta retirada do portal"), onError: () => toast.error("Não foi possível mudar a liberação da meta.") })} /> Paciente
                       </label>
                       {isDueOn(g, now) && (
-                        <Button size="sm" variant={todayCheck ? "default" : "outline"} className="h-8 rounded-xl" onClick={() => toggle.mutate({ goalId: g.id, date: todayStr, existingId: todayCheck?.id })}>
+                        <Button size="sm" variant={todayCheck ? "default" : "outline"} className="h-8 rounded-xl" onClick={() => toggle.mutate({ goalId: g.id, date: todayStr, existingId: todayCheck?.id }, { onError: () => toast.error("Não foi possível registrar o check-in. Tente de novo.") })}>
                           <CalendarCheck className="mr-1 h-4 w-4" /> {todayCheck ? "Feito hoje" : "Check-in hoje"}
                         </Button>
                       )}
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => openDraft(g)}><Pencil className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => duplicate.mutate({ ...g, end_date: format(addDays(new Date(), Math.max(1, Math.round((parseISO(g.end_date).getTime() - parseISO(g.start_date).getTime()) / 864e5))), "yyyy-MM-dd") })}><Copy className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm(`Excluir a meta "${g.name}"?`)) await remove.mutateAsync(g.id); }}><Trash2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => duplicate.mutate({ ...g, end_date: format(addDays(new Date(), Math.max(1, Math.round((parseISO(g.end_date).getTime() - parseISO(g.start_date).getTime()) / 864e5))), "yyyy-MM-dd") }, { onSuccess: () => toast.success("Meta duplicada"), onError: () => toast.error("Não foi possível duplicar a meta.") })}><Copy className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm(`Excluir a meta "${g.name}"?`)) await remove.mutateAsync(g.id); }, "Não foi possível excluir a meta.")}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>
                   {/* Barra: período inteiro (fundo), esperado até hoje (cinza) e realizado (cor) */}

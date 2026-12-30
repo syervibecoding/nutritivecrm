@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate } from "react-router-dom";
@@ -57,7 +58,7 @@ export function PregnancyTab({ patientId, heightCm }: { patientId: string; heigh
                 </p>
                 <p className="text-xs text-muted-foreground">{p.finished_at ? `Finalizado em ${format(parseISO(p.finished_at), "dd/MM/yyyy")}` : ga ? `${Math.min(ga.weeks, 42)} semanas e ${ga.days} dias hoje` : ""}</p>
               </button>
-              <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir este acompanhamento e todas as semanas registradas?")) await remove.mutateAsync(p.id); }}><Trash2 className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm("Excluir este acompanhamento e todas as semanas registradas?")) await remove.mutateAsync(p.id); }, "Não foi possível excluir o acompanhamento.")}><Trash2 className="h-4 w-4" /></Button>
             </div>
           );
         })}

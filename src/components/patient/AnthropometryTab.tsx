@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useNavigate } from "react-router-dom";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -75,8 +76,8 @@ export function AnthropometryTab({ patientId }: { patientId: string }) {
                         <td>{num(r.waistHipRatio)}</td>
                         <td className="text-right">
                           <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => open(a)}><Pencil className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={async () => { await duplicate.mutateAsync(a); toast.success("Avaliação duplicada"); }}><Copy className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir esta avaliação?")) await remove.mutateAsync(a.id); }}><Trash2 className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Duplicar" onClick={() => safely(async () => { await duplicate.mutateAsync(a); toast.success("Avaliação duplicada"); }, "Não foi possível duplicar a avaliação.")}><Copy className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm("Excluir esta avaliação?")) await remove.mutateAsync(a.id); }, "Não foi possível excluir a avaliação.")}><Trash2 className="h-4 w-4" /></Button>
                         </td>
                       </tr>
                     );

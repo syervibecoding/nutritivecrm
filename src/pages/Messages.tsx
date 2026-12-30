@@ -6,20 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useMessageTemplates, useUpdateTemplate } from "@/hooks/usePatients";
 import { toast } from "sonner";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { stepLabel, stepRank } from "@/lib/follow-up";
 
-const STEP_LABELS: Record<string, string> = {
-  pos_consulta: "Pós-Consulta",
-  "7_dias": "7 Dias",
-  "15_dias": "15 Dias",
-  "30_dias": "30 Dias + Ebook",
-  "45_dias": "45 Dias",
-  "60_dias": "60 Dias",
-  encerramento: "Encerramento",
-  reagendamento: "Reagendamento",
-};
 
 export default function Messages() {
-  const { data: templates = [], isLoading } = useMessageTemplates();
+  const { data: rawTemplates = [], isLoading } = useMessageTemplates();
+  const { data: configs = [] } = useFollowUpConfigs();
+  // Na ordem do ciclo (7 dias antes de 15 dias), não em ordem alfabética
+  const templates = [...rawTemplates].sort((a, b) => stepRank(a.step_name, configs) - stepRank(b.step_name, configs));
   const updateTemplate = useUpdateTemplate();
   const [edits, setEdits] = useState<Record<string, string>>({});
 
@@ -29,8 +24,8 @@ export default function Messages() {
     try {
       await updateTemplate.mutateAsync({ id, template_text: text });
       setEdits((prev) => { const next = { ...prev }; delete next[id]; return next; });
-      toast.success("Salvo!");
-    } catch { toast.error("Erro"); }
+      toast.success("Mensagem salva");
+    } catch { toast.error("Não foi possível salvar a mensagem. Tente de novo."); }
   };
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Carregando...</p>;
@@ -51,7 +46,7 @@ export default function Messages() {
             <Card key={t.id} className="card-soft interactive-card">
               <CardContent className="p-4 sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">{STEP_LABELS[t.step_name] || t.step_name}</h3>
+                  <h3 className="text-sm font-semibold">{stepLabel(t.step_name, configs)}</h3>
                   {isEdited && (
                     <Button size="sm" className="rounded-xl" onClick={() => handleSave(t.id)} disabled={updateTemplate.isPending}>
                       <Save className="mr-1 h-3 w-3" /> Salvar

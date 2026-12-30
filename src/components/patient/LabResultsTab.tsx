@@ -1,3 +1,4 @@
+import { safely } from "@/lib/safely";
 import { useMemo, useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
 import { Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
@@ -129,7 +130,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
                     <div>
                       <Button size="sm" variant="ghost" className="h-8 rounded-xl text-xs" disabled={aiBusy === r.id} onClick={() => interpret(r.id, r.notes)}><Sparkles className="mr-1 h-3.5 w-3.5" />{aiBusy === r.id ? "Interpretando..." : "Interpretar com IA"}</Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Editar" onClick={() => setDraft({ id: r.id, collected_at: r.collected_at, laboratory: r.laboratory ?? "", notes: r.notes ?? "", results: values })}><Pencil className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={async () => { if (confirm("Excluir estes resultados?")) await remove.mutateAsync(r.id); }}><Trash2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir" onClick={() => safely(async () => { if (confirm("Excluir estes resultados?")) await remove.mutateAsync(r.id); }, "Não foi possível excluir os resultados.")}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>
                   <div className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -157,13 +158,13 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
           <DialogHeader><DialogTitle>Interpretação dos exames</DialogTitle><DialogDescription>{AI_NOTICE}</DialogDescription></DialogHeader>
           {ai && <div className="doc-content rounded-xl border p-4 text-sm" dangerouslySetInnerHTML={{ __html: ai.html }} />}
           <div className="flex flex-wrap gap-2">
-            <Button className="rounded-xl" onClick={async () => {
+            <Button className="rounded-xl" onClick={() => safely(async () => {
               if (!ai) return;
               const notes = `${ai.notes ? `${ai.notes}\n\n` : ""}Interpretação (IA):\n${htmlToLines(ai.html)}`;
               await update.mutateAsync({ id: ai.id, notes });
               setAi(null);
               toast.success("Interpretação salva nas observações");
-            }}>Salvar nas observações</Button>
+            }, "Não foi possível salvar a interpretação.")}>Salvar nas observações</Button>
             <Button variant="ghost" className="rounded-xl" onClick={() => setAi(null)}>Descartar</Button>
           </div>
         </DialogContent>

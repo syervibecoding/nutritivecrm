@@ -61,3 +61,21 @@ export function fillTemplate(template: string, vars: Record<string, string>): st
 }
 
 export const STATUS_LABELS: Record<string, string> = { ativo: "Ativo", finalizado: "Finalizado", reagendado: "Reagendado" };
+
+const EXTRA_LABELS: Record<string, string> = { encerramento: "Encerramento", reagendamento: "Reagendamento" };
+
+/** Nome da etapa para exibir: o configurado em "Ciclo"; senão o padrão; senão o identificador legível. */
+export function stepLabel(name: string, configs?: { step_name: string; label: string }[]) {
+  return configs?.find((c) => c.step_name === name)?.label
+    ?? FOLLOW_UP_STEPS.find((s) => s.name === name)?.label
+    ?? EXTRA_LABELS[name]
+    ?? name.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+}
+
+/** Ordem das etapas pelos dias do ciclo; mensagens fora do ciclo (encerramento etc.) vão para o fim. */
+export function stepRank(name: string, configs?: { step_name: string; days_after: number }[]) {
+  const c = configs?.find((x) => x.step_name === name);
+  if (c) return c.days_after;
+  const d = FOLLOW_UP_STEPS.find((s) => s.name === name);
+  return d ? d.days : 10_000;
+}
