@@ -22,7 +22,7 @@ export default function Login() {
     if (error) {
       toast.error(error.message === "Invalid login credentials" ? "Email ou senha incorretos" : error.message);
     } else {
-      navigate("/dashboard");
+      navigate("/entrar");
     }
   };
 

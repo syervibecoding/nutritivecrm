@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -10,6 +10,9 @@ import { AppLayout } from "@/components/AppLayout";
 import { SubscriptionGate } from "@/components/SubscriptionGate";
 
 import Landing from "./pages/Landing";
+import Reservations from "./pages/Reservations";
+import ReservationPublic from "./pages/ReservationPublic";
+import { EntryRedirect } from "./components/EntryRedirect";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -41,11 +44,15 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/entrar" element={<ProtectedRoute><EntryRedirect /></ProtectedRoute>} />
+            <Route path="/reservar/:token" element={<ReservationPublic />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/assinatura" element={<ProtectedRoute><Assinatura /></ProtectedRoute>} />
-            <Route element={<ProtectedRoute><SubscriptionGate><AppLayout /></SubscriptionGate></ProtectedRoute>}>
+            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+              <Route path="/reservas" element={<Reservations />} />
+              <Route element={<SubscriptionGate><Outlet /></SubscriptionGate>}>
 
               <Route path="/dashboard" element={<Index />} />
               <Route path="/master" element={<MasterDashboard />} />
@@ -57,6 +64,7 @@ const App = () => (
               <Route path="/mensagens" element={<Messages />} />
               <Route path="/configuracoes/ciclo" element={<CycleSettings />} />
               <Route path="/aparencia" element={<Appearance />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

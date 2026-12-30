@@ -22,11 +22,11 @@ function ImpersonationBanner() {
 
 function AppLayoutInner() {
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background md:flex-row">
       <AppSidebar />
-      <main className="ml-64 flex-1 overflow-y-auto">
+      <main className="min-w-0 flex-1 overflow-y-auto md:ml-64">
         <ImpersonationBanner />
-        <div className="mx-auto max-w-5xl px-8 py-8">
+        <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </div>
       </main>

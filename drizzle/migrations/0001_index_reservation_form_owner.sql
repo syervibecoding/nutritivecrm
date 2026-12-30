@@ -1,0 +1,1 @@
+CREATE INDEX reservation_requests_form_owner_idx ON public.reservation_requests(reservation_form_id,user_id);

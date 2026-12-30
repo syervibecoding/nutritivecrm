@@ -246,6 +246,124 @@ export type Database = {
         }
         Relationships: []
       }
+      reservation_forms: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          invitation: string
+          is_active: boolean
+          public_token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          id?: string
+          invitation?: string
+          is_active?: boolean
+          public_token?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          invitation?: string
+          is_active?: boolean
+          public_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_forms_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservation_requests: {
+        Row: {
+          attendance_preference: string
+          city: string | null
+          consent: boolean
+          consent_at: string
+          consent_version: string
+          contact_availability: string
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          objective: string | null
+          phone: string
+          reservation_form_id: string
+          status: string
+          submission_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attendance_preference?: string
+          city?: string | null
+          consent: boolean
+          consent_at?: string
+          consent_version?: string
+          contact_availability?: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          objective?: string | null
+          phone: string
+          reservation_form_id: string
+          status?: string
+          submission_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attendance_preference?: string
+          city?: string | null
+          consent?: boolean
+          consent_at?: string
+          consent_version?: string
+          contact_availability?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          objective?: string | null
+          phone?: string
+          reservation_form_id?: string
+          status?: string
+          submission_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_requests_reservation_form_id_user_id_fkey"
+            columns: ["reservation_form_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "reservation_forms"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "reservation_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean | null
@@ -352,6 +470,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      submit_reservation: {
+        Args: { p_payload: Json; p_submission_id: string; p_token: string }
+        Returns: undefined
       }
     }
     Enums: {
