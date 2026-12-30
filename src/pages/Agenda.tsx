@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useFollowUpAll, useMessageTemplates, useMarkStepSent, useUnmarkStepSent } from "@/hooks/usePatients";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
-import { format, isSameDay } from "date-fns";
+import { format, isSameDay, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MessageCircle, Check, Undo2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -61,7 +61,7 @@ export default function Agenda() {
     if (!template) { toast.error("Template não encontrado"); return; }
     const message = fillTemplate(template.template_text, {
       nome: patient.name,
-      data_consulta: format(new Date(patient.first_consultation_date), "dd/MM/yyyy"),
+      data_consulta: format(parseISO(patient.first_consultation_date), "dd/MM/yyyy"),
     });
     window.open(buildWhatsAppUrl(patient.phone, message), "_blank");
   };

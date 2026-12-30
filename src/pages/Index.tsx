@@ -8,7 +8,7 @@ import { usePackages } from "@/hooks/usePackages";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate, Navigate } from "react-router-dom";
-import { format, addDays } from "date-fns";
+import { format, addDays, parseISO } from "date-fns";
 import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { toast } from "sonner";
 
@@ -42,11 +42,11 @@ const Index = () => {
 
   const birthdays = patients.filter((p) => {
     if (!p.birth_date) return false;
-    return new Date(p.birth_date).getMonth() === currentMonth;
+    return parseISO(p.birth_date).getMonth() === currentMonth;
   });
 
   const endOfCyclePatients = activePatients.filter((p) => {
-    const daysLeft = Math.ceil((addDays(new Date(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
+    const daysLeft = Math.ceil((addDays(parseISO(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
     return daysLeft >= 0 && daysLeft <= 10;
   });
 
@@ -83,7 +83,7 @@ const Index = () => {
     if (!template) { toast.error("Template não encontrado"); return; }
     const message = fillTemplate(template.template_text, {
       nome: patient.name,
-      data_consulta: format(new Date(patient.first_consultation_date), "dd/MM/yyyy"),
+      data_consulta: format(parseISO(patient.first_consultation_date), "dd/MM/yyyy"),
     });
     window.open(buildWhatsAppUrl(patient.phone, message), "_blank");
   };
@@ -239,7 +239,7 @@ const Index = () => {
                     <div>
                       <p className="text-sm font-medium">{task.patients?.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {stepLabel(task.step_name)} · {format(new Date(task.due_date), "dd/MM")}
+                        {stepLabel(task.step_name)} · {format(parseISO(task.due_date), "dd/MM")}
                       </p>
                     </div>
                   </div>
@@ -268,7 +268,7 @@ const Index = () => {
             <h2 className="mb-4 type-section-title">Próximos do Fim do Ciclo</h2>
             <div className="space-y-2">
               {endOfCyclePatients.map((p) => {
-                const daysLeft = Math.ceil((addDays(new Date(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
+                const daysLeft = Math.ceil((addDays(parseISO(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
                 return (
                   <div key={p.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted" onClick={() => navigate(`/pacientes/${p.id}`)}>
                     <div>

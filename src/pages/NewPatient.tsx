@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { DateInput } from "@/components/ui/date-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useNavigate } from "react-router-dom";
@@ -78,10 +79,10 @@ export default function NewPatient() {
                   <FormItem><FormLabel>Email</FormLabel><FormControl><Input className="rounded-xl" type="email" placeholder="email@exemplo.com" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="birth_date" render={({ field }) => (
-                  <FormItem><FormLabel>Data de Nascimento</FormLabel><FormControl><Input className="rounded-xl" type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Data de Nascimento</FormLabel><FormControl><DateInput className="rounded-xl" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="first_consultation_date" render={({ field }) => (
-                  <FormItem><FormLabel>Data da Primeira Consulta</FormLabel><FormControl><Input className="rounded-xl" type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Data da Primeira Consulta</FormLabel><FormControl><DateInput className="rounded-xl" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="package_id" render={({ field }) => (
                   <FormItem><FormLabel>Pacote</FormLabel>

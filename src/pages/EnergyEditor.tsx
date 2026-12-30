@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Download, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -150,7 +151,7 @@ export default function EnergyEditor() {
             </div>
             <div className="grid gap-3 sm:grid-cols-5">
               <div className="space-y-1 sm:col-span-2"><Label className="text-xs">Nome</Label><Input className="h-9 rounded-xl" value={name} onChange={(e) => setName(e.target.value)} /></div>
-              <div className="space-y-1"><Label className="text-xs">Data</Label><Input type="date" className="h-9 rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+              <div className="space-y-1"><Label className="text-xs">Data</Label><DateInput className="h-9 rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} /></div>
               <NumberField label="Peso" unit="kg" value={s.weightKg} onChange={(v) => setS((p) => ({ ...p, weightKg: v }))} />
               <NumberField label="Altura" unit="cm" value={s.heightCm} onChange={(v) => setS((p) => ({ ...p, heightCm: v }))} />
               <NumberField label="Massa livre de gordura" unit="kg" value={s.leanMassKg} highlight={needs.includes("leanMass")} onChange={(v) => setS((p) => ({ ...p, leanMassKg: v }))} />

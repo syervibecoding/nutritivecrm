@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { Plus, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,7 +48,7 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
               </DialogHeader>
               <form className="space-y-3" onSubmit={submit}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1"><Label>Data</Label><Input type="date" className="rounded-xl" value={form.consulted_at} onChange={(e) => setForm((f) => ({ ...f, consulted_at: e.target.value }))} required /></div>
+                  <div className="space-y-1"><Label>Data</Label><DateInput className="rounded-xl" value={form.consulted_at} onChange={(e) => setForm((f) => ({ ...f, consulted_at: e.target.value }))} required /></div>
                   <div className="space-y-1"><Label>Tipo</Label>
                     <Select value={form.kind} onValueChange={(v) => setForm((f) => ({ ...f, kind: v }))}>
                       <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>

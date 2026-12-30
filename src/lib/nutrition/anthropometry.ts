@@ -105,10 +105,13 @@ export function requiredSkinfolds(protocol: SkinfoldProtocol, sex: Sex): Skinfol
 const round = (v: number, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+/** Datas "aaaa-mm-dd" são lidas no fuso local (new Date lê como UTC e voltaria um dia no Brasil). */
+const toDate = (d: string | Date) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`) : new Date(d));
+
 /** Idade em anos completos numa data de referência. */
 export function ageInYears(birthDate: string | Date, at: string | Date = new Date()): number {
-  const b = new Date(birthDate);
-  const r = new Date(at);
+  const b = toDate(birthDate);
+  const r = toDate(at);
   let age = r.getFullYear() - b.getFullYear();
   const m = r.getMonth() - b.getMonth();
   if (m < 0 || (m === 0 && r.getDate() < b.getDate())) age--;
@@ -117,8 +120,8 @@ export function ageInYears(birthDate: string | Date, at: string | Date = new Dat
 
 /** Idade em meses completos numa data de referência. */
 export function ageInMonths(birthDate: string | Date, at: string | Date = new Date()): number {
-  const b = new Date(birthDate);
-  const r = new Date(at);
+  const b = toDate(birthDate);
+  const r = toDate(at);
   let months = (r.getFullYear() - b.getFullYear()) * 12 + (r.getMonth() - b.getMonth());
   if (r.getDate() < b.getDate()) months--;
   return months;

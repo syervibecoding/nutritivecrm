@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
 import { format } from "date-fns";
@@ -94,7 +95,7 @@ export default function QuestionnaireEditor() {
         </div>
         <div className="space-y-1 print:hidden">
           <Label className="text-xs">Data da aplicação</Label>
-          <Input type="date" className="h-9 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); setStatus("dirty"); }} />
+          <DateInput className="h-9 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); setStatus("dirty"); }} />
         </div>
       </div>
       <p className="text-sm text-muted-foreground">{def.description}</p>

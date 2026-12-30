@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Printer, Save, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -169,7 +170,7 @@ export default function MealPlanEditor() {
         </div>
         <div className="space-y-1 print:hidden">
           <Label className="text-xs">Data</Label>
-          <Input type="date" className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); setDirty(true); }} />
+          <DateInput className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); setDirty(true); }} />
         </div>
         <p className="pb-2 text-sm text-muted-foreground">{patient?.name}{age !== null ? ` · ${age} anos` : ""}{weightKg ? ` · ${n1(weightKg)} kg` : ""}</p>
       </div>

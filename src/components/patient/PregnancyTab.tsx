@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -73,7 +74,7 @@ export function PregnancyTab({ patientId, heightCm }: { patientId: string; heigh
             <NumberField label="Altura" unit="cm" value={f.height} highlight onChange={(v) => setF((x) => ({ ...x, height: v }))} />
             <div className="space-y-1">
               <Label className="text-xs">Data da última menstruação *</Label>
-              <Input type="date" className="rounded-xl" value={f.lmp} onChange={(e) => { const ga = e.target.value ? gestationalAge(e.target.value) : null; setF((x) => ({ ...x, lmp: e.target.value, weeks: ga ? ga.weeks : undefined })); }} />
+              <DateInput className="rounded-xl" value={f.lmp} onChange={(e) => { const ga = e.target.value ? gestationalAge(e.target.value) : null; setF((x) => ({ ...x, lmp: e.target.value, weeks: ga ? ga.weeks : undefined })); }} />
             </div>
             <NumberField label="Idade gestacional hoje" unit="semanas" value={f.weeks} onChange={(v) => setF((x) => ({ ...x, weeks: v, lmp: v !== undefined ? format(lmpFromWeeks(v), "yyyy-MM-dd") : x.lmp }))} />
             <div className="space-y-1 sm:col-span-2">

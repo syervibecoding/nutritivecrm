@@ -136,3 +136,11 @@ describe("gasto energético", () => {
     for (const f of FORMULAS) expect(f.activity({ sex: "feminino", age: 30 }).length).toBeGreaterThan(0);
   });
 });
+
+import { ageInYears as ageY } from "./anthropometry";
+describe("idade com datas aaaa-mm-dd", () => {
+  it("faz aniversário no próprio dia, sem voltar um dia pelo fuso", () => {
+    expect(ageY("1990-12-30", "2026-12-30")).toBe(36);
+    expect(ageY("1990-12-31", "2026-12-30")).toBe(35);
+  });
+});

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,7 @@ export default function AnthropometryEditor() {
           <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Dados básicos</h2>
             <div className="grid gap-3 sm:grid-cols-4">
-              <div className="space-y-1"><Label className="text-xs">Data da avaliação</Label><Input type="date" className="h-9 rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+              <div className="space-y-1"><Label className="text-xs">Data da avaliação</Label><DateInput className="h-9 rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} /></div>
               <NumberField label="Peso" unit="kg" value={m.weightKg} onChange={(v) => setM((p) => ({ ...p, weightKg: v }))} />
               <NumberField label="Altura" unit="cm" value={m.heightCm} onChange={(v) => setM((p) => ({ ...p, heightCm: v }))} />
               <NumberField label="Altura do joelho" unit="cm" value={m.kneeHeightCm} onChange={(v) => setM((p) => ({ ...p, kneeHeightCm: v }))} />

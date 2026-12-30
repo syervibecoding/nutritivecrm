@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { PatientMenu } from "@/components/patient/PatientMenu";
 import { ClinicalProfileTab } from "@/components/patient/ClinicalProfileTab";
 import { ConsultationsTab } from "@/components/patient/ConsultationsTab";
 import { AnthropometryTab } from "@/components/patient/AnthropometryTab";
@@ -25,7 +27,7 @@ import { usePatient, useFollowUpSteps, useMarkStepSent, useUnmarkStepSent, useMe
 import { usePackages } from "@/hooks/usePackages";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 
 const PAYMENT_LABELS: Record<string, string> = {
@@ -91,7 +93,7 @@ export default function PatientDetail() {
     if (!template) { toast.error("Template não encontrado"); return; }
     const message = fillTemplate(template.template_text, {
       nome: patient.name,
-      data_consulta: format(new Date(patient.first_consultation_date), "dd/MM/yyyy"),
+      data_consulta: format(parseISO(patient.first_consultation_date), "dd/MM/yyyy"),
     });
     window.open(buildWhatsAppUrl(patient.phone, message), "_blank");
   };
@@ -116,7 +118,7 @@ export default function PatientDetail() {
               <div>
                 <h1 className="type-page-title">{patient.name}</h1>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {patient.phone} · {patient.email || "Sem email"} · Consulta em {format(new Date(patient.first_consultation_date), "dd/MM/yyyy")}
+                  {patient.phone} · {patient.email || "Sem email"} · Consulta em {format(parseISO(patient.first_consultation_date), "dd/MM/yyyy")}
                 </p>
                 {(patient as any).payment_method && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -173,7 +175,7 @@ export default function PatientDetail() {
                       <div className="space-y-1"><Label>Nome</Label><Input className="rounded-xl" value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Telefone</Label><Input className="rounded-xl" value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Email</Label><Input className="rounded-xl" type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} /></div>
-                      <div className="space-y-1"><Label>Nascimento</Label><Input className="rounded-xl" type="date" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} /></div>
+                      <div className="space-y-1"><Label>Nascimento</Label><DateInput className="rounded-xl" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Pacote</Label>
                         <Select value={editForm.package_id} onValueChange={(v) => setEditForm((f) => ({ ...f, package_id: v }))}>
                           <SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger>
@@ -253,24 +255,9 @@ export default function PatientDetail() {
         </CardContent>
       </Card>
 
-      <Tabs value={tab} onValueChange={(v) => setSearchParams({ aba: v }, { replace: true })}>
-        <TabsList className="h-auto flex-wrap justify-start rounded-xl">
-          <TabsTrigger value="acompanhamento" className="rounded-lg">Acompanhamento</TabsTrigger>
-          <TabsTrigger value="perfil" className="rounded-lg">Perfil clínico</TabsTrigger>
-          <TabsTrigger value="consultas" className="rounded-lg">Consultas</TabsTrigger>
-          <TabsTrigger value="antropometria" className="rounded-lg">Antropometria</TabsTrigger>
-          <TabsTrigger value="calculo" className="rounded-lg">Cálculo energético</TabsTrigger>
-          <TabsTrigger value="plano" className="rounded-lg">Plano alimentar</TabsTrigger>
-          <TabsTrigger value="anamnese" className="rounded-lg">Anamnese</TabsTrigger>
-          <TabsTrigger value="prontuario" className="rounded-lg">Prontuário</TabsTrigger>
-          <TabsTrigger value="exames" className="rounded-lg">Exames</TabsTrigger>
-          <TabsTrigger value="questionarios" className="rounded-lg">Questionários</TabsTrigger>
-          {patient.sex !== "masculino" && <TabsTrigger value="gestacao" className="rounded-lg">Gestação</TabsTrigger>}
-          <TabsTrigger value="metas" className="rounded-lg">Metas</TabsTrigger>
-          <TabsTrigger value="prescricoes" className="rounded-lg">Orientações e fórmulas</TabsTrigger>
-          <TabsTrigger value="documentos" className="rounded-lg">Atestados e recibos</TabsTrigger>
-          <TabsTrigger value="portal" className="rounded-lg">Portal e diário</TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={(v) => setSearchParams({ aba: v }, { replace: true })} orientation="vertical" className="grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
+        <PatientMenu showPregnancy={patient.sex !== "masculino"} active={tab} />
+        <div className="min-w-0 [&>[role=tabpanel]]:mt-0">
 
         <TabsContent value="perfil"><ClinicalProfileTab patient={patient} /></TabsContent>
         <TabsContent value="consultas"><ConsultationsTab patientId={patient.id} /></TabsContent>
@@ -316,7 +303,7 @@ export default function PatientDetail() {
                   <div>
                     <p className="text-sm font-medium">{stepLabel(step.step_name)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {format(new Date(step.due_date), "dd/MM/yyyy")}
+                      {format(parseISO(step.due_date), "dd/MM/yyyy")}
                       {step.sent_at && ` · Enviado em ${format(new Date(step.sent_at), "dd/MM HH:mm")}`}
                     </p>
                   </div>
@@ -345,6 +332,7 @@ export default function PatientDetail() {
         </CardContent>
       </Card>
         </TabsContent>
+        </div>
       </Tabs>
     </div>
   );

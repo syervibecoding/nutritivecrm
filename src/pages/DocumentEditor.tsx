@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FileText, Printer, Save, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -160,7 +161,7 @@ export default function DocumentEditor() {
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Data</Label>
-              <Input type="date" className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); touch(); }} />
+              <DateInput className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); touch(); }} />
             </div>
           </div>
 

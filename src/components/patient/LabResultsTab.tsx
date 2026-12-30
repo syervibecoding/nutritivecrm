@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { AI_NOTICE, askAi } from "@/lib/ai/client";
 import { htmlToLines } from "@/lib/documents/sanitize";
@@ -177,7 +178,7 @@ export function LabResultsTab({ patientId, sex }: { patientId: string; sex: Sex 
           {draft && (
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1"><Label className="text-xs">Data da coleta</Label><Input type="date" className="rounded-xl" value={draft.collected_at} onChange={(e) => setDraft({ ...draft, collected_at: e.target.value })} /></div>
+                <div className="space-y-1"><Label className="text-xs">Data da coleta</Label><DateInput className="rounded-xl" value={draft.collected_at} onChange={(e) => setDraft({ ...draft, collected_at: e.target.value })} /></div>
                 <div className="space-y-1"><Label className="text-xs">Laboratório</Label><Input className="rounded-xl" value={draft.laboratory} onChange={(e) => setDraft({ ...draft, laboratory: e.target.value })} /></div>
               </div>
               <div className="flex flex-wrap gap-2">

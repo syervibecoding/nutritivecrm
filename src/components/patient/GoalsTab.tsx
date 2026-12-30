@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { CalendarCheck, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { addDays, addMonths, format, parseISO } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -129,8 +130,8 @@ export function GoalsTab({ patientId }: { patientId: string }) {
             <div className="space-y-3">
               <div className="space-y-1"><Label className="text-xs">Meta</Label><Input className="rounded-xl" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} autoFocus /></div>
               <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1"><Label className="text-xs">Início</Label><Input type="date" className="rounded-xl" value={draft.start_date} onChange={(e) => setDraft({ ...draft, start_date: e.target.value })} /></div>
-                <div className="space-y-1"><Label className="text-xs">Término</Label><Input type="date" className="rounded-xl" value={draft.end_date} onChange={(e) => setDraft({ ...draft, end_date: e.target.value })} /></div>
+                <div className="space-y-1"><Label className="text-xs">Início</Label><DateInput className="rounded-xl" value={draft.start_date} onChange={(e) => setDraft({ ...draft, start_date: e.target.value })} /></div>
+                <div className="space-y-1"><Label className="text-xs">Término</Label><DateInput className="rounded-xl" value={draft.end_date} onChange={(e) => setDraft({ ...draft, end_date: e.target.value })} /></div>
                 <div className="space-y-1">
                   <Label className="text-xs">Frequência</Label>
                   <Select value={String(draft.frequency)} onValueChange={(v) => setDraft({ ...draft, frequency: Number(v) })}>

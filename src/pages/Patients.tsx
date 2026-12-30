@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDeletePatients, usePatients } from "@/hooks/usePatients";
 import { usePackages } from "@/hooks/usePackages";
-import { format, addDays, isSameMonth } from "date-fns";
+import { format, addDays, isSameMonth, parseISO } from "date-fns";
 
 export default function Patients() {
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ export default function Patients() {
 
   const isBirthday = (birthDate: string | null) => {
     if (!birthDate) return false;
-    return isSameMonth(new Date(birthDate), now);
+    return isSameMonth(parseISO(birthDate), now);
   };
 
   const daysUntilEnd = (consultDate: string) => {
@@ -148,7 +148,7 @@ export default function Patients() {
                         <p className="text-sm font-semibold">{p.name}</p>
                         {isBirthday(p.birth_date) && <Cake className="h-3.5 w-3.5 text-accent" />}
                       </div>
-                      <p className="text-xs text-muted-foreground">{p.phone} · {format(new Date(p.first_consultation_date), "dd/MM/yyyy")}</p>
+                      <p className="text-xs text-muted-foreground">{p.phone} · {format(parseISO(p.first_consultation_date), "dd/MM/yyyy")}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">

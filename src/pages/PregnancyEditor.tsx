@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -111,7 +112,7 @@ export default function PregnancyEditor() {
           <div className="grid items-end gap-3 sm:grid-cols-4">
             <NumberField label="Peso pré-gestacional" unit="kg" value={base.pre} onChange={(v) => setBase((b) => ({ ...b, pre: v }))} />
             <NumberField label="Altura" unit="cm" value={base.height} onChange={(v) => setBase((b) => ({ ...b, height: v }))} />
-            <div className="space-y-1"><Label className="text-xs">DUM</Label><Input type="date" className="rounded-xl" value={base.lmp} onChange={(e) => setBase((b) => ({ ...b, lmp: e.target.value }))} /></div>
+            <div className="space-y-1"><Label className="text-xs">DUM</Label><DateInput className="rounded-xl" value={base.lmp} onChange={(e) => setBase((b) => ({ ...b, lmp: e.target.value }))} /></div>
             <div className="flex flex-wrap gap-2">
               <Button className="rounded-xl" onClick={async () => {
                 if (!base.pre || !base.height || !base.lmp || !gestationalAge(base.lmp)) return toast.error("Confira peso, altura e DUM.");
@@ -147,7 +148,7 @@ export default function PregnancyEditor() {
                 <SelectContent>{Array.from({ length: 42 }, (_, i) => i + 1).map((w) => <SelectItem key={w} value={String(w)}>{w}ª{weeks.some((x) => x.week === w) ? " ✓" : ""}{w === currentWeek ? " (atual)" : ""}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="space-y-1"><Label className="text-xs">Data</Label><Input type="date" className="rounded-xl" value={entry.date} onChange={(e) => setEntry((x) => ({ ...x, date: e.target.value }))} /></div>
+            <div className="space-y-1"><Label className="text-xs">Data</Label><DateInput className="rounded-xl" value={entry.date} onChange={(e) => setEntry((x) => ({ ...x, date: e.target.value }))} /></div>
             <NumberField label="Peso" unit="kg" value={entry.weight} onChange={(v) => setEntry((x) => ({ ...x, weight: v }))} />
             <NumberField label="Dobra tricipital" unit="mm" value={entry.triceps} onChange={(v) => setEntry((x) => ({ ...x, triceps: v }))} />
             <NumberField label="Circ. do braço" unit="cm" value={entry.arm} onChange={(v) => setEntry((x) => ({ ...x, arm: v }))} />
