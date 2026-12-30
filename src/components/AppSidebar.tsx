@@ -1,4 +1,4 @@
-import { LayoutDashboard, Apple, Camera, Stethoscope, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole } from "lucide-react";
+import { LayoutDashboard, Apple, Camera, Stethoscope, Users, MessageSquare, UserPlus, Calendar, Package, Leaf, LogOut, Settings, Shield, Palette, ClipboardList, LockKeyhole, ChefHat } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +16,7 @@ const links = [
   { to: "/novo-paciente", label: "Novo Paciente", icon: UserPlus },
   { to: "/alimentos", label: "Alimentos", icon: Apple },
   { to: "/diario", label: "Diário alimentar", icon: Camera },
+  { to: "/receitas", label: "Receitas", icon: ChefHat },
   { to: "/consultorio", label: "Meu consultório", icon: Stethoscope },
   { to: "/pacotes", label: "Pacotes", icon: Package },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare },

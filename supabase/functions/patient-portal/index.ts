@@ -73,15 +73,21 @@ Deno.serve(async (req) => {
       // Plano: só o que o paciente precisa ver (sem a tabela nutricional de cada alimento)
       const cleanPlans = (plans.data ?? []).map((p) => ({
         ...p,
-        meals: ((p.meals ?? []) as { id: string; name: string; time?: string; note?: string; text?: string; items?: { id: string; name: string; quantity: number; measureName: string; measureGrams: number; unit: string }[] }[])
-          .map((m) => ({ id: m.id, name: m.name, time: m.time, note: m.note, text: m.text, items: (m.items ?? []).map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, measureName: i.measureName, grams: Math.round(i.quantity * i.measureGrams), unit: i.unit })) })),
+        meals: ((p.meals ?? []) as { id: string; name: string; time?: string; note?: string; text?: string; items?: { id: string; foodKey?: string; name: string; quantity: number; measureName: string; measureGrams: number; unit: string }[] }[])
+          .map((m) => ({ id: m.id, name: m.name, time: m.time, note: m.note, text: m.text, items: (m.items ?? []).map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, measureName: i.measureName, grams: Math.round(i.quantity * i.measureGrams), unit: i.unit, recipeId: i.foodKey?.startsWith("recipe:") ? i.foodKey.slice(7) : undefined })) })),
       }));
+      // Receitas usadas nos planos liberados: o paciente vê o modo de preparo (só receitas deste nutricionista)
+      const recipeIds = [...new Set(cleanPlans.flatMap((p) => p.meals.flatMap((m) => m.items.map((i) => i.recipeId))).filter((x): x is string => !!x && /^[0-9a-f-]{36}$/.test(x)))];
+      const recipes = recipeIds.length
+        ? (await admin.from("recipes").select("id, name, servings, instructions").in("id", recipeIds).eq("user_id", portal.user_id)).data ?? []
+        : [];
       await admin.from("patient_portals").update({ last_access_at: new Date().toISOString() }).eq("id", portal.id);
       return respond({
         patient: { firstName: (patient.data?.name ?? "").split(" ")[0] },
         professional: { name: prof.data?.full_name ?? null, council: prof.data?.professional_council ?? null, phone: prof.data?.clinic_phone ?? null },
         diaryEnabled: portal.diary_enabled,
         plans: cleanPlans,
+        recipes,
         documents: docs.data ?? [],
         goals: (goals.data ?? []).map((g) => ({ ...g, checkins: checkins.filter((c) => c.goal_id === g.id).map((c) => c.checkin_date) })),
         pregnancy: pregnancy.data ?? null,

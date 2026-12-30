@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Plus, Printer, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, Printer, Save, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { usePatient } from "@/hooks/usePatients";
 import { useClinicalList, useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
 import { useAllFoods, useCreateFoodMeasure, useFoodMeasures } from "@/hooks/useFoods";
+import { useMealTemplates, useSaveMealTemplate } from "@/hooks/useRecipes";
 import { ageInYears, type AdultMeasures, type Sex } from "@/lib/nutrition/anthropometry";
 import { NUTRIENTS, TACO_CITATION, type Food } from "@/lib/nutrition/foods";
 import {
@@ -40,6 +41,18 @@ export default function MealPlanEditor() {
   const { foods } = useAllFoods();
   const { data: measures = [] } = useFoodMeasures();
   const createMeasure = useCreateFoodMeasure();
+  const { data: mealTemplates = [] } = useMealTemplates("meal");
+  const saveTemplate = useSaveMealTemplate();
+  const asTemplate = async (kind: "plan" | "meal", payload: unknown, suggested: string) => {
+    const tname = prompt(kind === "plan" ? "Nome do modelo de plano" : "Nome da refeição salva", suggested);
+    if (!tname?.trim()) return;
+    try {
+      await saveTemplate.mutateAsync({ kind, name: tname.trim(), method: record?.method ?? null, payload });
+      toast.success(kind === "plan" ? "Modelo de plano salvo" : "Refeição salva");
+    } catch {
+      toast.error("Não foi possível salvar");
+    }
+  };
 
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
@@ -88,10 +101,11 @@ export default function MealPlanEditor() {
     change((ms) => ms.map((m) => (m.id === mealId ? { ...m, items: m.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) } : m)));
 
   const addFood = (mealId: string, f: Food) => {
-    const mine = measures.find((m) => m.food_key === f.key);
+    const saved = measures.find((m) => m.food_key === f.key);
+    const mine = saved ? { name: saved.name, grams: Number(saved.grams) } : f.measures?.[0];
     const item: PlanItem = {
       id: newId(), foodKey: f.key, name: f.name, unit: f.unit,
-      measureName: mine?.name ?? f.unit, measureGrams: mine ? Number(mine.grams) : 1, quantity: mine ? 1 : 100,
+      measureName: mine?.name ?? f.unit, measureGrams: mine ? mine.grams : 1, quantity: mine ? 1 : 100,
       per100: f.nutrients,
     };
     change((ms) => ms.map((m) => (m.id === mealId ? { ...m, items: [...m.items, item] } : m)));
@@ -139,6 +153,7 @@ export default function MealPlanEditor() {
           navigate(`/pacientes/${patientId}?aba=plano`);
         }}><ArrowLeft className="h-4 w-4" /> Voltar</Button>
         <div className="flex gap-2">
+          <Button variant="outline" className="rounded-xl" onClick={() => asTemplate("plan", { meals, guidance, targets }, name)}>Salvar como modelo</Button>
           {!qualitative && <Button variant="outline" className="rounded-xl" onClick={() => setShopping(true)}><ShoppingCart className="mr-1 h-4 w-4" /> Lista de compras</Button>}
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
           <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : dirty ? "Salvar alterações" : "Salvo"}</Button>
@@ -171,6 +186,7 @@ export default function MealPlanEditor() {
                     <div className="print:hidden">
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Subir refeição" onClick={() => moveMeal(mi, -1)}><ArrowUp className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Descer refeição" onClick={() => moveMeal(mi, 1)}><ArrowDown className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Salvar refeição para reutilizar" title="Salvar refeição para reutilizar" onClick={() => asTemplate("meal", meal, meal.name)}><Save className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Excluir refeição" onClick={() => { if (confirm(`Excluir "${meal.name}"?`)) change((ms) => ms.filter((m) => m.id !== meal.id)); }}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>
@@ -188,7 +204,10 @@ export default function MealPlanEditor() {
                             <tbody>
                               {meal.items.map((it) => {
                                 const nut = itemNutrients(it);
-                                const options = measures.filter((m) => m.food_key === it.foodKey);
+                                const options = [
+                                  ...measures.filter((m) => m.food_key === it.foodKey).map((m) => ({ id: m.id, name: m.name, grams: Number(m.grams) })),
+                                  ...(foods.find((x) => x.key === it.foodKey)?.measures ?? []).map((m) => ({ id: `builtin-${m.name}`, name: m.name, grams: m.grams })),
+                                ];
                                 return (
                                   <tr key={it.id} className="border-t border-border/40 align-middle">
                                     <td className="py-1.5 pr-2">{it.name}</td>
@@ -198,7 +217,7 @@ export default function MealPlanEditor() {
                                         if (v === NEW_MEASURE) { setMeasureFor({ mealId: meal.id, item: it }); setMeasureDraft({ name: "" }); return; }
                                         if (v === it.unit) return changeItem(meal.id, it.id, { measureName: it.unit, measureGrams: 1, quantity: itemGrams(it) });
                                         const m = options.find((o) => o.name === v);
-                                        if (m) changeItem(meal.id, it.id, { measureName: m.name, measureGrams: Number(m.grams), quantity: 1 });
+                                        if (m) changeItem(meal.id, it.id, { measureName: m.name, measureGrams: m.grams, quantity: 1 });
                                       }}>
                                         <SelectTrigger className="h-9 rounded-xl"><SelectValue /></SelectTrigger>
                                         <SelectContent>
@@ -236,6 +255,17 @@ export default function MealPlanEditor() {
           })}
 
           <Button variant="outline" className="rounded-xl print:hidden" onClick={() => change((ms) => [...ms, { id: newId(), name: "Nova refeição", time: "", items: [], text: "" }])}><Plus className="mr-1 h-4 w-4" /> Adicionar refeição</Button>
+          {mealTemplates.filter((t) => (t.method ?? "alimentos") === record.method).length > 0 && (
+            <Select value="" onValueChange={(id) => {
+              const t = mealTemplates.find((x) => x.id === id);
+              if (!t) return;
+              const m = t.payload as unknown as Meal;
+              change((ms) => [...ms, { ...m, id: newId(), items: (m.items ?? []).map((i) => ({ ...i, id: newId() })) }]);
+            }}>
+              <SelectTrigger className="ml-2 inline-flex h-10 w-64 rounded-xl print:hidden"><SelectValue placeholder="Inserir refeição salva" /></SelectTrigger>
+              <SelectContent>{mealTemplates.filter((t) => (t.method ?? "alimentos") === record.method).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
+            </Select>
+          )}
 
           <Card className="card-soft"><CardContent className="space-y-2 p-5">
             <Label>Orientações gerais</Label>

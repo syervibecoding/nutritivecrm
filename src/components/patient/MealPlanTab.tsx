@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useMealTemplates } from "@/hooks/useRecipes";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useClinicalList, useCreateClinical, useDeleteClinical, useDuplicateClinical, useUpdateClinical } from "@/hooks/useClinical";
 import { Switch } from "@/components/ui/switch";
 import { DEFAULT_MEALS, dayTotals, newId, type Meal } from "@/lib/nutrition/mealPlan";
@@ -30,12 +32,21 @@ export function MealPlanTab({ patientId }: { patientId: string }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [method, setMethod] = useState<keyof typeof METHODS>("alimentos");
+  const { data: planTemplates = [] } = useMealTemplates("plan");
+  const [templateId, setTemplateId] = useState("blank");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const meals: Meal[] = DEFAULT_MEALS.map((m) => ({ id: newId(), name: m.name, time: m.time, items: [], text: "" }));
-      const plan = await create.mutateAsync({ patient_id: patientId, name: name.trim() || "Plano alimentar", method, meals: meals as unknown as Json });
+      const tpl = planTemplates.find((t) => t.id === templateId);
+      const payload = tpl?.payload as { meals?: Meal[]; guidance?: string; targets?: unknown } | undefined;
+      const meals: Meal[] = payload?.meals
+        ? payload.meals.map((m) => ({ ...m, id: newId(), items: (m.items ?? []).map((i) => ({ ...i, id: newId() })) }))
+        : DEFAULT_MEALS.map((m) => ({ id: newId(), name: m.name, time: m.time, items: [], text: "" }));
+      const plan = await create.mutateAsync({
+        patient_id: patientId, name: name.trim() || tpl?.name || "Plano alimentar", method: (tpl?.method as keyof typeof METHODS) ?? method,
+        meals: meals as unknown as Json, guidance: payload?.guidance ?? null, targets: (payload?.targets ?? {}) as Json,
+      });
       setOpen(false);
       setName("");
       navigate(`/pacientes/${patientId}/plano/${plan.id}`);
@@ -58,14 +69,26 @@ export function MealPlanTab({ patientId }: { patientId: string }) {
               </DialogHeader>
               <form className="space-y-4" onSubmit={submit}>
                 <div className="space-y-1"><Label>Nome</Label><Input className="rounded-xl" placeholder="Ex.: Cardápio semanal" value={name} onChange={(e) => setName(e.target.value)} autoFocus /></div>
-                <RadioGroup value={method} onValueChange={(v) => setMethod(v as keyof typeof METHODS)} className="space-y-2">
+                {planTemplates.length > 0 && (
+                  <div className="space-y-1">
+                    <Label>Começar de</Label>
+                    <Select value={templateId} onValueChange={setTemplateId}>
+                      <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="blank">Plano em branco</SelectItem>
+                        {planTemplates.map((t) => <SelectItem key={t.id} value={t.id}>Modelo: {t.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                {templateId === "blank" && <RadioGroup value={method} onValueChange={(v) => setMethod(v as keyof typeof METHODS)} className="space-y-2">
                   {(Object.keys(METHODS) as (keyof typeof METHODS)[]).map((k) => (
                     <label key={k} className="flex cursor-pointer items-start gap-3 rounded-xl border p-3">
                       <RadioGroupItem value={k} className="mt-1" />
                       <span><span className="block text-sm font-medium">{METHODS[k].label}</span><span className="text-xs text-muted-foreground">{METHODS[k].desc}</span></span>
                     </label>
                   ))}
-                </RadioGroup>
+                </RadioGroup>}
                 <Button type="submit" className="rounded-xl" disabled={create.isPending}>Criar e abrir</Button>
               </form>
             </DialogContent>

@@ -38,7 +38,9 @@ export interface Food {
   key: string; // "taco:<id>" ou "custom:<uuid>"
   name: string;
   category: string;
-  source: "TACO" | "Meus alimentos";
+  source: "TACO" | "Meus alimentos" | "Receita";
+  /** Medidas que já vêm com o alimento (ex.: a porção de uma receita). */
+  measures?: { name: string; grams: number }[];
   unit: "g" | "ml";
   nutrients: Nutrients;
 }
@@ -84,7 +86,8 @@ export function searchFoods(foods: Food[], term: string, limit = 30): Food[] {
     if (n.startsWith(q)) starts.push(f);
     else if (words.every((w) => n.includes(w))) contains.push(f);
   }
-  const rank = (a: Food, b: Food) => (a.source === b.source ? a.name.length - b.name.length : a.source === "Meus alimentos" ? -1 : 1);
+  const PRIORITY = { "Meus alimentos": 0, Receita: 1, TACO: 2 } as const;
+  const rank = (a: Food, b: Food) => (a.source === b.source ? a.name.length - b.name.length : PRIORITY[a.source] - PRIORITY[b.source]);
   return [...starts.sort(rank), ...contains.sort(rank)].slice(0, limit);
 }
 

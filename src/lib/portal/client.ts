@@ -42,7 +42,8 @@ export interface PortalData {
   patient: { firstName: string };
   professional: { name: string | null; council: string | null; phone: string | null };
   diaryEnabled: boolean;
-  plans: { id: string; name: string; method: string; planned_at: string; guidance: string | null; meals: { id: string; name: string; time?: string; note?: string; text?: string; items: { id: string; name: string; quantity: number; measureName: string; grams: number; unit: string }[] }[] }[];
+  plans: { id: string; name: string; method: string; planned_at: string; guidance: string | null; meals: { id: string; name: string; time?: string; note?: string; text?: string; items: { id: string; name: string; quantity: number; measureName: string; grams: number; unit: string; recipeId?: string }[] }[] }[];
+  recipes?: { id: string; name: string; servings: number; instructions: string }[];
   documents: { id: string; kind: string; title: string; document_date: string; content: string }[];
   goals: { id: string; name: string; description: string | null; start_date: string; end_date: string; frequency: number; weekdays: number[]; checkins: string[] }[];
   pregnancy: { lmp: string; pregnancy_type: string; pre_weight_kg: number; height_cm: number; pregnancy_weeks: { week: number; weight_kg: number | null }[] } | null;

@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { loadTaco, type Food, type Nutrients } from "@/lib/nutrition/foods";
+import { recipeToFood } from "@/lib/nutrition/recipes";
+import { useRecipes } from "@/hooks/useRecipes";
 
 export function useTaco() {
   return useQuery({ queryKey: ["taco"], queryFn: loadTaco, staleTime: Infinity, gcTime: Infinity });
@@ -30,11 +32,16 @@ export function useCustomFoods() {
   });
 }
 
-/** TACO + alimentos próprios, numa lista só. */
+/** TACO + alimentos próprios + receitas calculadas, numa lista só. */
 export function useAllFoods() {
   const taco = useTaco();
   const custom = useCustomFoods();
-  const foods = useMemo(() => [...(custom.data ?? []), ...(taco.data ?? [])], [taco.data, custom.data]);
+  const recipes = useRecipes();
+  const foods = useMemo(() => [
+    ...(custom.data ?? []),
+    ...(recipes.data ?? []).map(recipeToFood).filter((f): f is Food => !!f),
+    ...(taco.data ?? []),
+  ], [taco.data, custom.data, recipes.data]);
   return { foods, isLoading: taco.isLoading || custom.isLoading };
 }
 

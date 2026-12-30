@@ -32,6 +32,8 @@ import QuestionnaireEditor from "./pages/QuestionnaireEditor";
 import PregnancyEditor from "./pages/PregnancyEditor";
 import PatientPortal from "./pages/PatientPortal";
 import FoodDiary from "./pages/FoodDiary";
+import Recipes from "./pages/Recipes";
+import RecipeEditor from "./pages/RecipeEditor";
 import Packages from "./pages/Packages";
 import Messages from "./pages/Messages";
 import Agenda from "./pages/Agenda";
@@ -75,6 +77,8 @@ const App = () => (
               <Route path="/pacientes/:id/plano/:planId" element={<MealPlanEditor />} />
               <Route path="/alimentos" element={<Foods />} />
               <Route path="/diario" element={<FoodDiary />} />
+              <Route path="/receitas" element={<Recipes />} />
+              <Route path="/receitas/:recipeId" element={<RecipeEditor />} />
               <Route path="/pacientes/:id/documento/:docId" element={<DocumentEditor />} />
               <Route path="/consultorio" element={<Consultorio />} />
               <Route path="/pacientes/:id/questionario/:responseId" element={<QuestionnaireEditor />} />

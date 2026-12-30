@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { DIARY_MEALS, compressImage, portalCall, type PortalData } from "@/lib/portal/client";
@@ -85,6 +86,7 @@ const Empty = ({ text }: { text: string }) => <p className="py-8 text-center tex
 
 function Plans({ data }: { data: PortalData }) {
   const [idx, setIdx] = useState(0);
+  const [recipe, setRecipe] = useState<NonNullable<PortalData["recipes"]>[number] | null>(null);
   if (data.plans.length === 0) return <Empty text="Seu plano alimentar aparece aqui quando for liberado." />;
   const plan = data.plans[idx];
   return (
@@ -103,7 +105,7 @@ function Plans({ data }: { data: PortalData }) {
             <ul className="space-y-1 text-sm">
               {m.items.map((i) => (
                 <li key={i.id} className="flex justify-between gap-3">
-                  <span>{i.name}</span>
+                  <span>{i.name}{i.recipeId && data.recipes?.some((r) => r.id === i.recipeId) && <button className="ml-2 text-xs text-primary underline" onClick={() => setRecipe(data.recipes!.find((r) => r.id === i.recipeId)!)}>ver receita</button>}</span>
                   <span className="shrink-0 text-muted-foreground">{i.measureName === i.unit ? `${n(i.quantity)} ${i.unit}` : `${n(i.quantity)} ${i.measureName} (${i.grams} ${i.unit})`}</span>
                 </li>
               ))}
@@ -112,6 +114,13 @@ function Plans({ data }: { data: PortalData }) {
           {m.note && <p className="text-xs text-muted-foreground">{m.note}</p>}
         </CardContent></Card>
       ))}
+      <Dialog open={!!recipe} onOpenChange={(o) => !o && setRecipe(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{recipe?.name}</DialogTitle></DialogHeader>
+          {recipe && <p className="text-xs text-muted-foreground">Rende {recipe.servings} {recipe.servings === 1 ? "porção" : "porções"}</p>}
+          {recipe && <div className="doc-content text-sm" dangerouslySetInnerHTML={{ __html: sanitizeHtml(recipe.instructions) }} />}
+        </DialogContent>
+      </Dialog>
       {plan.guidance && <Card className="rounded-2xl"><CardContent className="p-4"><p className="mb-1 font-medium">Orientações</p><p className="whitespace-pre-line text-sm">{plan.guidance}</p></CardContent></Card>}
     </div>
   );

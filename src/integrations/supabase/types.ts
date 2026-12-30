@@ -576,6 +576,90 @@ export type Database = {
         }
         Relationships: []
       }
+      meal_templates: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          updated_at: string
+          kind: string
+          name: string
+          method: string | null
+          payload: Json
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          updated_at?: string
+          kind: string
+          name: string
+          method?: string | null
+          payload: Json
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          updated_at?: string
+          kind?: string
+          name?: string
+          method?: string | null
+          payload?: Json
+        }
+        Relationships: []
+      }
+      recipes: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          updated_at: string
+          name: string
+          kind: string
+          unit: string
+          servings: number
+          final_weight: number | null
+          ingredients: Json
+          measures: Json
+          instructions: string
+          category: string | null
+          share_code: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          updated_at?: string
+          name: string
+          kind?: string
+          unit?: string
+          servings?: number
+          final_weight?: number | null
+          ingredients?: Json
+          measures?: Json
+          instructions?: string
+          category?: string | null
+          share_code?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          updated_at?: string
+          name?: string
+          kind?: string
+          unit?: string
+          servings?: number
+          final_weight?: number | null
+          ingredients?: Json
+          measures?: Json
+          instructions?: string
+          category?: string | null
+          share_code?: string
+        }
+        Relationships: []
+      }
       custom_foods: {
         Row: {
           id: string
@@ -1307,6 +1391,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      import_recipe_by_code: {
+        Args: { p_code: string }
+        Returns: string
+      }
       get_all_profiles: {
         Args: Record<PropertyKey, never>
         Returns: {
