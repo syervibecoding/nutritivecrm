@@ -205,6 +205,17 @@ export default function MealPlanEditor() {
         <p className="pb-2 text-sm text-muted-foreground">{patient?.name}{age !== null ? ` · ${age} anos` : ""}{weightKg ? ` · ${n1(weightKg)} kg` : ""}</p>
       </div>
 
+      {!qualitative && (
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/50 px-3 py-2" aria-label="Total do dia">
+          <span className="text-sm font-medium">Total do dia:</span>
+          <MacroChip kind="kcal">{n0(totals.kcal)} kcal{targets.kcal ? ` / ${n0(targets.kcal)}` : ""}</MacroChip>
+          <MacroChip kind="ptn">P {n1(totals.ptn)} g</MacroChip>
+          <MacroChip kind="cho">C {n1(totals.cho)} g</MacroChip>
+          <MacroChip kind="lip">L {n1(totals.lip)} g</MacroChip>
+          <MacroChip kind="amount">Fibra {n1(totals.fib)} g</MacroChip>
+        </div>
+      )}
+
       <div className={cn("grid gap-6", !qualitative && "lg:grid-cols-[1fr_340px]")}>
         <div className="space-y-4">
           {meals.map((meal, mi) => {
@@ -215,7 +226,7 @@ export default function MealPlanEditor() {
                   <div className="flex flex-wrap items-center gap-2">
                     <TimeInput className="w-24 rounded-xl" aria-label={`Horário de ${meal.name}`} value={meal.time ?? ""} onChange={(v) => changeMeal(meal.id, { time: v })} />
                     <Input className="h-9 min-w-0 flex-1 rounded-xl font-medium" value={meal.name} onChange={(e) => changeMeal(meal.id, { name: e.target.value })} />
-                    {!qualitative && <span className="text-sm text-muted-foreground">{n0(mt.kcal)} kcal</span>}
+
                     <div className="print:hidden">
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Subir refeição" onClick={() => moveMeal(mi, -1)}><ArrowUp className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Descer refeição" onClick={() => moveMeal(mi, 1)}><ArrowDown className="h-4 w-4" /></Button>
@@ -224,6 +235,17 @@ export default function MealPlanEditor() {
                     </div>
                   </div>
 
+                  {!qualitative && (
+                    <div className="flex flex-wrap items-center gap-1.5" aria-label={`Total de ${meal.name}`}>
+                      <span className="text-xs text-muted-foreground">Total da refeição:</span>
+                      <MacroChip kind="kcal">{n0(mt.kcal)} kcal</MacroChip>
+                      <MacroChip kind="ptn">P {n1(mt.ptn)} g</MacroChip>
+                      <MacroChip kind="cho">C {n1(mt.cho)} g</MacroChip>
+                      <MacroChip kind="lip">L {n1(mt.lip)} g</MacroChip>
+                      <MacroChip kind="amount">Fibra {n1(mt.fib)} g</MacroChip>
+                      {totals.kcal ? <span className="text-xs text-muted-foreground">{n0(((mt.kcal ?? 0) / totals.kcal) * 100)}% do dia</span> : null}
+                    </div>
+                  )}
                   {qualitative ? (
                     <Textarea className="min-h-28 rounded-xl" placeholder="Ex.: 1 fruta + 1 fonte de proteína (ovo, iogurte ou queijo branco) + 1 porção de cereal integral" value={meal.text ?? ""} onChange={(e) => changeMeal(meal.id, { text: e.target.value })} />
                   ) : (
