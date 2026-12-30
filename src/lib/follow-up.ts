@@ -1,4 +1,4 @@
-import { addDays } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 
 export interface FollowUpConfigItem {
   step_name: string;
@@ -17,21 +17,35 @@ export const FOLLOW_UP_STEPS = [
   { name: "60_dias", label: "60 Dias", days: 60, order: 6 },
 ] as const;
 
-export function generateFollowUpSteps(consultationDate: Date, configs?: FollowUpConfigItem[]) {
+export function generateFollowUpSteps(consultationDate: Date | string, configs?: FollowUpConfigItem[]) {
+  // Data "aaaa-mm-dd" é lida no fuso local (new Date() leria como UTC e voltaria um dia)
+  const base = typeof consultationDate === "string" ? parseISO(consultationDate) : consultationDate;
+  const iso = (days: number) => format(addDays(base, days), "yyyy-MM-dd");
   const steps = configs && configs.length > 0
     ? configs.map((c) => ({
         step_name: c.step_name,
         step_order: c.step_order,
-        due_date: addDays(consultationDate, c.days_after).toISOString().split("T")[0],
+        due_date: iso(c.days_after),
         status: "pendente" as const,
       }))
     : FOLLOW_UP_STEPS.map((step) => ({
         step_name: step.name,
         step_order: step.order,
-        due_date: addDays(consultationDate, step.days).toISOString().split("T")[0],
+        due_date: iso(step.days),
         status: "pendente" as const,
       }));
   return steps;
+}
+
+/** Duração do ciclo em dias: a última etapa configurada (60 se não houver configuração). */
+export function cycleLengthDays(configs?: { days_after: number }[]) {
+  const max = Math.max(0, ...(configs ?? []).map((c) => c.days_after));
+  return max > 0 ? max : FOLLOW_UP_STEPS[FOLLOW_UP_STEPS.length - 1].days;
+}
+
+/** Dias até o fim do ciclo, a partir da data da consulta (aaaa-mm-dd). Negativo quando já passou. */
+export function daysUntilCycleEnd(consultationDate: string, lengthDays: number, today = new Date()) {
+  return differenceInCalendarDays(addDays(parseISO(consultationDate), lengthDays), today);
 }
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
@@ -45,3 +59,5 @@ export function buildWhatsAppUrl(phone: string, message: string): string {
 export function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
 }
+
+export const STATUS_LABELS: Record<string, string> = { ativo: "Ativo", finalizado: "Finalizado", reagendado: "Reagendado" };

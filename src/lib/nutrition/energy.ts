@@ -374,7 +374,8 @@ export function computeEnergy(ctx: EnergyContext, inputs: EnergyInputs): EnergyR
   const formula = getFormula(inputs.formulaId);
   const metKcal = metExtraKcal(inputs.metActivities, ctx.weightKg);
   const programKcal = inputs.weightProgram ? weightProgramKcalPerDay(ctx.weightKg, inputs.weightProgram.targetKg, inputs.weightProgram.days) : 0;
-  const pregnancyKcal = inputs.formulaId === "eer2023_pregnancy" ? 0 : inputs.pregnancyExtraKcal ?? 0;
+  // As EER de gestante e de lactante já incluem o adicional: não somar de novo
+  const pregnancyKcal = inputs.formulaId === "eer2023_pregnancy" || inputs.formulaId === "eer2023_lactation" ? 0 : inputs.pregnancyExtraKcal ?? 0;
   const empty = { bmr: null, baseTee: null, metKcal, programKcal, pregnancyKcal, tee: null, teePerKg: null };
   if (!formula) return { ...empty, error: "Fórmula desconhecida." };
   if (!(ctx.weightKg > 0) || !(ctx.heightCm > 0)) return { ...empty, error: "Informe peso e altura." };

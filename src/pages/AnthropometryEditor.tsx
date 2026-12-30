@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer, Wand2 } from "lucide-react";
@@ -14,7 +15,7 @@ import { usePatient } from "@/hooks/usePatients";
 import { useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
 import {
   BIOIMPEDANCE_LABELS, CIRCUMFERENCE_LABELS, DIAMETER_LABELS, PROTOCOL_LABELS, SKINFOLD_LABELS,
-  ageInYears, computeAdult, estimateHeightFromKnee, estimateWeightChumlea, requiredSkinfolds,
+  ageInYears, computeAdult, computeBasic, estimateHeightFromKnee, estimateWeightChumlea, requiredSkinfolds,
   type AdultMeasures, type BioimpedanceKey, type CircumferenceKey, type DensityEquation, type DiameterKey,
   type Sex, type SkinfoldKey, type SkinfoldProtocol,
 } from "@/lib/nutrition/anthropometry";
@@ -46,25 +47,35 @@ export default function AnthropometryEditor() {
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
 
+  const loadedId = useRef<string | null>(null);
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const snapshot = JSON.stringify([m, protocol, eq, date, notes]);
   useEffect(() => {
-    if (!record) return;
-    setM((record.measures as unknown as AdultMeasures) ?? {});
-    setProtocol(record.protocol as SkinfoldProtocol);
-    setEq(record.density_equation as DensityEquation);
-    setDate(record.assessed_at);
-    setNotes(record.notes ?? "");
+    if (!record || loadedId.current === record.id) return;
+    loadedId.current = record.id;
+    const loaded = {
+      m: (record.measures as unknown as AdultMeasures) ?? {}, protocol: record.protocol as SkinfoldProtocol,
+      eq: record.density_equation as DensityEquation, date: record.assessed_at, notes: record.notes ?? "",
+    };
+    setM(loaded.m); setProtocol(loaded.protocol); setEq(loaded.eq); setDate(loaded.date); setNotes(loaded.notes);
+    // Guarda o estado salvo para saber se há alteração
+    setBaseline(JSON.stringify([loaded.m, loaded.protocol, loaded.eq, loaded.date, loaded.notes]));
   }, [record]);
+  const dirty = baseline !== null && snapshot !== baseline;
 
   const sex = (patient?.sex as Sex | null) ?? null;
   const age = patient?.birth_date && date ? ageInYears(patient.birth_date, date) : null;
-  const results = useMemo(() => (sex && age !== null ? computeAdult(m, sex, age, protocol, eq) : null), [m, sex, age, protocol, eq]);
+  const complete = !!sex && age !== null;
+  const results = useMemo(() => (sex && age !== null ? computeAdult(m, sex, age, protocol, eq) : computeBasic(m, age)), [m, sex, age, protocol, eq]);
   const required = sex ? requiredSkinfolds(protocol, sex) : [];
 
   const setGroup = <K extends "skinfolds" | "circumferences" | "diameters" | "bioimpedance">(group: K, key: string, v: number | undefined) =>
     setM((prev) => ({ ...prev, [group]: { ...(prev[group] ?? {}), [key]: v } }));
 
-  const save = async () => {
+  const save = async (silent = false) => {
     if (!record) return;
+    if (!date) return toast.error("Informe a data da avaliação para salvar.");
+    const snap = snapshot;
     try {
       await update.mutateAsync({
         id: record.id,
@@ -75,11 +86,15 @@ export default function AnthropometryEditor() {
         results: (results ?? {}) as unknown as Json,
         notes: notes || null,
       });
-      toast.success("Avaliação salva");
+      setBaseline(snap);
+      toast.success(silent ? "Avaliação salva ao sair" : "Avaliação salva");
     } catch {
-      toast.error("Não foi possível salvar");
+      toast.error("Não foi possível salvar a avaliação. Tente de novo.");
     }
   };
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useUnsavedGuard(dirty, () => { saveRef.current(true); });
 
   const estimateHeight = () => {
     if (!sex || age === null || !m.kneeHeightCm) return toast.error("Informe a altura do joelho, o sexo e a data de nascimento do paciente.");
@@ -96,10 +111,10 @@ export default function AnthropometryEditor() {
   return (
     <div className="space-y-6 page-enter">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Button variant="ghost" onClick={() => navigate(`/pacientes/${patientId}?aba=antropometria`)} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
+        <Button variant="ghost" onClick={async () => { if (dirty) await save(); navigate(`/pacientes/${patientId}?aba=antropometria`); }} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
-          <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : "Salvar"}</Button>
+          <Button className="rounded-xl" onClick={() => save()} disabled={update.isPending}>{update.isPending ? "Salvando..." : dirty ? "Salvar alterações" : "Salvo"}</Button>
         </div>
       </div>
 
@@ -200,7 +215,8 @@ export default function AnthropometryEditor() {
         <div className="lg:sticky lg:top-6 lg:self-start">
           <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
             <h2 className="type-section-title">Resultados</h2>
-            {!results ? <p className="text-sm text-muted-foreground">Aguardando sexo e data de nascimento.</p> : (
+            {!complete && <p className="mb-2 text-xs text-muted-foreground">Cadastre o sexo e a data de nascimento do paciente para calcular composição corporal, peso adequado e CMB.</p>}
+            {!results ? null : (
               <>
                 <div>
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Pesos e medidas</p>

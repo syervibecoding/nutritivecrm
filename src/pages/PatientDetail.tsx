@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { todayIso } from "@/lib/dates";
 import { DateInput } from "@/components/ui/date-input";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -23,10 +24,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { usePatient, useFollowUpSteps, useMarkStepSent, useUnmarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient } from "@/hooks/usePatients";
+import { usePatient, useFollowUpSteps, useMarkStepSent, useUnmarkStepSent, useMessageTemplates, useUpdatePatient, useDeletePatient, shiftPendingSteps } from "@/hooks/usePatients";
+import { useQueryClient } from "@tanstack/react-query";
 import { usePackages } from "@/hooks/usePackages";
 import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
-import { buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
+import { STATUS_LABELS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 
@@ -55,11 +57,12 @@ export default function PatientDetail() {
     try { await unmarkSent.mutateAsync(stepId); toast.success("Envio desfeito"); } catch { toast.error("Erro ao desfazer"); }
   };
   const updatePatient = useUpdatePatient();
+  const queryClient = useQueryClient();
   const deletePatient = useDeletePatient();
   const { data: packages = [] } = usePackages();
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
-    name: "", phone: "", email: "", birth_date: "",
+    name: "", phone: "", email: "", birth_date: "", first_consultation_date: "",
     package_id: "" as string,
     status: "ativo" as "ativo" | "finalizado" | "reagendado",
     payment_method: "",
@@ -75,7 +78,7 @@ export default function PatientDetail() {
   if (!patient) return <p className="text-muted-foreground">Paciente não encontrado.</p>;
 
   const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIso();
 
   const getStatusVariant = (step: typeof steps[0]) => {
     if (step.status === "enviado") return "default" as const;
@@ -137,12 +140,13 @@ export default function PatientDetail() {
                 {packages.find((p) => p.id === patient.package_id)?.name ?? "—"}
               </Badge>
               <Badge variant={patient.status === "ativo" ? "default" : "secondary"} className="rounded-full">
-                {patient.status}
+                {STATUS_LABELS[patient.status] ?? patient.status}
               </Badge>
               <Dialog open={editOpen} onOpenChange={(open) => {
                 setEditOpen(open);
                 if (open) setEditForm({
                   name: patient.name, phone: patient.phone, email: patient.email || "", birth_date: patient.birth_date || "",
+                  first_consultation_date: patient.first_consultation_date,
                   package_id: patient.package_id || "", status: patient.status,
                   payment_method: (patient as any).payment_method || "",
                   installments: (patient as any).installments || 1,
@@ -159,7 +163,11 @@ export default function PatientDetail() {
                   </DialogHeader>
                   <form className="space-y-4" onSubmit={async (e) => {
                     e.preventDefault();
+                    if (editForm.name.trim().length < 2) return toast.error("Informe o nome do paciente.");
+                    if (editForm.phone.replace(/\D/g, "").length < 8) return toast.error("Informe um telefone válido.");
+                    if (!editForm.first_consultation_date) return toast.error("Informe a data da primeira consulta.");
                     try {
+                      const dateChanged = editForm.first_consultation_date !== patient.first_consultation_date;
                       await updatePatient.mutateAsync({
                         id: patient.id, ...editForm,
                         email: editForm.email || null, birth_date: editForm.birth_date || null,
@@ -168,14 +176,23 @@ export default function PatientDetail() {
                         installments: editForm.payment_method === "cartao" ? editForm.installments : 1,
                         payment_status: editForm.payment_status || "pendente",
                       } as any);
-                      toast.success("Atualizado!"); setEditOpen(false);
-                    } catch { toast.error("Erro"); }
+                      if (dateChanged) {
+                        const moved = await shiftPendingSteps(patient.id, patient.first_consultation_date, editForm.first_consultation_date);
+                        queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
+                        queryClient.invalidateQueries({ queryKey: ["follow-up-all"] });
+                        queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+                        toast.success(moved ? `Paciente atualizado. ${moved} etapa(s) pendente(s) remarcada(s).` : "Paciente atualizado");
+                      } else toast.success("Paciente atualizado");
+                      setEditOpen(false);
+                    } catch { toast.error("Não foi possível salvar o paciente. Tente de novo."); }
                   }}>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1"><Label>Nome</Label><Input className="rounded-xl" value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Telefone</Label><Input className="rounded-xl" value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Email</Label><Input className="rounded-xl" type="email" value={editForm.email} onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))} /></div>
                       <div className="space-y-1"><Label>Nascimento</Label><DateInput className="rounded-xl" value={editForm.birth_date} onChange={(e) => setEditForm((f) => ({ ...f, birth_date: e.target.value }))} /></div>
+                      <div className="space-y-1"><Label>Primeira consulta</Label><DateInput className="rounded-xl" value={editForm.first_consultation_date} onChange={(e) => setEditForm((f) => ({ ...f, first_consultation_date: e.target.value }))} />
+                        {editForm.first_consultation_date && editForm.first_consultation_date !== patient.first_consultation_date && <p className="text-xs text-muted-foreground">As etapas pendentes serão remarcadas.</p>}</div>
                       <div className="space-y-1"><Label>Pacote</Label>
                         <Select value={editForm.package_id} onValueChange={(v) => setEditForm((f) => ({ ...f, package_id: v }))}>
                           <SelectTrigger className="rounded-xl"><SelectValue placeholder="Selecione" /></SelectTrigger>

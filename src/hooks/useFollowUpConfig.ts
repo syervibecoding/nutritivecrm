@@ -13,18 +13,18 @@ export interface FollowUpConfig {
   created_at: string;
 }
 
+export async function fetchFollowUpConfigs() {
+  const { data, error } = await supabase
+    .from("custom_follow_up_configs")
+    .select("*")
+    .order("days_after")
+    .order("step_order");
+  if (error) throw error;
+  return data as FollowUpConfig[];
+}
+
 export function useFollowUpConfigs() {
-  return useQuery({
-    queryKey: ["follow-up-configs"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("custom_follow_up_configs")
-        .select("*")
-        .order("step_order");
-      if (error) throw error;
-      return data as FollowUpConfig[];
-    },
-  });
+  return useQuery({ queryKey: ["follow-up-configs"], queryFn: fetchFollowUpConfigs });
 }
 
 export function useCreateFollowUpConfig() {

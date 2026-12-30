@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { todayIso } from "@/lib/dates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ export default function Agenda() {
     return allSteps.filter((step: any) => step.due_date === dateStr);
   }, [allSteps, selectedDate]);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIso();
 
   const getStatusVariant = (step: any) => {
     if (step.status === "enviado") return "default" as const;

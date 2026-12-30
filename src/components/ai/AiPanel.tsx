@@ -33,9 +33,13 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
   const [remaining, setRemaining] = useState<number | null>(null);
 
   const run = async (task: AiTask, title: string, mode: "insert" | "replace") => {
+    if (task.task === "rewrite" && task.text.length > 20000) {
+      toast.error("Texto longo demais para reescrever de uma vez (máximo de cerca de 20 mil caracteres). Selecione um trecho menor.");
+      return;
+    }
     setBusy(true);
     try {
-      await beforeRun();
+      try { await beforeRun(); } catch { toast.error("Não foi possível salvar o documento antes de usar a IA. Confira a data e tente de novo."); return; }
       const r = await askAi(task);
       setRemaining(r.remaining);
       if (task.task === "rewrite" && !keepsTags(task.text, r.result)) {
@@ -74,7 +78,8 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
           </Button>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      {/* Atestado e recibo são quase só dados do paciente: não há o que reescrever com IA */}
+      {kind !== "atestado" && kind !== "recibo" && <div className="flex flex-wrap gap-2">
         <Select value={tone} onValueChange={(v) => setTone(v as typeof tone)}>
           <SelectTrigger className="h-9 rounded-xl text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -84,10 +89,10 @@ export function AiPanel({ kind, documentId, patientId, content, beforeRun, onIns
           </SelectContent>
         </Select>
         <Button size="sm" variant="outline" className="h-9 shrink-0 rounded-xl" disabled={busy || !hasText}
-          onClick={() => run({ task: "rewrite", text: content, tone }, "Texto reescrito", "replace")}>Reescrever</Button>
-      </div>
+          onClick={() => run({ task: "rewrite", text: content, tone, patient_id: patientId }, "Texto reescrito", "replace")}>Reescrever</Button>
+      </div>}
       {busy && <p className="text-xs text-muted-foreground">A IA está escrevendo...</p>}
-      <p className="text-[11px] text-muted-foreground">Os pedidos não enviam nome nem CPF do paciente.{remaining !== null ? ` Restam ${remaining} usos neste mês.` : ""}</p>
+      <p className="text-[11px] text-muted-foreground">Nome e CPF do paciente são trocados por marcadores antes do envio.{remaining !== null ? ` Restam ${remaining} usos neste mês.` : ""}</p>
 
       <Dialog open={drugsOpen} onOpenChange={setDrugsOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">

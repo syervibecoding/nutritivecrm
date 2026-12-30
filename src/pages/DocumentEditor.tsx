@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FileText, Printer, Save, Trash2 } from "lucide-react";
@@ -79,18 +80,29 @@ export default function DocumentEditor() {
     service: data.service || "consulta nutricional",
   }), [patient, profile, data, date]);
 
+  // Fotografia do que está na tela: se mudar durante o salvamento, salva de novo (antes o texto novo se perdia)
+  const latest = useRef("");
+  latest.current = JSON.stringify([title, date, content, data, released]);
+  const inFlight = useRef(false);
   const save = useCallback(async () => {
-    if (!record) return;
+    if (!record || inFlight.current) return;
+    if (!date) { setStatus("error"); toast.error("Informe a data do documento para salvar."); return; }
+    const snap = latest.current;
+    inFlight.current = true;
     setStatus("saving");
     try {
       await update.mutateAsync({
         id: record.id, title: title.trim() || meta.defaultTitle, document_date: date,
         content: sanitizeHtml(content), data: data as unknown as Json, released_to_patient: released,
       });
+      inFlight.current = false;
+      if (latest.current !== snap) { setStatus("dirty"); setTimeout(() => saveRef.current(), 300); return; }
       setStatus("saved");
       setSavedAt(new Date());
-    } catch {
+    } catch (e) {
+      inFlight.current = false;
       setStatus("error");
+      throw e;
     }
   }, [record, update, title, meta, date, content, data, released]);
 
@@ -99,9 +111,10 @@ export default function DocumentEditor() {
   saveRef.current = save;
   useEffect(() => {
     if (status !== "dirty") return;
-    const t = setTimeout(() => saveRef.current(), 1500);
+    const t = setTimeout(() => saveRef.current().catch(() => {}), 1500);
     return () => clearTimeout(t);
   }, [status, title, date, content, data, released]);
+  useUnsavedGuard(status === "dirty" || status === "saving", () => { saveRef.current().catch(() => {}); });
 
   const touch = () => setStatus("dirty");
 

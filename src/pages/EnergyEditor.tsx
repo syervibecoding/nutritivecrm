@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Download, Plus, Printer, Trash2 } from "lucide-react";
@@ -39,12 +40,17 @@ export default function EnergyEditor() {
   const [date, setDate] = useState("");
   const [s, setS] = useState<Stored>({ formulaId: "mifflin", activity: 1, injury: 1, metActivities: [] });
 
+  const loadedId = useRef<string | null>(null);
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const snapshot = JSON.stringify([name, date, s]);
   useEffect(() => {
-    if (!record) return;
+    // Espera o paciente para preencher a altura; depois não recarrega mais (o refetch apagaria o que foi digitado)
+    if (!record || !patient || loadedId.current === record.id) return;
+    loadedId.current = record.id;
     setName(record.name);
     setDate(record.calculated_at);
     const stored = (record.inputs as Stored) ?? {};
-    setS({
+    const loadedS: Stored = {
       formulaId: record.formula,
       activity: 1,
       injury: 1,
@@ -52,8 +58,17 @@ export default function EnergyEditor() {
       ...stored,
       weightKg: stored.weightKg ?? undefined,
       heightCm: stored.heightCm ?? (patient?.height_cm ? Number(patient.height_cm) : undefined),
-    });
-  }, [record, patient?.height_cm]);
+    };
+    // Aplica já aqui o ajuste do fator de atividade, para a tela não abrir marcada como alterada
+    const f = getFormula(loadedS.formulaId ?? "mifflin");
+    const sx = (patient.sex as Sex | null) ?? null;
+    const ag = patient.birth_date && record.calculated_at ? ageInYears(patient.birth_date, record.calculated_at) : null;
+    const opts = f && sx && ag !== null ? f.activity({ sex: sx, age: ag }) : [];
+    if (opts.length && !opts.some((x) => x.value === loadedS.activity)) loadedS.activity = opts[0].value;
+    setS(loadedS);
+    // Guarda o estado salvo para saber se há alteração
+    setBaseline(JSON.stringify([record.name, record.calculated_at, loadedS]));
+  }, [record, patient]);
 
   const formula = getFormula(s.formulaId ?? "mifflin")!;
   const sex = (patient?.sex as Sex | null) ?? null;
@@ -83,7 +98,8 @@ export default function EnergyEditor() {
   }, [s, sex, age, formula.id]);
 
   const importFromAnthropometry = () => {
-    const last = assessments[0];
+    // A avaliação mais recente que tenha peso (uma "nova avaliação" pode ter só a altura)
+    const last = assessments.find((a) => (a.measures as unknown as AdultMeasures)?.weightKg) ?? assessments[0];
     if (!last) return toast.error("Este paciente ainda não tem avaliação antropométrica.");
     const m = last.measures as unknown as AdultMeasures;
     const r = last.results as unknown as AdultResults;
@@ -99,8 +115,12 @@ export default function EnergyEditor() {
   const setMet = (i: number, patch: Partial<MetActivity>) =>
     setS((p) => ({ ...p, metActivities: (p.metActivities ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)) }));
 
-  const save = async () => {
+  const dirty = baseline !== null && snapshot !== baseline;
+
+  const save = async (silent = false) => {
     if (!record) return;
+    if (!date) return toast.error("Informe a data do cálculo para salvar.");
+    const snap = snapshot;
     try {
       await update.mutateAsync({
         id: record.id,
@@ -112,11 +132,15 @@ export default function EnergyEditor() {
         tee_kcal: result?.tee ?? null,
         results: (result ?? {}) as unknown as Json,
       });
-      toast.success("Cálculo salvo");
+      setBaseline(snap);
+      toast.success(silent ? "Cálculo salvo ao sair" : "Cálculo salvo");
     } catch {
-      toast.error("Não foi possível salvar");
+      toast.error("Não foi possível salvar o cálculo. Tente de novo.");
     }
   };
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useUnsavedGuard(dirty, () => { saveRef.current(true); });
 
   if (isLoading || !record) return <p className="text-muted-foreground">Carregando...</p>;
 
@@ -126,10 +150,10 @@ export default function EnergyEditor() {
   return (
     <div className="space-y-6 page-enter">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Button variant="ghost" onClick={() => navigate(`/pacientes/${patientId}?aba=calculo`)} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
+        <Button variant="ghost" onClick={async () => { if (dirty) await save(); navigate(`/pacientes/${patientId}?aba=calculo`); }} className="gap-2 rounded-xl"><ArrowLeft className="h-4 w-4" /> Voltar</Button>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
-          <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : "Salvar"}</Button>
+          <Button className="rounded-xl" onClick={() => save()} disabled={update.isPending}>{update.isPending ? "Salvando..." : dirty ? "Salvar alterações" : "Salvo"}</Button>
         </div>
       </div>
 
@@ -261,7 +285,7 @@ export default function EnergyEditor() {
             </div>
           </CardContent></Card>
 
-          {patient?.sex === "feminino" && formula.id !== "eer2023_pregnancy" && (
+          {patient?.sex === "feminino" && formula.id !== "eer2023_pregnancy" && formula.id !== "eer2023_lactation" && (
             <Card className="card-soft"><CardContent className="space-y-4 p-4 sm:p-6">
               <h2 className="type-section-title">Adicional gestacional</h2>
               <div className="grid items-end gap-3 sm:grid-cols-3">

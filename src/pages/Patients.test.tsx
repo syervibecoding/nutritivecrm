@@ -6,6 +6,7 @@ const mutateAsync = vi.fn().mockResolvedValue(undefined);
 const navigate = vi.fn();
 vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("react-router-dom")>()), useNavigate: () => navigate }));
 vi.mock("@/hooks/usePackages", () => ({ usePackages: () => ({ data: [] }) }));
+vi.mock("@/hooks/useFollowUpConfig", () => ({ useFollowUpConfigs: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePatients", () => ({
   usePatients: () => ({ isLoading: false, data: [
     { id: "a", name: "Ana", phone: "1", status: "ativo", package_id: null, first_consultation_date: "2026-12-01", birth_date: null },

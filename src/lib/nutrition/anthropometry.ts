@@ -165,8 +165,8 @@ export function estimateHeightFromKnee(kneeHeightCm: number, age: number, sex: S
 /** Chumlea et al. (1988): peso por circunferência do braço, panturrilha, DC subescapular e altura do joelho. */
 export function estimateWeightChumlea(p: { armCm: number; calfCm: number; subscapularMm: number; kneeHeightCm: number }, sex: Sex): number {
   return round(sex === "masculino"
-    ? 0.98 * p.armCm + 1.27 * p.calfCm + 0.4 * p.subscapularMm + 0.87 * p.kneeHeightCm - 62.35
-    : 1.73 * p.armCm + 0.98 * p.calfCm + 0.37 * p.subscapularMm + 1.16 * p.kneeHeightCm - 81.69);
+    ? 1.73 * p.armCm + 0.98 * p.calfCm + 0.37 * p.subscapularMm + 1.16 * p.kneeHeightCm - 81.69
+    : 0.98 * p.armCm + 1.27 * p.calfCm + 0.4 * p.subscapularMm + 0.87 * p.kneeHeightCm - 62.35);
 }
 
 // ---------- Dobras cutâneas ----------
@@ -398,5 +398,25 @@ export function computeAdult(m: AdultMeasures, sex: Sex, age: number, protocol: 
   const bioFat = m.bioimpedance?.fatPercent;
   if (isNum(bioFat)) r.bioFatClass = fatPercentClassification(bioFat, age, sex);
 
+  return r;
+}
+
+/** Peso e altura mais recentes entre as avaliações (ordenadas da mais nova para a mais antiga), pulando as que não têm o dado. */
+export function latestBody(assessments: { assessed_at: string; measures: unknown }[]) {
+  const ms = assessments.map((a) => ({ date: a.assessed_at, m: (a.measures ?? {}) as AdultMeasures }));
+  const w = ms.find((x) => x.m.weightKg);
+  const h = ms.find((x) => x.m.heightCm);
+  return { weightKg: w?.m.weightKg, weightDate: w?.date, heightCm: h?.m.heightCm };
+}
+
+/** Sem sexo ou idade: só o que não depende deles (IMC de adulto e relação cintura/estatura). */
+export function computeBasic(m: AdultMeasures, age: number | null): AdultResults {
+  const r: AdultResults = { age: age ?? 0 };
+  const w = m.weightKg, h = m.heightCm, waist = m.circumferences?.waist;
+  if (isNum(w) && isNum(h) && w > 0 && h > 0) {
+    r.bmi = bmi(w, h);
+    r.bmiClass = bmiClassification(r.bmi, age ?? 30);
+  }
+  if (isNum(waist) && isNum(h) && h > 0) r.waistHeightRatio = round(waist / h, 2);
   return r;
 }

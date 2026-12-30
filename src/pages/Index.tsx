@@ -1,4 +1,5 @@
 import { Users, Cake, ClipboardList, MessageCircle, Check, ArrowRight, DollarSign, CreditCard, Wallet, Banknote, Building, AlertTriangle } from "lucide-react";
+import { todayIso } from "@/lib/dates";
 import { DashboardCharts } from "@/components/DashboardCharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,8 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useMaster } from "@/contexts/MasterContext";
 import { useNavigate, Navigate } from "react-router-dom";
 import { format, addDays, parseISO } from "date-fns";
-import { FOLLOW_UP_STEPS, buildWhatsAppUrl, fillTemplate } from "@/lib/follow-up";
+import { FOLLOW_UP_STEPS, buildWhatsAppUrl, cycleLengthDays, daysUntilCycleEnd, fillTemplate } from "@/lib/follow-up";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { toast } from "sonner";
 
 const PAYMENT_LABELS: Record<string, { label: string; icon: any; color: string }> = {
@@ -25,6 +27,7 @@ const Index = () => {
   const { data: packages = [] } = usePackages();
   const { data: todayTasks = [] } = useTodayTasks();
   const { data: templates = [] } = useMessageTemplates();
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const markSent = useMarkStepSent();
   const { data: roleData } = useUserRole();
   const { impersonatedUserId } = useMaster();
@@ -45,8 +48,9 @@ const Index = () => {
     return parseISO(p.birth_date).getMonth() === currentMonth;
   });
 
+  const cycleDays = cycleLengthDays(followUpConfigs);
   const endOfCyclePatients = activePatients.filter((p) => {
-    const daysLeft = Math.ceil((addDays(parseISO(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
+    const daysLeft = daysUntilCycleEnd(p.first_consultation_date, cycleDays, now);
     return daysLeft >= 0 && daysLeft <= 10;
   });
 
@@ -244,8 +248,8 @@ const Index = () => {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={task.due_date < new Date().toISOString().split("T")[0] ? "destructive" : "secondary"} className="rounded-full text-[11px]">
-                      {task.due_date < new Date().toISOString().split("T")[0] ? "Atrasado" : "Pendente"}
+                    <Badge variant={task.due_date < todayIso() ? "destructive" : "secondary"} className="rounded-full text-[11px]">
+                      {task.due_date < todayIso() ? "Atrasado" : "Pendente"}
                     </Badge>
                     <Button size="sm" variant="outline" className="rounded-xl" onClick={(e) => { e.stopPropagation(); handleWhatsApp(task); }}>
                       <MessageCircle className="mr-1 h-3 w-3" /> WhatsApp
@@ -268,7 +272,7 @@ const Index = () => {
             <h2 className="mb-4 type-section-title">Próximos do Fim do Ciclo</h2>
             <div className="space-y-2">
               {endOfCyclePatients.map((p) => {
-                const daysLeft = Math.ceil((addDays(parseISO(p.first_consultation_date), 60).getTime() - now.getTime()) / 86400000);
+                const daysLeft = daysUntilCycleEnd(p.first_consultation_date, cycleDays, now);
                 return (
                   <div key={p.id} className="flex items-center justify-between rounded-xl bg-muted/50 p-3 cursor-pointer hover:bg-muted" onClick={() => navigate(`/pacientes/${p.id}`)}>
                     <div>

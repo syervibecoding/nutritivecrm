@@ -34,7 +34,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, {
   // Só reescreve o conteúdo quando o valor muda por fora (ex.: modelo aplicado), para não perder o cursor.
   useEffect(() => {
     if (el.current && value !== last.current) {
-      el.current.innerHTML = value;
+      // Sanitiza sempre: o conteúdo vem do banco e pode ter sido gravado por fora do app
+      el.current.innerHTML = sanitizeHtml(value);
       last.current = value;
     }
   }, [value]);
@@ -60,9 +61,9 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, {
       const sel = window.getSelection();
       const inside = sel && sel.rangeCount > 0 && node.contains(sel.getRangeAt(0).commonAncestorContainer);
       if (inside) {
-        document.execCommand("insertHTML", false, html);
+        document.execCommand("insertHTML", false, sanitizeHtml(html));
       } else {
-        node.innerHTML += html;
+        node.innerHTML += sanitizeHtml(html);
       }
       emit();
     },

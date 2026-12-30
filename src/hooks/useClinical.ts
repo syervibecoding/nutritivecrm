@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { todayIso } from "@/lib/dates";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
@@ -64,8 +65,11 @@ export function useCreateClinical<T extends ClinicalTable>(table: T) {
   const { user } = useAuth();
   return useMutation({
     mutationFn: async (values: Omit<TablesInsert<T>, "user_id">) => {
+      // A data padrão do banco é a de UTC (vira amanhã depois das 21h no Brasil): manda a data local
+      const dateField = ORDER[table];
+      const withDate = dateField !== "lmp" && !(dateField in (values as object)) ? { ...values, [dateField]: todayIso() } : values;
       const { data, error } = await from(table)
-        .insert({ ...values, user_id: user?.id })
+        .insert({ ...withDate, user_id: user?.id })
         .select()
         .single();
       if (error) throw error;
@@ -104,9 +108,11 @@ export function useDuplicateClinical<T extends ClinicalTable>(table: T) {
   return useMutation({
     mutationFn: async (record: Tables<T>) => {
       const { id: _id, user_id: _u, created_at: _c, updated_at: _up, ...rest } = record as Record<string, unknown>;
-      const today = new Date().toISOString().slice(0, 10);
-      const copy: Record<string, unknown> = { ...rest, [ORDER[table]]: today };
-      if (typeof copy.name === "string") copy.name = `${copy.name} (cópia)`;
+      const copy: Record<string, unknown> = { ...rest, [ORDER[table]]: todayIso() };
+      // A cópia nunca nasce liberada para o paciente
+      if ("released_to_patient" in copy) copy.released_to_patient = false;
+      // Questionário "aplicado de novo" mantém o nome do instrumento
+      if (typeof copy.name === "string" && table !== "questionnaire_responses") copy.name = `${copy.name} (cópia)`;
       if (typeof copy.title === "string") copy.title = `${copy.title} (cópia)`;
       return create.mutateAsync(copy as Omit<TablesInsert<T>, "user_id">);
     },

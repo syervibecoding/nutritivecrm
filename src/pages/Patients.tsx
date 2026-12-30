@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDeletePatients, usePatients } from "@/hooks/usePatients";
+import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { STATUS_LABELS, cycleLengthDays, daysUntilCycleEnd } from "@/lib/follow-up";
 import { usePackages } from "@/hooks/usePackages";
 import { format, addDays, isSameMonth, parseISO } from "date-fns";
 
@@ -17,6 +19,7 @@ export default function Patients() {
   const navigate = useNavigate();
   const { data: patients = [], isLoading } = usePatients();
   const { data: packages = [] } = usePackages();
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [typeFilter, setTypeFilter] = useState<string>("todos");
@@ -58,10 +61,8 @@ export default function Patients() {
     return isSameMonth(parseISO(birthDate), now);
   };
 
-  const daysUntilEnd = (consultDate: string) => {
-    const end = addDays(new Date(consultDate), 60);
-    return Math.ceil((end.getTime() - now.getTime()) / 86400000);
-  };
+  const cycleDays = cycleLengthDays(followUpConfigs);
+  const daysUntilEnd = (consultDate: string) => daysUntilCycleEnd(consultDate, cycleDays);
 
   return (
     <div className="space-y-6 page-enter">
@@ -156,7 +157,7 @@ export default function Patients() {
                       {packages.find((pkg) => pkg.id === p.package_id)?.name ?? "—"}
                     </Badge>
                     <Badge variant={p.status === "ativo" ? "default" : "secondary"} className="rounded-full text-[11px]">
-                      {p.status}
+                      {STATUS_LABELS[p.status] ?? p.status}
                     </Badge>
                     {p.status === "ativo" && days >= 0 && (
                       <span className={`text-xs font-medium ${days <= 10 ? "text-accent" : "text-muted-foreground"}`}>

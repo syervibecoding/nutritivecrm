@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { todayIso } from "@/lib/dates";
 import { DateInput } from "@/components/ui/date-input";
 import { Plus, Trash2 } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -20,7 +21,7 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
   const create = useCreateClinical("consultations");
   const remove = useDeleteClinical("consultations");
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ consulted_at: new Date().toISOString().slice(0, 10), kind: "retorno", notes: "" });
+  const [form, setForm] = useState({ consulted_at: todayIso(), kind: "retorno", notes: "" });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +29,7 @@ export function ConsultationsTab({ patientId }: { patientId: string }) {
       await create.mutateAsync({ patient_id: patientId, consulted_at: form.consulted_at, kind: form.kind, notes: form.notes || null });
       toast.success("Consulta registrada");
       setOpen(false);
-      setForm({ consulted_at: new Date().toISOString().slice(0, 10), kind: "retorno", notes: "" });
+      setForm({ consulted_at: todayIso(), kind: "retorno", notes: "" });
     } catch {
       toast.error("Não foi possível registrar");
     }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer, Trash2 } from "lucide-react";
@@ -30,7 +30,7 @@ export default function PregnancyEditor() {
   const navigate = useNavigate();
   const { data: patient } = usePatient(patientId);
   const { data: p, isLoading } = useClinicalRecord("pregnancies", pregnancyId);
-  const { data: weeks = [] } = usePregnancyWeeks(pregnancyId);
+  const { data: weeks = [], isLoading: weeksLoading } = usePregnancyWeeks(pregnancyId);
   const update = useUpdateClinical("pregnancies");
   const saveWeek = useSavePregnancyWeek();
   const deleteWeek = useDeletePregnancyWeek();
@@ -42,14 +42,22 @@ export default function PregnancyEditor() {
   const currentWeek = ga ? Math.min(42, Math.max(1, ga.weeks)) : 1;
   const [entry, setEntry] = useState<{ week: number; date: string; weight?: number; triceps?: number; arm?: number }>({ week: 1, date: format(new Date(), "yyyy-MM-dd") });
 
+  // Preenche os formulários uma vez só (o refetch ao voltar para a aba apagava o que estava sendo digitado)
+  const baseLoaded = useRef<string | null>(null);
   useEffect(() => {
-    if (!p) return;
+    if (!p || baseLoaded.current === p.id) return;
+    baseLoaded.current = p.id;
     setBase({ pre: Number(p.pre_weight_kg), height: Number(p.height_cm), lmp: p.lmp });
   }, [p]);
+  const entryLoaded = useRef<string | null>(null);
   useEffect(() => {
+    if (!p || weeksLoading) return;
+    const key = `${p.id}:${currentWeek}`;
+    if (entryLoaded.current === key) return;
+    entryLoaded.current = key;
     const existing = weeks.find((w) => w.week === currentWeek);
     setEntry({ week: currentWeek, date: existing?.measured_at ?? format(new Date(), "yyyy-MM-dd"), weight: existing?.weight_kg ?? undefined, triceps: existing?.triceps_mm ?? undefined, arm: existing?.arm_cm ?? undefined });
-  }, [currentWeek, weeks]);
+  }, [p, currentWeek, weeks, weeksLoading]);
 
   const pre = Number(p?.pre_weight_kg ?? 0);
   const height = Number(p?.height_cm ?? 0);
@@ -58,7 +66,8 @@ export default function PregnancyEditor() {
 
   const lastWithWeight = [...weeks].reverse().find((w) => w.weight_kg);
   const currentWeight = lastWithWeight?.weight_kg ?? pre;
-  const fromWeek = lastWithWeight?.week ?? currentWeek;
+  // O aporte conta a partir de hoje (semana atual), não da semana da última pesagem
+  const fromWeek = Math.max(lastWithWeight?.week ?? currentWeek, currentWeek);
 
   const chart = useMemo(() => Array.from({ length: 42 }, (_, i) => {
     const w = i + 1;
@@ -225,7 +234,7 @@ export default function PregnancyEditor() {
               <Button size="sm" variant="ghost" className="rounded-xl print:hidden" onClick={() => setShowAll((s) => !s)}>{showAll ? "Mostrar a partir de agora" : "Mostrar todas"}</Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Comparado ao último peso registrado ({n1(currentWeight)} kg, {fromWeek}ª semana). Quando o peso está abaixo da meta, o aporte é a energia diária para alcançá-la (7.700 kcal por kg).
+              Comparado ao último peso registrado ({n1(currentWeight)} kg, {lastWithWeight?.week ?? currentWeek}ª semana), a partir da semana atual. Quando o peso está abaixo da meta, o aporte é a energia diária para alcançá-la (7.700 kcal por kg).
               No 1º trimestre normalmente não há necessidade de aporte, exceto com baixo peso pré-gestacional.
               {p.energy_addition_kcal ? <> Aporte escolhido: <strong>{Math.round(Number(p.energy_addition_kcal))} kcal/dia</strong> (usado no cálculo energético).</> : null}
             </p>

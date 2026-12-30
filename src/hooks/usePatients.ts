@@ -1,9 +1,11 @@
+import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { todayIso } from "@/lib/dates";
 import { supabase } from "@/integrations/supabase/client";
 import { generateFollowUpSteps } from "@/lib/follow-up";
 import type { TablesInsert } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFollowUpConfigs } from "@/hooks/useFollowUpConfig";
+import { fetchFollowUpConfigs } from "@/hooks/useFollowUpConfig";
 import { useMaster } from "@/contexts/MasterContext";
 
 function useEffectiveUserId() {
@@ -64,10 +66,11 @@ export function usePatient(id: string | undefined) {
 export function useCreatePatient() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { data: followUpConfigs = [] } = useFollowUpConfigs();
 
   return useMutation({
     mutationFn: async (patient: Omit<TablesInsert<"patients">, "user_id">) => {
+      // Busca a configuração do ciclo na hora de salvar (a tela pode ter aberto antes de ela carregar)
+      const followUpConfigs = await queryClient.fetchQuery({ queryKey: ["follow-up-configs"], queryFn: fetchFollowUpConfigs, staleTime: 30_000 });
       const { data, error } = await supabase
         .from("patients")
         .insert({ ...patient, user_id: user?.id } as any)
@@ -81,12 +84,16 @@ export function useCreatePatient() {
         days_after: c.days_after,
         step_order: c.step_order,
       }));
-      const steps = generateFollowUpSteps(new Date(patient.first_consultation_date), configs);
+      const steps = generateFollowUpSteps(patient.first_consultation_date, configs);
       const stepsWithPatient = steps.map((s) => ({ ...s, patient_id: data.id }));
       const { error: stepsError } = await supabase
         .from("follow_up_steps")
         .insert(stepsWithPatient);
-      if (stepsError) throw stepsError;
+      if (stepsError) {
+        // Sem as etapas o cadastro fica pela metade: desfaz para a nova tentativa não duplicar o paciente
+        await supabase.from("patients").delete().eq("id", data.id);
+        throw stepsError;
+      }
 
       return data;
     },
@@ -115,8 +122,27 @@ export function useUpdatePatient() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["patients"] });
       queryClient.invalidateQueries({ queryKey: ["patients", data.id] });
+      // Agenda e Dashboard trazem nome e telefone junto das etapas
+      queryClient.invalidateQueries({ queryKey: ["follow-up-all"] });
+      queryClient.invalidateQueries({ queryKey: ["today-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["follow-up-steps"] });
     },
   });
+}
+
+/** Ao corrigir a data da primeira consulta, as etapas ainda pendentes andam o mesmo número de dias. */
+export async function shiftPendingSteps(patientId: string, oldDate: string, newDate: string) {
+  const delta = differenceInCalendarDays(parseISO(newDate), parseISO(oldDate));
+  if (!delta) return 0;
+  const { data: steps, error } = await supabase
+    .from("follow_up_steps").select("id, due_date").eq("patient_id", patientId).eq("status", "pendente");
+  if (error) throw error;
+  for (const s of steps ?? []) {
+    const { error: e } = await supabase.from("follow_up_steps")
+      .update({ due_date: format(addDays(parseISO(s.due_date), delta), "yyyy-MM-dd") }).eq("id", s.id);
+    if (e) throw e;
+  }
+  return steps?.length ?? 0;
 }
 
 /** Apaga pacientes. Os registros clínicos saem em cascata no banco; as fotos do diário ficam no storage e são removidas aqui. */
@@ -234,7 +260,7 @@ export function useTodayTasks() {
   return useQuery({
     queryKey: ["today-tasks", effectiveUserId],
     queryFn: async () => {
-      const today = new Date().toISOString().split("T")[0];
+      const today = todayIso();
       const { data, error } = await supabase
         .from("follow_up_steps")
         .select("*, patients(*)")

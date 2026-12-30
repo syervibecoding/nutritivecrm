@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Printer, Save, ShoppingCart, Trash2 } from "lucide-react";
@@ -20,7 +21,7 @@ import { usePatient } from "@/hooks/usePatients";
 import { useClinicalList, useClinicalRecord, useUpdateClinical } from "@/hooks/useClinical";
 import { useAllFoods, useCreateFoodMeasure, useFoodMeasures } from "@/hooks/useFoods";
 import { useMealTemplates, useSaveMealTemplate } from "@/hooks/useRecipes";
-import { ageInYears, type AdultMeasures, type Sex } from "@/lib/nutrition/anthropometry";
+import { ageInYears, latestBody, type Sex } from "@/lib/nutrition/anthropometry";
 import { NUTRIENTS, citationsFor, sourceOfKey, type Food } from "@/lib/nutrition/foods";
 import {
   adequacy, adultMicroReferences, dayTotals, itemGrams, itemNutrients, macroDistribution, mealTotals, newId, shoppingList, targetGrams,
@@ -71,8 +72,13 @@ export default function MealPlanEditor() {
   const [shopping, setShopping] = useState(false);
   const [days, setDays] = useState(7);
 
+  // Carrega uma vez por plano: o refetch depois de salvar não pode apagar o que foi digitado nesse meio-tempo
+  const loadedId = useRef<string | null>(null);
+  const edits = useRef(0);
+  const touch = () => { edits.current++; setDirty(true); };
   useEffect(() => {
-    if (!record) return;
+    if (!record || loadedId.current === record.id) return;
+    loadedId.current = record.id;
     setName(record.name);
     setDate(record.planned_at);
     setMeals((record.meals as unknown as Meal[]) ?? []);
@@ -82,24 +88,19 @@ export default function MealPlanEditor() {
     setDirty(false);
   }, [record]);
 
-  // Avisa antes de sair com alterações não salvas.
-  useEffect(() => {
-    const h = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
 
   const qualitative = record?.method === "qualitativo";
   const sex = (patient?.sex as Sex | null) ?? null;
   const age = patient?.birth_date ? ageInYears(patient.birth_date, date || new Date()) : null;
-  const weightKg = (assessments[0]?.measures as unknown as AdultMeasures | undefined)?.weightKg;
+  const body = latestBody(assessments);
+  const weightKg = body.weightKg;
 
   const totals = useMemo(() => dayTotals(meals), [meals]);
   const dist = macroDistribution(totals);
   const goal = targetGrams(targets, weightKg);
   const micros = sex && age !== null ? adultMicroReferences(sex, age) : null;
 
-  const change = (fn: (m: Meal[]) => Meal[]) => { setMeals(fn); setDirty(true); };
+  const change = (fn: (m: Meal[]) => Meal[]) => { setMeals(fn); touch(); };
   const changeMeal = (id: string, patch: Partial<Meal>) => change((ms) => ms.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   const changeItem = (mealId: string, itemId: string, patch: Partial<PlanItem>) =>
     change((ms) => ms.map((m) => (m.id === mealId ? { ...m, items: m.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) } : m)));
@@ -127,23 +128,30 @@ export default function MealPlanEditor() {
     const c = calcs.find((x) => x.id === id);
     setCalcId(id);
     if (c?.tee_kcal) setTargets((t) => ({ proteinPct: 20, carbPct: 50, fatPct: 30, ...t, kcal: Math.round(Number(c.tee_kcal)) }));
-    setDirty(true);
+    touch();
   };
 
-  const save = async () => {
+  const save = async (silent = false) => {
     if (!record) return;
+    if (!date) return toast.error("Informe a data do plano para salvar.");
+    const mark = edits.current;
     try {
       await update.mutateAsync({
         id: record.id, name: name.trim() || "Plano alimentar", planned_at: date,
         meals: meals as unknown as Json, targets: targets as unknown as Json,
         energy_calculation_id: calcId, guidance: guidance || null,
       });
-      setDirty(false);
-      toast.success("Plano salvo");
+      // Se algo mudou enquanto salvava, continua marcado como não salvo
+      if (edits.current === mark) setDirty(false);
+      toast.success(silent ? "Alterações do plano salvas ao sair" : "Plano salvo");
     } catch {
-      toast.error("Não foi possível salvar");
+      toast.error("Não foi possível salvar o plano. Tente de novo.");
     }
   };
+  // Avisa ao fechar a aba e salva sozinho ao sair pelo menu
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useUnsavedGuard(dirty, () => { saveRef.current(true); });
 
   const planCitation = citationsFor(meals.flatMap((m) => m.items.flatMap((i) => [i, ...(i.substitutes ?? [])].map((x) => sourceOfKey(x.foodKey) ?? ""))));
 
@@ -162,18 +170,18 @@ export default function MealPlanEditor() {
           <Button variant="outline" className="rounded-xl" onClick={() => asTemplate("plan", { meals, guidance, targets }, name)}>Salvar como modelo</Button>
           {!qualitative && <Button variant="outline" className="rounded-xl" onClick={() => setShopping(true)}><ShoppingCart className="mr-1 h-4 w-4" /> Lista de compras</Button>}
           <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer className="mr-1 h-4 w-4" /> Imprimir / PDF</Button>
-          <Button className="rounded-xl" onClick={save} disabled={update.isPending}>{update.isPending ? "Salvando..." : dirty ? "Salvar alterações" : "Salvo"}</Button>
+          <Button className="rounded-xl" onClick={() => save()} disabled={update.isPending}>{update.isPending ? "Salvando..." : dirty ? "Salvar alterações" : "Salvo"}</Button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-full space-y-1 sm:w-auto">
           <Label className="text-xs print:hidden">Nome do plano</Label>
-          <Input className="h-10 w-full rounded-xl text-lg font-semibold sm:w-80" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
+          <Input className="h-10 w-full rounded-xl text-lg font-semibold sm:w-80" value={name} onChange={(e) => { setName(e.target.value); touch(); }} />
         </div>
         <div className="space-y-1 print:hidden">
           <Label className="text-xs">Data</Label>
-          <DateInput className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); setDirty(true); }} />
+          <DateInput className="h-10 rounded-xl" value={date} onChange={(e) => { setDate(e.target.value); touch(); }} />
         </div>
         <p className="pb-2 text-sm text-muted-foreground">{patient?.name}{age !== null ? ` · ${age} anos` : ""}{weightKg ? ` · ${n1(weightKg)} kg` : ""}</p>
       </div>
@@ -276,7 +284,7 @@ export default function MealPlanEditor() {
 
           <Card className="card-soft"><CardContent className="space-y-2 p-4 sm:p-5">
             <Label>Orientações gerais</Label>
-            <Textarea className="min-h-28 rounded-xl" placeholder="Hidratação, preparo, horários, substituições permitidas..." value={guidance} onChange={(e) => { setGuidance(e.target.value); setDirty(true); }} />
+            <Textarea className="min-h-28 rounded-xl" placeholder="Hidratação, preparo, horários, substituições permitidas..." value={guidance} onChange={(e) => { setGuidance(e.target.value); touch(); }} />
           </CardContent></Card>
           {!qualitative && planCitation && <p className="text-xs text-muted-foreground">Composição dos alimentos: {planCitation}</p>}
         </div>
@@ -294,15 +302,15 @@ export default function MealPlanEditor() {
               <QuickEnergy
                 key={`${patient?.id}-${weightKg}-${assessments.length}-${patient?.height_cm}`}
                 sex={(patient?.sex as Sex | null) ?? null} age={age} weightKg={weightKg}
-                heightCm={(assessments[0]?.measures as unknown as AdultMeasures | undefined)?.heightCm ?? patient?.height_cm ?? undefined}
-                onUse={(kcal) => { setCalcId(null); setTargets((t) => ({ proteinPct: 20, carbPct: 50, fatPct: 30, ...t, kcal })); setDirty(true); toast.success(`Meta de ${kcal.toLocaleString("pt-BR")} kcal aplicada`); }}
+                heightCm={body.heightCm ?? patient?.height_cm ?? undefined}
+                onUse={(kcal) => { setCalcId(null); setTargets((t) => ({ proteinPct: 20, carbPct: 50, fatPct: 30, ...t, kcal })); touch(); toast.success(`Meta de ${kcal.toLocaleString("pt-BR")} kcal aplicada`); }}
               />
               <div className="grid grid-cols-2 gap-2">
-                <NumberField label="Energia" unit="kcal" value={targets.kcal} onChange={(v) => { setTargets((t) => ({ ...t, kcal: v })); setDirty(true); }} />
-                <NumberField label="Proteína" unit="g/kg" value={targets.proteinGPerKg} onChange={(v) => { setTargets((t) => ({ ...t, proteinGPerKg: v })); setDirty(true); }} />
-                <NumberField label="Proteína" unit="%" value={targets.proteinPct} onChange={(v) => { setTargets((t) => ({ ...t, proteinPct: v })); setDirty(true); }} />
-                <NumberField label="Carboidrato" unit="%" value={targets.carbPct} onChange={(v) => { setTargets((t) => ({ ...t, carbPct: v })); setDirty(true); }} />
-                <NumberField label="Lipídio" unit="%" value={targets.fatPct} onChange={(v) => { setTargets((t) => ({ ...t, fatPct: v })); setDirty(true); }} />
+                <NumberField label="Energia" unit="kcal" value={targets.kcal} onChange={(v) => { setTargets((t) => ({ ...t, kcal: v })); touch(); }} />
+                <NumberField label="Proteína" unit="g/kg" value={targets.proteinGPerKg} onChange={(v) => { setTargets((t) => ({ ...t, proteinGPerKg: v })); touch(); }} />
+                <NumberField label="Proteína" unit="%" value={targets.proteinPct} onChange={(v) => { setTargets((t) => ({ ...t, proteinPct: v })); touch(); }} />
+                <NumberField label="Carboidrato" unit="%" value={targets.carbPct} onChange={(v) => { setTargets((t) => ({ ...t, carbPct: v })); touch(); }} />
+                <NumberField label="Lipídio" unit="%" value={targets.fatPct} onChange={(v) => { setTargets((t) => ({ ...t, fatPct: v })); touch(); }} />
               </div>
               {pctSum > 0 && pctSum !== 100 && <p className="text-xs text-amber-600">Os percentuais somam {pctSum}%.</p>}
               {targets.proteinGPerKg && !weightKg && <p className="text-xs text-amber-600">Sem peso na antropometria: a proteína por kg não pode ser calculada.</p>}

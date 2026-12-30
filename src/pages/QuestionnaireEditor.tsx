@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { DateInput } from "@/components/ui/date-input";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
@@ -48,20 +50,30 @@ export default function QuestionnaireEditor() {
   }, [record, def, ctx, patient, assessmentsReady]);
 
   const saveRef = useRef<() => Promise<void>>();
+  const latest = useRef("");
+  latest.current = JSON.stringify([answers, date, notes]);
+  const inFlight = useRef(false);
   saveRef.current = async () => {
-    if (!record || !def) return;
+    if (!record || !def || inFlight.current) return;
+    if (!date) { setStatus("error"); toast.error("Informe a data de aplicação para salvar."); return; }
+    const snap = latest.current;
+    inFlight.current = true;
     setStatus("saving");
     try {
       await update.mutateAsync({
         id: record.id, answers: answers as unknown as Json, applied_at: date, notes: notes || null,
         score: result?.score ?? null, result_label: result?.label ?? null, result_level: result?.level ?? null,
       });
+      inFlight.current = false;
+      if (latest.current !== snap) { setStatus("dirty"); setTimeout(() => saveRef.current?.(), 300); return; }
       setStatus("saved");
       setSavedAt(new Date());
     } catch {
+      inFlight.current = false;
       setStatus("error");
     }
   };
+  useUnsavedGuard(status === "dirty" || status === "saving", () => { saveRef.current?.(); });
   useEffect(() => {
     if (status !== "dirty") return;
     const t = setTimeout(() => saveRef.current?.(), 1200);

@@ -46,7 +46,7 @@ export function goalProgress(g: GoalLike, done: number, today: Date) {
   const level: ProgressLevel = expected === 0 ? "none" : percent <= 30 ? "low" : percent <= 70 ? "mid" : "high";
   const elapsedPct = Math.min(100, Math.round((expected / total) * 100));
   const donePct = Math.min(100, Math.round((done / total) * 100));
-  const finished = today > parseISO(g.end_date);
+  const finished = differenceInCalendarDays(today, parseISO(g.end_date)) > 0;
   return { expected, total, percent, level, elapsedPct, donePct, finished };
 }
 

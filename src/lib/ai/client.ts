@@ -7,7 +7,7 @@ export type AiTask =
   | { task: "interpret_labs"; lab_result_id: string }
   | { task: "generate_guidance"; patient_id?: string; request: string }
   | { task: "generate_goal"; patient_id?: string; request: string }
-  | { task: "rewrite"; text: string; tone: "simples" | "formal" | "ludico" };
+  | { task: "rewrite"; text: string; tone: "simples" | "formal" | "ludico"; patient_id?: string };
 
 /** Chama o assistente de IA. O resultado em HTML já volta sanitizado (menos em generate_goal, que é texto). */
 export async function askAi(body: AiTask): Promise<{ result: string; remaining: number }> {
@@ -30,4 +30,4 @@ export function keepsTags(original: string, rewritten: string) {
   return tags(original) === tags(rewritten);
 }
 
-export const AI_NOTICE = "Gerado por IA a partir dos dados do prontuário, sem nome nem CPF do paciente. Revise antes de usar.";
+export const AI_NOTICE = "Gerado por IA a partir dos dados do prontuário. Nome e CPF do paciente são trocados por marcadores antes do envio. Revise antes de usar.";
