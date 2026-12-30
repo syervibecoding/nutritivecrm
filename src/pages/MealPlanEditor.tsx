@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberField } from "@/components/patient/NumberField";
+import { MacroChip } from "@/components/foods/MacroChip";
 import { FoodSearch } from "@/components/foods/FoodSearch";
 import { CustomFoodDialog } from "@/components/foods/CustomFoodDialog";
 import { cn } from "@/lib/utils";
@@ -199,7 +200,7 @@ export default function MealPlanEditor() {
                         <div className="overflow-x-auto">
                           <table className="w-full text-sm">
                             <thead className="text-left text-xs text-muted-foreground">
-                              <tr><th className="py-1">Alimento</th><th>Quantidade</th><th>Medida</th><th className="text-right">g/ml</th><th className="text-right">kcal</th><th className="text-right">P</th><th className="text-right">C</th><th className="text-right">G</th><th className="print:hidden" /></tr>
+                              <tr><th className="py-1">Alimento</th><th>Quantidade</th><th>Medida</th><th className="px-1 text-center">g/ml</th><th className="px-1 text-center">kcal</th><th className="px-1 text-center text-red-700">Proteína</th><th className="px-1 text-center text-amber-700">Carbo.</th><th className="px-1 text-center text-blue-700">Gordura</th><th className="print:hidden" /></tr>
                             </thead>
                             <tbody>
                               {meal.items.map((it) => {
@@ -228,11 +229,11 @@ export default function MealPlanEditor() {
                                         </SelectContent>
                                       </Select>
                                     </td>
-                                    <td className="text-right">{n0(itemGrams(it))}</td>
-                                    <td className="text-right">{n0(nut.kcal)}</td>
-                                    <td className="text-right">{n1(nut.ptn)}</td>
-                                    <td className="text-right">{n1(nut.cho)}</td>
-                                    <td className="text-right">{n1(nut.lip)}</td>
+                                    <td className="px-1 text-center"><MacroChip kind="amount">{n0(itemGrams(it))}</MacroChip></td>
+                                    <td className="px-1 text-center"><MacroChip kind="kcal">{n0(nut.kcal)}</MacroChip></td>
+                                    <td className="px-1 text-center"><MacroChip kind="ptn">{n1(nut.ptn)} g</MacroChip></td>
+                                    <td className="px-1 text-center"><MacroChip kind="cho">{n1(nut.cho)} g</MacroChip></td>
+                                    <td className="px-1 text-center"><MacroChip kind="lip">{n1(nut.lip)} g</MacroChip></td>
                                     <td className="text-right print:hidden">
                                       <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Remover alimento" onClick={() => change((ms) => ms.map((m) => (m.id === meal.id ? { ...m, items: m.items.filter((i) => i.id !== it.id) } : m)))}><Trash2 className="h-4 w-4" /></Button>
                                     </td>

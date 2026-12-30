@@ -3,6 +3,9 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { MacroChip } from "./MacroChip";
+
+const fmt = (v?: number) => (v ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 import { hasEnergyData, searchFoods, type Food } from "@/lib/nutrition/foods";
 
 /** Campo de busca de alimentos com lista de resultados navegÃ¡vel pelo teclado. */
@@ -17,6 +20,16 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (mÃ
   const [debounced, setDebounced] = useState("");
   const [active, setActive] = useState(0);
   const ref = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const close = () => { setTerm(""); setDebounced(""); };
+
+  // Clicar fora da busca fecha a lista e limpa o que foi digitado
+  useEffect(() => {
+    if (!term) return;
+    const onDown = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) close(); };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [term]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(term), 200);
@@ -34,7 +47,7 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (mÃ
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={box}>
       <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
       <Input
         ref={ref}
@@ -47,7 +60,7 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (mÃ
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
           if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
           if (e.key === "Enter" && results[active]) { e.preventDefault(); pick(results[active]); }
-          if (e.key === "Escape") { setTerm(""); setDebounced(""); }
+          if (e.key === "Escape") close();
         }}
       />
       {debounced.length >= 2 && (
@@ -67,9 +80,15 @@ export function FoodSearch({ foods, onSelect, placeholder = "Buscar alimento (mÃ
             >
               <span className="min-w-0">
                 <span className="block truncate">{f.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {hasEnergyData(f) ? `${Math.round(f.nutrients.kcal!)} kcal Â· P ${f.nutrients.ptn ?? 0} Â· C ${f.nutrients.cho ?? 0} Â· G ${f.nutrients.lip ?? 0} por 100 ${f.unit}` : "sem dados de energia"}
-                </span>
+                {hasEnergyData(f) ? (
+                  <span className="mt-1 flex flex-wrap items-center gap-1">
+                    <MacroChip kind="kcal">{Math.round(f.nutrients.kcal!)} kcal</MacroChip>
+                    <MacroChip kind="ptn">P {fmt(f.nutrients.ptn)}</MacroChip>
+                    <MacroChip kind="cho">C {fmt(f.nutrients.cho)}</MacroChip>
+                    <MacroChip kind="lip">G {fmt(f.nutrients.lip)}</MacroChip>
+                    <span className="text-[11px] text-muted-foreground">por 100 {f.unit}</span>
+                  </span>
+                ) : <span className="text-xs text-muted-foreground">sem dados de energia</span>}
               </span>
               <Badge variant={f.source === "TACO" ? "secondary" : "default"} className="shrink-0 rounded-full text-[10px]">{f.source}</Badge>
             </button>
