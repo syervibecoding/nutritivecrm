@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberField } from "@/components/patient/NumberField";
+import { QuickEnergy } from "@/components/energy/QuickEnergy";
 import { MacroChip } from "@/components/foods/MacroChip";
 import { FoodSearch } from "@/components/foods/FoodSearch";
 import { CustomFoodDialog } from "@/components/foods/CustomFoodDialog";
@@ -279,10 +280,18 @@ export default function MealPlanEditor() {
           <div className="space-y-4 lg:sticky lg:top-6 lg:self-start print:hidden">
             <Card className="card-soft"><CardContent className="space-y-3 p-5">
               <h2 className="type-section-title">Meta</h2>
-              <Select value={calcId ?? ""} onValueChange={applyCalc}>
-                <SelectTrigger className="h-9 rounded-xl"><SelectValue placeholder="Usar um cálculo energético" /></SelectTrigger>
-                <SelectContent>{calcs.filter((c) => c.tee_kcal).map((c) => <SelectItem key={c.id} value={c.id}>{c.name} · {n0(Number(c.tee_kcal))} kcal</SelectItem>)}</SelectContent>
-              </Select>
+              {calcs.some((c) => c.tee_kcal) && (
+                <Select value={calcId ?? ""} onValueChange={applyCalc}>
+                  <SelectTrigger className="h-9 rounded-xl"><SelectValue placeholder="Usar um cálculo energético salvo" /></SelectTrigger>
+                  <SelectContent>{calcs.filter((c) => c.tee_kcal).map((c) => <SelectItem key={c.id} value={c.id}>{c.name} · {n0(Number(c.tee_kcal))} kcal</SelectItem>)}</SelectContent>
+                </Select>
+              )}
+              <QuickEnergy
+                key={`${patient?.id}-${weightKg}-${assessments.length}-${patient?.height_cm}`}
+                sex={(patient?.sex as Sex | null) ?? null} age={age} weightKg={weightKg}
+                heightCm={(assessments[0]?.measures as unknown as AdultMeasures | undefined)?.heightCm ?? patient?.height_cm ?? undefined}
+                onUse={(kcal) => { setCalcId(null); setTargets((t) => ({ proteinPct: 20, carbPct: 50, fatPct: 30, ...t, kcal })); setDirty(true); toast.success(`Meta de ${kcal.toLocaleString("pt-BR")} kcal aplicada`); }}
+              />
               <div className="grid grid-cols-2 gap-2">
                 <NumberField label="Energia" unit="kcal" value={targets.kcal} onChange={(v) => { setTargets((t) => ({ ...t, kcal: v })); setDirty(true); }} />
                 <NumberField label="Proteína" unit="g/kg" value={targets.proteinGPerKg} onChange={(v) => { setTargets((t) => ({ ...t, proteinGPerKg: v })); setDirty(true); }} />
