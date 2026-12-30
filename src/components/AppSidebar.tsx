@@ -12,7 +12,7 @@ const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/agenda", label: "Agenda", icon: Calendar },
   { to: "/pacientes", label: "Pacientes", icon: Users },
-  { to: "/reservas", label: "Reservas", icon: ClipboardList },
+  { to: "/reservas", label: "Lista de espera", icon: ClipboardList },
   { to: "/alimentos", label: "Alimentos", icon: Apple },
   { to: "/diario", label: "Diário alimentar", icon: Camera },
   { to: "/receitas", label: "Receitas", icon: ChefHat },

@@ -124,7 +124,7 @@ export default function Assinatura() {
 
         <div className="mt-8 rounded-2xl border border-border bg-card p-5 text-center">
           <p className="text-sm text-muted-foreground">Você pode reunir interessados gratuitamente, sem assinatura.</p>
-          <Button asChild variant="outline" className="mt-3 rounded-xl"><Link to="/reservas">Ir para Reservas gratuitas</Link></Button>
+          <Button asChild variant="outline" className="mt-3 rounded-xl"><Link to="/reservas">Ir para a Lista de espera (gratuita)</Link></Button>
         </div>
 
         <p className="mt-8 text-center text-sm text-muted-foreground">
