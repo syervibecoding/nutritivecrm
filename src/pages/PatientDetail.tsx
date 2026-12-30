@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ClinicalProfileTab } from "@/components/patient/ClinicalProfileTab";
+import { ConsultationsTab } from "@/components/patient/ConsultationsTab";
+import { AnthropometryTab } from "@/components/patient/AnthropometryTab";
+import { EnergyTab } from "@/components/patient/EnergyTab";
 import { ArrowLeft, MessageCircle, Check, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,10 +54,13 @@ export default function PatientDetail() {
     payment_status: "pendente" as string,
   });
 
+  const { data: followUpConfigs = [] } = useFollowUpConfigs();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get("aba") ?? "acompanhamento";
+
   if (loadingPatient || loadingSteps) return <p className="text-muted-foreground">Carregando...</p>;
   if (!patient) return <p className="text-muted-foreground">Paciente não encontrado.</p>;
 
-  const { data: followUpConfigs = [] } = useFollowUpConfigs();
   const stepLabel = (name: string) => followUpConfigs.find((s) => s.step_name === name)?.label ?? name;
   const today = new Date().toISOString().split("T")[0];
 
@@ -234,6 +242,21 @@ export default function PatientDetail() {
         </CardContent>
       </Card>
 
+      <Tabs value={tab} onValueChange={(v) => setSearchParams({ aba: v }, { replace: true })}>
+        <TabsList className="h-auto flex-wrap justify-start rounded-xl">
+          <TabsTrigger value="acompanhamento" className="rounded-lg">Acompanhamento</TabsTrigger>
+          <TabsTrigger value="perfil" className="rounded-lg">Perfil clínico</TabsTrigger>
+          <TabsTrigger value="consultas" className="rounded-lg">Consultas</TabsTrigger>
+          <TabsTrigger value="antropometria" className="rounded-lg">Antropometria</TabsTrigger>
+          <TabsTrigger value="calculo" className="rounded-lg">Cálculo energético</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="perfil"><ClinicalProfileTab patient={patient} /></TabsContent>
+        <TabsContent value="consultas"><ConsultationsTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="antropometria"><AnthropometryTab patientId={patient.id} /></TabsContent>
+        <TabsContent value="calculo"><EnergyTab patientId={patient.id} /></TabsContent>
+
+        <TabsContent value="acompanhamento">
       <Card className="card-soft interactive-card">
         <CardContent className="p-6">
           <h2 className="mb-5 type-section-title">Timeline de Acompanhamento</h2>
@@ -279,6 +302,8 @@ export default function PatientDetail() {
           </div>
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

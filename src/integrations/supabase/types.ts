@@ -14,6 +14,159 @@ export type Database = {
   }
   public: {
     Tables: {
+      anthropometric_assessments: {
+        Row: {
+          id: string
+          user_id: string
+          patient_id: string
+          assessed_at: string
+          kind: string
+          protocol: string
+          density_equation: string
+          measures: Json
+          results: Json
+          notes: string | null
+          released_to_patient: boolean
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          patient_id: string
+          assessed_at?: string
+          kind?: string
+          protocol?: string
+          density_equation?: string
+          measures?: Json
+          results?: Json
+          notes?: string | null
+          released_to_patient?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          patient_id?: string
+          assessed_at?: string
+          kind?: string
+          protocol?: string
+          density_equation?: string
+          measures?: Json
+          results?: Json
+          notes?: string | null
+          released_to_patient?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anthropometric_assessments_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consultations: {
+        Row: {
+          id: string
+          user_id: string
+          patient_id: string
+          consulted_at: string
+          kind: string
+          notes: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          patient_id: string
+          consulted_at?: string
+          kind?: string
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          patient_id?: string
+          consulted_at?: string
+          kind?: string
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultations_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      energy_calculations: {
+        Row: {
+          id: string
+          user_id: string
+          patient_id: string
+          name: string
+          calculated_at: string
+          formula: string
+          inputs: Json
+          bmr_kcal: number | null
+          tee_kcal: number | null
+          results: Json
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_id: string
+          patient_id: string
+          name?: string
+          calculated_at?: string
+          formula?: string
+          inputs?: Json
+          bmr_kcal?: number | null
+          tee_kcal?: number | null
+          results?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          patient_id?: string
+          name?: string
+          calculated_at?: string
+          formula?: string
+          inputs?: Json
+          bmr_kcal?: number | null
+          tee_kcal?: number | null
+          results?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "energy_calculations_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_follow_up_configs: {
         Row: {
           created_at: string
@@ -152,6 +305,10 @@ export type Database = {
       patients: {
         Row: {
           birth_date: string | null
+          clinical_notes: string | null
+          height_cm: number | null
+          objective: string | null
+          sex: string | null
           created_at: string
           email: string | null
           first_consultation_date: string
@@ -170,6 +327,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           birth_date?: string | null
+          clinical_notes?: string | null
+          height_cm?: number | null
+          objective?: string | null
+          sex?: string | null
           created_at?: string
           email?: string | null
           first_consultation_date: string
@@ -187,6 +348,10 @@ export type Database = {
         }
         Update: {
           birth_date?: string | null
+          clinical_notes?: string | null
+          height_cm?: number | null
+          objective?: string | null
+          sex?: string | null
           created_at?: string
           email?: string | null
           first_consultation_date?: string
